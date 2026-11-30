@@ -34,6 +34,7 @@ class Coupon extends Model
         'coupon_code',
         'qty',
         'is_gift_card',
+        'gift_card_ids',
         'is_active',
         'rule_enabled',
         'rule_apply_slug',

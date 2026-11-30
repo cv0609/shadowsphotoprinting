@@ -289,6 +289,7 @@ Route::get('/cart', [CartController::class, 'cart'])->name('cart')->middleware('
 Route::get('/remove-from-cart/{product_id}', [CartController::class, 'removeFromCart'])->name('remove-from-cart');
 Route::post('/clear-cart/', [CartController::class, 'clearCart'])->name('clear-cart');
 Route::post('/apply-coupon', [CartController::class, 'applyCoupon'])->name('apply-coupon');
+Route::post('/check-gift-card-coupon', [CartController::class, 'checkGiftCardCoupon'])->name('check-gift-card-coupon');
 Route::post('/apply-gift-card', [CartController::class, 'applyGiftCard'])->name('apply-gift-card');
 Route::post('/order-type', [CartController::class, 'orderType'])->name('order-type');
 Route::post('/shutter-point', [CartController::class, 'shutterPoint'])->name('shutter-point');

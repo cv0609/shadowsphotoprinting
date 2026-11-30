@@ -96,6 +96,24 @@
                                             See exactly what the recipient will receive
                                         </p>
                                     </div>
+
+                                    <!-- Coupon Code Box -->
+                                    <div class="giftcard-coupon-box" style="margin-top: 18px; text-align: left;">
+                                        <div style="margin-bottom: 6px;">
+                                            <a href="javascript:void(0)" id="toggle-gc-coupon" style="color: #b8cb8c; font-size: 13px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
+                                                <i class="fa fa-tag" aria-hidden="true"></i>
+                                                <span>Have a coupon code?</span>
+                                                <i class="fa fa-chevron-down" id="gc-coupon-chevron" style="font-size: 10px; transition: transform 0.2s;"></i>
+                                            </a>
+                                        </div>
+                                        <div id="gc-coupon-input-wrap" style="display: none; margin-top: 8px;">
+                                            <div style="display: flex; gap: 8px; align-items: center; max-width: 380px;">
+                                                <input type="text" id="giftcard_coupon_code" placeholder="Coupon code (e.g. GIFT5)" class="input-text" style="flex: 1; height: 38px; padding: 6px 12px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.25); color: #fff; border-radius: 4px; font-size: 13px; text-transform: uppercase;">
+                                                <button type="button" id="apply_gc_coupon_btn" style="height: 38px; background-color: #69794E; color: #fff; padding: 0 16px; border: none; font-weight: 600; font-size: 13px; border-radius: 4px; cursor: pointer; white-space: nowrap;">Apply</button>
+                                            </div>
+                                            <div id="gc_coupon_status" style="margin-top: 6px; font-size: 12.5px;"></div>
+                                        </div>
+                                    </div>
                                 </div><!-- /quantity -->
 
                                 <!-- 2. Add to cart Row (20px below Preview text, horizontal row, left-aligned) -->
@@ -491,6 +509,7 @@ $(document).ready(function() {
                     reciept_email:reciept_email,
                     item_type:'gift_card',
                     card_price:card_price,
+                    coupon_code: $('#giftcard_coupon_code').val() ? $('#giftcard_coupon_code').val().trim() : '',
                     '_token': "{{ csrf_token() }}"
                 },
                 success: function(response) {
@@ -505,6 +524,47 @@ $(document).ready(function() {
         }
     // });
         }
+    });
+
+    $('#toggle-gc-coupon').on('click', function() {
+        $('#gc-coupon-input-wrap').slideToggle(200, function() {
+            if ($(this).is(':visible')) {
+                $('#gc-coupon-chevron').css('transform', 'rotate(180deg)');
+                $('#giftcard_coupon_code').focus();
+            } else {
+                $('#gc-coupon-chevron').css('transform', 'rotate(0deg)');
+            }
+        });
+    });
+
+    $('#apply_gc_coupon_btn').on('click', function() {
+        var code = $('#giftcard_coupon_code').val().trim();
+        if (!code) {
+            $('#gc_coupon_status').html('<span style="color:#ef4444;">Please enter a coupon code.</span>');
+            return;
+        }
+        $('#gc_coupon_status').html('<span style="color:#d1d5db;">Checking coupon...</span>');
+        $.ajax({
+            url: "{{ route('check-gift-card-coupon') }}",
+            method: "POST",
+            data: {
+                coupon_code: code,
+                gift_card_id: $('#giftcard_id').val(),
+                card_price: $('#card_price').val(),
+                quantity: $('#quantity').val(),
+                _token: "{{ csrf_token() }}"
+            },
+            success: function(res) {
+                if (res.success) {
+                    $('#gc_coupon_status').html('<span style="color:#b8cb8c;"><i class="fa fa-check-circle"></i> ' + res.message + '</span>');
+                } else {
+                    $('#gc_coupon_status').html('<span style="color:#ef4444;"><i class="fa fa-times-circle"></i> ' + res.message + '</span>');
+                }
+            },
+            error: function() {
+                $('#gc_coupon_status').html('<span style="color:#ef4444;">Unable to verify coupon right now.</span>');
+            }
+        });
     });
 
 });

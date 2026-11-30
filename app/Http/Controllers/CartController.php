@@ -133,12 +133,15 @@ class CartController extends Controller
         }
 
         if (Session::has('coupon')) {
-            $request_data = request()->merge(['coupon_code' => Session::get('coupon')]);
-            $response = $this->applyCoupon($request_data);
-            if ($response['success'] === false) {
+                $currentCoupon = Session::get('coupon');
+                $couponCodeStr = is_array($currentCoupon) ? ($currentCoupon['code'] ?? '') : (string)$currentCoupon;
                 Session::forget('coupon');
+                $request_data = request()->merge(['coupon_code' => $couponCodeStr]);
+                $response = $this->applyCoupon($request_data);
+                if ($response['success'] === false) {
+                    Session::forget('coupon');
+                }
             }
-        }
 
         if ($request->item_type == 'hand_craft') {
             $slug = 'hand-craft';
@@ -350,6 +353,11 @@ class CartController extends Controller
             }
         }
 
+        if ($request->filled('coupon_code')) {
+            $couponReq = new Request(['coupon_code' => trim($request->coupon_code)]);
+            $this->applyCoupon($couponReq);
+        }
+
         if ($auth_id && !empty($auth_id)) {
             $cart = Cart::where('user_id', $auth_id)->with('items.product')->first();
         } else {
@@ -446,6 +454,21 @@ class CartController extends Controller
             ?? Country::where('code', 'AU')->first();
         
         $this->applyReferralCouponIfNeeded();
+
+        if (!Session::has('coupon') && $cart && !$cart->items->isEmpty()) {
+            $cartCount = CartData::where('cart_id', $cart->id)->sum('quantity');
+            foreach ($cart->items as $item) {
+                if ($item->product_type === 'gift_card') {
+                    continue;
+                }
+                $productCategoryId = $item->product ? (string)$item->product->category_id : null;
+                $productId = (string)$item->product_id;
+                $this->CartService->autoAppliedCoupon($productId, $productCategoryId, $cartCount);
+                if (Session::has('coupon')) {
+                    break;
+                }
+            }
+        }
 
         $CartTotal = $this->CartService->getCartTotal();
 
@@ -653,8 +676,56 @@ class CartController extends Controller
             return $item->product_type !== 'gift_card';
         });
 
-        if (!$hasPhysicalItems) {
+        $couponCategories = !empty($coupon->product_category) ? explode(',', $coupon->product_category) : [];
+        $appliesToGiftCards = in_array('6', $couponCategories) || !empty($coupon->gift_card_ids);
+
+        if (!$hasPhysicalItems && !$appliesToGiftCards) {
             return ['success' => false, 'message' => 'Coupons cannot be applied to orders containing only gift cards.'];
+        }
+
+        if (!$hasPhysicalItems && $appliesToGiftCards) {
+            $giftCardSubtotal = 0;
+            $hasMatchingGiftCard = false;
+            foreach ($cart->items as $item) {
+                if ($item->product_type === 'gift_card') {
+                    $matches = true;
+                    if (!empty($coupon->gift_card_ids) && $coupon->gift_card_ids !== 'all') {
+                        $allowed = explode(',', $coupon->gift_card_ids);
+                        if (!in_array((string)$item->product_id, $allowed)) {
+                            $matches = false;
+                        }
+                    }
+                    if ($matches) {
+                        $hasMatchingGiftCard = true;
+                        $giftCardSubtotal += ($item->product_price * $item->quantity);
+                    }
+                }
+            }
+
+            if (!$hasMatchingGiftCard || $giftCardSubtotal <= 0) {
+                return ['success' => false, 'message' => 'This coupon is not valid for the gift card in your cart.'];
+            }
+
+            if ($coupon->minimum_spend > 0 && $giftCardSubtotal < $coupon->minimum_spend) {
+                return ['success' => false, 'message' => 'You can use this coupon with a minimum spend of $' . number_format($coupon->minimum_spend, 2)];
+            }
+
+            if ($coupon->maximum_spend > 0 && $giftCardSubtotal > $coupon->maximum_spend) {
+                return ['success' => false, 'message' => 'You can use this coupon with a maximum spend of $' . number_format($coupon->maximum_spend, 2)];
+            }
+
+            if ($coupon->type == '1') {
+                $amount = ($coupon->amount / 100) * $giftCardSubtotal;
+            } elseif ($coupon->type == '0') {
+                $amount = min((float)$coupon->amount, $giftCardSubtotal);
+            }
+
+            Session::put('coupon', [
+                'code' => $coupon->code,
+                'discount_amount' => $amount,
+            ]);
+
+            return ['success' => true, 'message' => 'Coupon code applied successfully.'];
         }
 
         // Calculate eligible subtotal (excluding gift cards)
@@ -916,6 +987,66 @@ class CartController extends Controller
         return back()->with('success', 'Coupon code has been reset successfully.');
     }
 
+    public function checkGiftCardCoupon(Request $request)
+    {
+        $code = trim($request->coupon_code ?? '');
+        $giftCardId = $request->gift_card_id;
+        $price = (float)($request->card_price ?? 0);
+        $qty = (int)($request->quantity ?? 1);
+
+        if (empty($code)) {
+            return response()->json(['success' => false, 'message' => 'Please enter a coupon code.']);
+        }
+
+        $coupon = Coupon::where('code', $code)->where('is_active', true)->first();
+
+        if (!$coupon) {
+            return response()->json(['success' => false, 'message' => 'Coupon code does not exist.']);
+        }
+
+        if ($coupon->is_gift_card == '1') {
+            return response()->json(['success' => false, 'message' => 'This is an eGift Card voucher code. Gift card vouchers cannot be used to purchase gift cards.']);
+        }
+
+        $currentDate = date('Y-m-d');
+        if ($coupon->start_date && $coupon->start_date > $currentDate) {
+            return response()->json(['success' => false, 'message' => 'Coupon is not yet active.']);
+        }
+        if ($coupon->end_date && $coupon->end_date < $currentDate) {
+            return response()->json(['success' => false, 'message' => 'Coupon has expired.']);
+        }
+
+        $couponCategories = !empty($coupon->product_category) ? explode(',', $coupon->product_category) : [];
+        $appliesToGiftCards = in_array('6', $couponCategories) || !empty($coupon->gift_card_ids);
+
+        if (!$appliesToGiftCards) {
+            return response()->json(['success' => false, 'message' => 'This coupon cannot be applied to gift cards.']);
+        }
+
+        if (!empty($coupon->gift_card_ids) && $coupon->gift_card_ids !== 'all') {
+            $allowed = explode(',', $coupon->gift_card_ids);
+            if (!in_array((string)$giftCardId, $allowed)) {
+                return response()->json(['success' => false, 'message' => 'This coupon is not valid for this specific gift card.']);
+            }
+        }
+
+        $totalItemPrice = $price * $qty;
+        if ($coupon->minimum_spend > 0 && $totalItemPrice < $coupon->minimum_spend) {
+            return response()->json(['success' => false, 'message' => 'Minimum spend of $' . number_format($coupon->minimum_spend, 2) . ' required.']);
+        }
+
+        $discountText = $coupon->type == '1' ? ($coupon->amount . '% off') : ('$' . number_format($coupon->amount, 2) . ' off');
+
+        return response()->json([
+            'success' => true,
+            'code' => $coupon->code,
+            'discount_type' => $coupon->type,
+            'amount' => $coupon->amount,
+            'discount_text' => $discountText,
+            'message' => 'Coupon code "' . $coupon->code . '" is valid (' . $discountText . ') and will be applied to your order!'
+        ]);
+    }
+
     public function applyGiftCard(Request $request)
     {
         $code = trim($request->gift_card_code ?? $request->coupon_code ?? '');
@@ -1036,7 +1167,10 @@ class CartController extends Controller
         $this->applyReferralCouponIfNeeded();
 
         if (Session::has('coupon')) {
-            $request_data = request()->merge(['coupon_code' => Session::get('coupon')]);
+            $currentCoupon = Session::get('coupon');
+            $couponCodeStr = is_array($currentCoupon) ? ($currentCoupon['code'] ?? '') : (string)$currentCoupon;
+            Session::forget('coupon');
+            $request_data = request()->merge(['coupon_code' => $couponCodeStr]);
             $response = $this->applyCoupon($request_data);
             if ($response['success'] === false) {
                 Session::forget('coupon');
@@ -1045,6 +1179,8 @@ class CartController extends Controller
 
         $auth_id = Auth::check() && !empty(Auth::user()) ? Auth::user()->id : null;
         $session_id = $auth_id ? null : Session::getId();
+
+        
 
         if ($auth_id && !empty($auth_id)) {
             $cart = Cart::where('user_id', $auth_id)->with('items.product')->first();
@@ -1079,6 +1215,8 @@ class CartController extends Controller
         $this->recalculateShippingAfterCartUpdate();
         
         session()->flash('success', 'Cart updated successfully.');
+
+        return response()->json(['error' => false, 'message' => 'Cart updated successfully.']);
     }
 
     public function getCartCount(Request $request)

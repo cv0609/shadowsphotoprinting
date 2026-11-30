@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use App\Models\Coupon;
 use App\Models\Product;
 use App\Models\ProductCategory;
+use App\Models\GiftCardCategory;
 
 class CouponController extends Controller
 {
@@ -21,13 +22,24 @@ class CouponController extends Controller
    {
       $products = Product::get();
       $ProductCategory = ProductCategory::get();
-      return view('admin.coupons.add',compact('products','ProductCategory'));
+      $giftCards = GiftCardCategory::orderBy('product_title')->get();
+      $giftCardCategory = ProductCategory::where('slug', 'gift-card')->first();
+      return view('admin.coupons.add',compact('products','ProductCategory','giftCards','giftCardCategory'));
    }
 
    public function couponSave(CouponRequest $request)
    {
       $productsId =(isset($request->products) && !empty($request->products)) ? implode(',',$request->products) : null;
       $product_category =(isset($request->product_category) && !empty($request->product_category)) ? implode(',',$request->product_category) : null;
+
+      $gift_card_ids = null;
+      if (isset($request->gift_cards) && !empty($request->gift_cards)) {
+          if (in_array('all', (array)$request->gift_cards)) {
+              $gift_card_ids = 'all';
+          } else {
+              $gift_card_ids = implode(',', (array)$request->gift_cards);
+          }
+      }
 
       if ($request->coupon_type == '0' && $request->minimum_spend <= $request->amount) {
         return redirect()->back()->withInput()->with(['minimum_amount' => 'Minimum amount must be greater than the discount amount.']);
@@ -57,6 +69,7 @@ class CouponController extends Controller
       Coupon::create([
          'code'=>$request->code,'type'=>$request->coupon_type,'amount'=>$request->amount,'minimum_spend'=>$request->minimum_spend,'maximum_spend'=>$request->maximum_spend,'start_date'=>$request->start_date,'end_date'=>$request->end_date,'products'=>$productsId,'product_category'=>$product_category,'auto_applied'=>$request->auto_applied,'use_limit'=>$request->use_limit,'qty' => $request->bulk_qty,
          'is_gift_card' => $request->has('is_gift_card') ? '1' : '0',
+         'gift_card_ids' => $gift_card_ids,
          'rule_enabled' => $rule_enabled,
          'rule_apply_slug' => $rule_apply_slug,
          'rule_leave_first' => $request->has('rule_leave_first') ? 1 : 0,
@@ -71,10 +84,12 @@ class CouponController extends Controller
       $products = Product::get();
       $coupon_detail = Coupon::whereId($id)->first();
       $ProductCategory = ProductCategory::get();
+      $giftCards = GiftCardCategory::orderBy('product_title')->get();
+      $giftCardCategory = ProductCategory::where('slug', 'gift-card')->first();
 
       // dd($coupon_detail);
 
-      return view('admin.coupons.edit', compact('coupon_detail','products','ProductCategory'));
+      return view('admin.coupons.edit', compact('coupon_detail','products','ProductCategory','giftCards','giftCardCategory'));
    }
 
    public function couponUpdate(Request $request)
@@ -82,6 +97,15 @@ class CouponController extends Controller
       // dd($request->all());
       $productsId =(isset($request->products) && !empty($request->products)) ? implode(',',$request->products) : null;
       $product_category =(isset($request->product_category) && !empty($request->product_category)) ? implode(',',$request->product_category) : null;
+
+      $gift_card_ids = null;
+      if (isset($request->gift_cards) && !empty($request->gift_cards)) {
+          if (in_array('all', (array)$request->gift_cards)) {
+              $gift_card_ids = 'all';
+          } else {
+              $gift_card_ids = implode(',', (array)$request->gift_cards);
+          }
+      }
 
       if ($request->coupon_type == '0' && $request->minimum_spend <= $request->amount) {
         return redirect()->back()->with(['minimum_amount' => 'Minimum amount must be greater than the discount amount.']);
@@ -111,6 +135,7 @@ class CouponController extends Controller
       Coupon::whereId($request->coupon_id)->update([
          'code'=>$request->code,'type'=>$request->coupon_type,'amount'=>$request->amount,'minimum_spend'=>$request->minimum_spend,'maximum_spend'=>$request->maximum_spend,'start_date'=>$request->start_date,'end_date'=>$request->end_date,'products'=>$productsId,'auto_applied'=>$request->auto_applied,'use_limit'=>$request->use_limit,'product_category'=>$product_category,'qty' => $request->bulk_qty,
          'is_gift_card' => $request->has('is_gift_card') ? '1' : '0',
+         'gift_card_ids' => $gift_card_ids,
          'rule_enabled' => $rule_enabled,
          'rule_apply_slug' => $rule_apply_slug,
          'rule_leave_first' => $request->has('rule_leave_first') ? 1 : 0,
