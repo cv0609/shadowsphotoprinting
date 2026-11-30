@@ -567,10 +567,8 @@ class PaymentController extends Controller
             $generateGiftCardCoupon = generateGiftCardCoupon(8);
 
             if ($item->product_type == 'gift_card') {
-                $g_order_total = $shipping_amount != 0 ? $cart_total : $cart_total + $shippingCharge;
-                $product_price =  number_format($item->product_price, 2);
-                // Set coupon price based on the smaller value
-                $coupon_price = min($product_price, $g_order_total);
+                $product_price = number_format($item->product_price, 2, '.', '');
+                $coupon_price = $product_price;
 
                 Coupon::create(['code'=>$generateGiftCardCoupon,'type' => '0','amount'=>$coupon_price,'minimum_spend'=>0.00,'maximum_spend'=>10000000000.00,'start_date'=>Carbon::now()->format('Y-m-d'),'end_date'=>Carbon::now()->addYears(3)->format('Y-m-d'),'is_active' => 1,'is_gift_card' => '1']);
 

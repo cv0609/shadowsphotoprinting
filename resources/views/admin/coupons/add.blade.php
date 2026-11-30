@@ -122,6 +122,21 @@
                         </div>
                     </div>
 
+                    <div class="item form-group d-none" id="gift_cards_group">
+                        <label class="col-form-label col-md-3 col-sm-3 label-align" for="gift_cards_select">Applicable Gift Cards</label>
+                        <div class="col-md-6 col-sm-6">
+                            <select class="form-control" id="gift_cards_select" name="gift_cards[]" multiple="multiple">
+                                <option value="all">All Gift Cards</option>
+                                @if(isset($giftCards))
+                                    @foreach ($giftCards as $giftCard)
+                                        <option value="{{ $giftCard->id }}">{{ $giftCard->product_title }}</option>
+                                    @endforeach
+                                @endif
+                            </select>
+                            <small class="form-text text-muted">Select "All Gift Cards" or specific gift card(s) this coupon applies to.</small>
+                        </div>
+                    </div>
+
                     <div class="item form-group ">
                         <label class="col-form-label col-md-3 col-sm-3 label-align" for="products" >Only Products<span ></span>
                         </label>
@@ -257,6 +272,25 @@
             placeholder: 'Select product category',
             allowClear: true
         });
+
+        $('#gift_cards_select').select2({
+            placeholder: 'Select gift cards',
+            allowClear: true
+        });
+
+        var giftCardCatId = '{{ $giftCardCategory->id ?? 6 }}';
+
+        function checkGiftCardCategory() {
+            var selectedCats = $('#optcatelist').val() || [];
+            if (selectedCats.indexOf(giftCardCatId) !== -1 || selectedCats.indexOf(parseInt(giftCardCatId)) !== -1) {
+                $('#gift_cards_group').removeClass('d-none');
+            } else {
+                $('#gift_cards_group').addClass('d-none');
+            }
+        }
+
+        $('#optcatelist').on('change', checkGiftCardCategory);
+        checkGiftCardCategory();
     });
 
     $(document).ready(function() {

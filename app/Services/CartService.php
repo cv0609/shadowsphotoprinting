@@ -128,10 +128,36 @@ class CartService
                     $eligibleAfterDiscount = max(0, $eligibleSubtotal - $discount);
                 }
             }
+        } elseif ($couponCode && $eligibleSubtotal <= 0 && $giftCardSubtotal > 0) {
+            $coupon = Coupon::where(['code' => $couponCode['code']])->where('is_active', true)->first();
+            $couponCategories = ($coupon && !empty($coupon->product_category)) ? explode(',', $coupon->product_category) : [];
+            $appliesToGiftCards = $coupon && (in_array('6', $couponCategories) || !empty($coupon->gift_card_ids));
+
+            if ($coupon && $coupon->is_gift_card != '1' && $appliesToGiftCards) {
+                $coupon_code = $couponCode;
+                $stored = $couponCode['discount_amount'] ?? null;
+                if ($stored !== null && $stored !== '' && is_numeric($stored)) {
+                    $discount = (float) $stored;
+                } else {
+                    if ($coupon->type == '1') {
+                        $discount = ($giftCardSubtotal * $coupon->amount) / 100;
+                    } elseif ($coupon->type == '0') {
+                        $discount = $coupon->amount;
+                    }
+                }
+                $discount = min($discount, $giftCardSubtotal);
+                $coupon_id = $coupon->id;
+            } else {
+                Session::forget('coupon');
+                $coupon_code = "";
+            }
         } elseif ($couponCode && $eligibleSubtotal <= 0) {
             // Cart has only gift cards: promo coupons cannot be applied
             Session::forget('coupon');
         }
+
+        $giftCardDiscount = ($eligibleSubtotal <= 0) ? $discount : 0;
+        $giftCardPayable = max(0, $giftCardSubtotal - $giftCardDiscount);
 
         if($cart->shutter_point == '1' && !empty($affiliate_sales)){
             $eligibleAfterDiscount = max(0, $eligibleAfterDiscount - $affiliate_sales->total_commission); // Ensure total is never negative
@@ -147,7 +173,7 @@ class CartService
 
         // Amount eligible for Gift Card redemption is non-gift-card items after discount + shipping
         $eligiblePayableForGiftCard = max(0, $eligibleAfterDiscount + $shippingCharge);
-        $totalAfterShipping = $giftCardSubtotal + $eligiblePayableForGiftCard;
+        $totalAfterShipping = $giftCardPayable + $eligiblePayableForGiftCard;
 
         // Gift Card handling from Session::get('gift_card')
         $giftCardSession = Session::get('gift_card');
@@ -177,7 +203,7 @@ class CartService
             Session::forget('gift_card');
         }
 
-        $finalPayableTotal = max(0, (float)$giftCardSubtotal + ((float)$eligiblePayableForGiftCard - (float)$gift_card_discount));
+        $finalPayableTotal = max(0, (float)$giftCardPayable + ((float)$eligiblePayableForGiftCard - (float)$gift_card_discount));
 
         $data = [
             'subtotal' => $subtotal,
@@ -199,6 +225,14 @@ class CartService
     }
 
     public function getShippingCharges($cart){
+        $hasPhysicalItems = $cart && $cart->items && $cart->items->contains(function ($item) {
+            return $item->product_type !== 'gift_card';
+        });
+
+        if (!$hasPhysicalItems) {
+            return 0;
+        }
+
         // Check if user has selected shipping from session
         $selectedShipping = session('selected_shipping');
 

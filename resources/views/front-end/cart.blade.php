@@ -360,7 +360,6 @@ $hasPhysicalItems = $cart && $cart->items && $cart->items->contains(function ($i
                                     <tr>
                                         <td colspan="{{ $has_non_package_items ? '6' : '4' }}" class="actions">
 
-                                            @if($hasPhysicalItems)
                                             <div class="cart-discounts-wrapper" style="margin: 20px 0 20px 0;">
                                                 <div class="discount-toggle-item" style="margin-bottom: 15px;">
                                                     <a href="javascript:void(0)" class="toggle-discount-link" id="toggle-promo-btn" style="color: #b8cb8c; font-size: 14px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; cursor: pointer;">
@@ -380,7 +379,7 @@ $hasPhysicalItems = $cart && $cart->items && $cart->items->contains(function ($i
                                                     </div>
                                                 </div>
 
-                                                @if(!Session::has('gift_card'))
+                                                @if($hasPhysicalItems && !Session::has('gift_card'))
                                                 <div class="discount-toggle-item" style="margin-bottom: 15px;">
                                                     <a href="javascript:void(0)" class="toggle-discount-link" id="toggle-giftcard-btn" style="color: #b8cb8c; font-size: 14px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; cursor: pointer;">
                                                         <i class="fas fa-gift"></i> <span>Have an eGift Card / Gift Card? Click here to enter</span> <i class="fas fa-chevron-down toggle-chevron" style="font-size: 11px; margin-left: 4px;"></i>
@@ -395,7 +394,6 @@ $hasPhysicalItems = $cart && $cart->items && $cart->items->contains(function ($i
                                                 </div>
                                                 @endif
                                             </div>
-                                            @endif
 
                                             <div class="cart-action-buttons" style="margin-top: 25px; padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.12);">
                                                 <button type="button" class="button satay3" name="update_cart"
