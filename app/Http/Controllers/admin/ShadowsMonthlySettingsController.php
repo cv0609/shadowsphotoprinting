@@ -23,7 +23,7 @@ class ShadowsMonthlySettingsController extends Controller
             'hero_subtitle' => 'nullable|string|max:500',
             'hero_cta_text' => 'nullable|string|max:120',
             'hero_cta_url' => 'nullable|string|max:500',
-            'hero_image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:8192',
+            'hero_image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp',
         ]);
 
         $settings = ShadowsMonthlySetting::current();

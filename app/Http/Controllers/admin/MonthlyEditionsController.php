@@ -137,7 +137,7 @@ class MonthlyEditionsController extends Controller
             'editor_note' => 'nullable|string',
             'status' => 'required|in:draft,published',
             'is_homepage' => 'nullable|boolean',
-            'cover_image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:5120',
+            'cover_image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp',
             'blog_ids' => 'nullable|array',
             'blog_ids.*' => 'integer|exists:blogs,id',
             'sections' => 'nullable|array',
@@ -149,7 +149,7 @@ class MonthlyEditionsController extends Controller
             'sections.*.image_position' => 'nullable|in:full_width,left,right,centered',
             'sections.*.placement' => 'nullable|in:before_featured,after_featured',
             'sections.*.sort_order' => 'nullable|integer|min:0',
-            'sections.*.image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:5120',
+            'sections.*.image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp',
             'sections.*.existing_image' => 'nullable|string|max:500',
             'sections.*.remove_image' => 'nullable|boolean',
         ]);
