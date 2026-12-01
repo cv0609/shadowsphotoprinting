@@ -5150,30 +5150,33 @@ height: auto;
 
 #newsletter-modal .modal-content {
     background-color: #fff;
-    border-radius: 0;
+    border-radius: 12px;
     position: relative;
 }
 #newsletter-modal .btn-close {
-    padding: 5px;
-    font-size: 9px;
+    padding: 8px;
+    font-size: 12px;
 }
 
 #newsletter-modal .modal-header {
-    position: absolute;
-    top: -10px;
-    right:-2px;
-    display: block;
+    position: relative;
+    top: auto;
+    right: auto;
+    display: flex;
+    justify-content: flex-end;
+    border-bottom: none;
+    padding: 12px 16px 0;
     z-index: 999;
 }
 #newsletter-modal .modal-body {
-    padding: 0;
+    padding: 0 12px 16px;
 }
 #newsletter-modal .sib-form {
     padding: 10px 12px 32px !important;
 }
 div#newsletter-modal {
-    width: auto;
-    margin-left: 20px;
+    width: 100%;
+    margin-left: 0;
 }
 /* cart radio buttons css start */
 /* .rad-btns-box {
