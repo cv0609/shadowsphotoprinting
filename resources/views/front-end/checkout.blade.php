@@ -727,6 +727,13 @@
         $('#loader-order-btn').addClass('d-none');
     }
 
+    function stopLoaderKeepLocked() {
+        isPlacingOrder = true;
+        $('#submit').prop('disabled', true);
+        $('#place-order-btn').addClass('d-none');
+        $('#loader-order-btn').addClass('d-none');
+    }
+
     form.addEventListener('submit', function(event) {
         event.preventDefault();
         event.stopPropagation();
@@ -903,12 +910,16 @@
             if (response.error === true) {  
                 if(response.data)
                 {
-                    $('#stripe-error').text(response.message).css('color', 'red');
+                    $('#stripe-error').text(response.message || response.data).css('color', 'red');
                     console.log(response.data);
                 }else{
                     $('#email').after(`<span class="error-message" style="color: red;">${response.message}</span>`);
                 }
-                unlockPlaceOrder();
+                if (response.cart_empty) {
+                    stopLoaderKeepLocked();
+                } else {
+                    unlockPlaceOrder();
+                }
             } else {
                 fetch('/charge-customer', {
                     method: 'POST', 
@@ -929,8 +940,12 @@
                         url = url.replace(':orderId', charge.order_id);
                         window.location.href = url;
                     } else {
-                        $('#stripe-error').text(charge.data).css('color', 'red');
-                        unlockPlaceOrder();
+                        $('#stripe-error').text(charge.data || charge.message || 'Payment failed. Please try again.').css('color', 'red');
+                        if (charge.cart_empty) {
+                            stopLoaderKeepLocked();
+                        } else {
+                            unlockPlaceOrder();
+                        }
                         console.log(charge.data);
                     }
                 })
@@ -963,7 +978,11 @@
                             window.location = data.data; 
                         } else {
                             $('#afterPayError').text(data.data).css('color','red');
-                            unlockPlaceOrder();
+                            if (data.cart_empty) {
+                                stopLoaderKeepLocked();
+                            } else {
+                                unlockPlaceOrder();
+                            }
                         }
                     },
                     error: function(xhr, status, error) {
@@ -987,7 +1006,11 @@
                         window.location = data.data; 
                     } else {
                         $('#afterPayError').text(data.data).css('color','red');
-                        unlockPlaceOrder();
+                        if (data.cart_empty) {
+                            stopLoaderKeepLocked();
+                        } else {
+                            unlockPlaceOrder();
+                        }
                     }
                 },
                 error: function(xhr, status, error) {
