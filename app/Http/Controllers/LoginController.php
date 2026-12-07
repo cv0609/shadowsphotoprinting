@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use App\Mail\RegisterMail;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Carbon;
 use App\Mail\ForgotPasswordMail;
 use App\Models\Affiliate;
@@ -113,6 +114,8 @@ class LoginController extends Controller
             'email' => 'required|email'
         ]);
 
+        Log::info('Forgot password requested', ['email' => $request->email]);
+
         $user = User::where('email', $request->email)->first();
     
         if (isset($user) && !empty($user)) {
@@ -135,11 +138,29 @@ class LoginController extends Controller
                 'resetUrl' => $resetUrl,
                 'username' => $user->username,
             ];
-    
-            Mail::to($user->email)->send(new ForgotPasswordMail($data));
-    
-            return back()->with('success', 'Reset link sent to your email.');
+
+            try {
+                Log::info('Sending forgot password email', [
+                    'to' => $user->email,
+                    'from' => env('APP_MAIL'),
+                    'mailer' => config('mail.default'),
+                    'host' => config('mail.mailers.smtp.host'),
+                    'port' => config('mail.mailers.smtp.port'),
+                ]);
+
+                Mail::to($user->email)->send(new ForgotPasswordMail($data));
+
+                Log::info('Forgot password email sent successfully', ['to' => $user->email]);
+                return back()->with('success', 'Reset link sent to your email.');
+            } catch (\Throwable $e) {
+                Log::error('Forgot password email failed', [
+                    'to' => $user->email,
+                    'error' => $e->getMessage(),
+                ]);
+                return back()->with('error', 'Failed to send reset email: ' . $e->getMessage());
+            }
         } else {
+            Log::warning('Forgot password email not found in users table', ['email' => $request->email]);
             return back()->with('error', 'Email not found.');
         }
     }
