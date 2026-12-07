@@ -65,9 +65,7 @@
                               @endif
 
                               @if(Session::has('error'))
-                                <div class="alert alert-danger mt-2" style="color: #fff; background-color: #dc2626; border: none; padding: 10px 14px; border-radius: 6px; word-break: break-word;">
-                                  {{ Session::get('error') }}
-                                </div>
+                                {{Session::get('error')}}
                               @endif
 
                           </div>
