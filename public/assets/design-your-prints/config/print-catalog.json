@@ -1,0 +1,91 @@
+{
+  "version": "1.0.0",
+  "unitsNote": "All print dimensions are stored in inches for exact PPI calculation, alongside display labels in inches/cm.",
+  "defaultQualityThresholds": {
+    "goodMinPpi": 200,
+    "lowMinPpi": 100
+  },
+  "borderOption": {
+    "mm": 4,
+    "inches": 0.1575,
+    "label": "4 mm White Border"
+  },
+  "canvasSettings": {
+    "edgeDepthMm": 38,
+    "edgeDepthInches": 1.496,
+    "showHangingHardware": true,
+    "edgeStyles": [
+      { "id": "gallery_wrap", "label": "Gallery Wrap", "description": "Image wraps around all four 38 mm sides" },
+      { "id": "mirror_edge", "label": "Mirror Edge", "description": "Edges mirror the outer border of your photo" },
+      { "id": "white_edge", "label": "White Edge", "description": "Clean solid white 38 mm sides" },
+      { "id": "black_edge", "label": "Black Edge", "description": "Clean solid black 38 mm sides" }
+    ]
+  },
+  "categories": [
+    {
+      "id": "photo_prints",
+      "name": "Photo Prints",
+      "supportsBorder": true,
+      "isCanvas": false,
+      "qualityThresholds": { "goodMinPpi": 200, "lowMinPpi": 100 },
+      "sizes": [
+        { "id": "6x4", "label": "6×4\" (10×15 cm)", "widthIn": 6, "heightIn": 4 },
+        { "id": "7x5", "label": "7×5\" (13×18 cm)", "widthIn": 7, "heightIn": 5 },
+        { "id": "8x6", "label": "8×6\" (15×20 cm)", "widthIn": 8, "heightIn": 6 },
+        { "id": "10x8", "label": "10×8\" (20×25 cm)", "widthIn": 10, "heightIn": 8 },
+        { "id": "8x12", "label": "8×12\" (20×30 cm)", "widthIn": 12, "heightIn": 8 }
+      ]
+    },
+    {
+      "id": "scrapbook_prints",
+      "name": "Scrapbook Prints",
+      "supportsBorder": true,
+      "isCanvas": false,
+      "qualityThresholds": { "goodMinPpi": 200, "lowMinPpi": 100 },
+      "sizes": [
+        { "id": "12x12", "label": "12×12\" (30×30 cm)", "widthIn": 12, "heightIn": 12 },
+        { "id": "8x8", "label": "8×8\" (20×20 cm)", "widthIn": 8, "heightIn": 8 },
+        { "id": "6x6", "label": "6×6\" (15×15 cm)", "widthIn": 6, "heightIn": 6 }
+      ]
+    },
+    {
+      "id": "photo_enlargements",
+      "name": "Photo Enlargements",
+      "supportsBorder": true,
+      "isCanvas": false,
+      "qualityThresholds": { "goodMinPpi": 180, "lowMinPpi": 90 },
+      "sizes": [
+        { "id": "11x14", "label": "11×14\" (28×35.5 cm)", "widthIn": 14, "heightIn": 11 },
+        { "id": "12x16", "label": "12×16\" (30×40 cm)", "widthIn": 16, "heightIn": 12 },
+        { "id": "16x20", "label": "16×20\" (40×50 cm)", "widthIn": 20, "heightIn": 16 },
+        { "id": "20x24", "label": "20×24\" (50×60 cm)", "widthIn": 24, "heightIn": 20 }
+      ]
+    },
+    {
+      "id": "posters",
+      "name": "Posters",
+      "supportsBorder": true,
+      "isCanvas": false,
+      "qualityThresholds": { "goodMinPpi": 150, "lowMinPpi": 85 },
+      "sizes": [
+        { "id": "a3", "label": "A3 (29.7×42 cm)", "widthIn": 16.54, "heightIn": 11.69 },
+        { "id": "a2", "label": "A2 (42×59.4 cm)", "widthIn": 23.39, "heightIn": 16.54 },
+        { "id": "a1", "label": "A1 (59.4×84.1 cm)", "widthIn": 33.11, "heightIn": 23.39 },
+        { "id": "24x36", "label": "24×36\" (61×91 cm)", "widthIn": 36, "heightIn": 24 }
+      ]
+    },
+    {
+      "id": "canvas",
+      "name": "Canvas Prints (38 mm Frame)",
+      "supportsBorder": false,
+      "isCanvas": true,
+      "qualityThresholds": { "goodMinPpi": 150, "lowMinPpi": 80 },
+      "sizes": [
+        { "id": "12x16_canvas", "label": "12×16\" (30×40 cm)", "widthIn": 16, "heightIn": 12 },
+        { "id": "16x20_canvas", "label": "16×20\" (40×50 cm)", "widthIn": 20, "heightIn": 16 },
+        { "id": "20x30_canvas", "label": "20×30\" (50×76 cm)", "widthIn": 30, "heightIn": 20 },
+        { "id": "24x36_canvas", "label": "24×36\" (61×91 cm)", "widthIn": 36, "heightIn": 24 }
+      ]
+    }
+  ]
+}

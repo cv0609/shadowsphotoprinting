@@ -1,0 +1,303 @@
+@extends('front-end.layout.main')
+
+@section('styles')
+<link rel="stylesheet" href="{{ asset('assets/design-your-prints/css/styles.css') }}" />
+<style>
+  /* Hide site-wide floating buttons and footer newsletter strip on this focused ordering page */
+  .newsletter-popup-button-container,
+  .ambassador-button-container,
+  .footer-top-strip {
+    display: none !important;
+  }
+
+  /* Keep scroll-to-top button above the sticky Add to Cart bar */
+  #button {
+    bottom: 82px !important;
+  }
+
+  /* Prevent sticky bar from covering footer links at bottom of scroll */
+  .site-footer {
+    padding-bottom: 72px;
+  }
+</style>
+@endsection
+
+@section('content')
+<div class="dyp-page-shell">
+  <div class="dyp-topbar">
+    <div class="dyp-topbar-inner">
+      <div class="dyp-brand">
+        <div>
+          <h1>Design Your Prints</h1>
+          <p class="dyp-subtitle">Automatic print dimension, aspect-ratio, and resolution check before you order.</p>
+        </div>
+      </div>
+      <div class="dyp-header-actions">
+        <a href="{{ url('/shop') }}" class="dyp-btn dyp-btn-back" title="Return to Shop order options">
+          <span aria-hidden="true">&#8592;</span>
+          <span>Choose a different option</span>
+        </a>
+        <button id="btnViewOrderJson" class="dyp-btn dyp-btn-secondary" type="button" disabled>
+          Order Details (<span id="orderItemCount">0</span>)
+        </button>
+        <button id="btnAddToCart" class="dyp-btn dyp-btn-primary" type="button" disabled>
+          Add All to Cart
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="dyp-main">
+    <!-- Upload Dropzone -->
+    <section id="uploadSection" class="dyp-upload-bar">
+      <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Upload photos by dragging and dropping or clicking">
+        <input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden />
+        <div class="drop-zone-content">
+          <div class="drop-icon" aria-hidden="true">🖼️</div>
+          <div>
+            <strong>Drag &amp; drop your photos here</strong> or <span class="link-like">browse files</span>
+            <div class="drop-hint">Supports JPG, PNG, WebP. Upload multiple photos — dimensions and print quality are detected automatically.</div>
+          </div>
+        </div>
+      </div>
+      <div id="uploadErrorBanner" class="upload-error-banner hidden" role="alert"></div>
+    </section>
+
+    <!-- Empty State -->
+    <section id="emptyState" class="empty-state">
+      <h2>Upload photos for automatic print quality detection</h2>
+      <p>
+        Simply upload your photos and choose a print size. We automatically detect your image's true pixel dimensions,
+        EXIF orientation, aspect ratio fit, 4 mm white border area, and effective PPI — no manual cropping needed.
+      </p>
+    </section>
+
+    <!-- Main Workspace (shown once >= 1 image is uploaded) -->
+    <section id="workspace" class="workspace hidden">
+      <!-- Left: Thumbnails List -->
+      <aside class="thumb-sidebar" aria-label="Uploaded photos">
+        <div class="sidebar-header">
+          <h2>Your Photos (<span id="photoCount">0</span>)</h2>
+          <button id="btnAddMore" class="dyp-btn dyp-btn-small dyp-btn-secondary" type="button">+ Add</button>
+        </div>
+
+        <div class="quality-summary-bar">
+          <div id="qualitySummaryText" class="quality-summary-text">0 photos</div>
+          <label class="filter-low-label">
+            <input id="filterLowQuality" type="checkbox" />
+            <span>Show only warnings</span>
+          </label>
+        </div>
+
+        <div id="thumbnailList" class="thumbnail-list"></div>
+      </aside>
+
+      <!-- Center: Automatic Fit-Within-Print-Area Preview & Quality Metrics -->
+      <section class="stage-panel" aria-label="Automatic print preview and quality analysis">
+        <div class="stage-toolbar">
+          <div class="stage-file-info">
+            <strong id="activeFileName">—</strong>
+            <span id="activeFileMeta" class="dyp-muted"></span>
+          </div>
+          <div class="stage-toolbar-right">
+            <button id="btnToggleOrientation" class="dyp-btn dyp-btn-small dyp-btn-secondary" type="button" title="Switch print orientation">
+              Print Orientation: <strong id="orientationLabel">Landscape</strong>
+            </button>
+            <!-- Shown only when Canvas category is active -->
+            <div id="stageViewTabs" class="stage-view-tabs hidden">
+              <button id="tab2dPreview" class="tab-btn active" type="button">2D Fit Preview</button>
+              <button id="tab3dCanvas" class="tab-btn" type="button">3D Canvas Preview (38 mm)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quality Status Banner -->
+        <div id="qualityBanner" class="quality-banner quality-green" role="status">
+          <div class="quality-banner-main">
+            <span id="qualityBadge" class="quality-pill pill-green">Excellent</span>
+            <span id="qualityMessage">Excellent quality – Suitable for high-quality printing.</span>
+            <span id="qualityPpi" class="quality-ppi">300 PPI</span>
+          </div>
+          <div id="qualityActionRow" class="quality-action-row hidden">
+            <span id="qualityPixelNote" class="quality-pixel-note"></span>
+            <button id="btnUseRecommendedSize" class="dyp-btn dyp-btn-small dyp-btn-warn hidden" type="button"></button>
+          </div>
+        </div>
+
+        <!-- Aspect Ratio Compatibility Banner -->
+        <div id="aspectBanner" class="aspect-banner aspect-match" role="status">
+          <span id="aspectBadge" class="aspect-pill">Exact Fit</span>
+          <span id="aspectMessage">Exact fit – Image aspect ratio matches the print area.</span>
+        </div>
+
+        <!-- Automatic Fit-Within-Print-Area Viewport (NO manual crop handles) -->
+        <div id="fitStageWrapper" class="crop-stage-wrapper">
+          <div class="fit-frame-outer" id="fitFrameOuter">
+            <div id="fitPrintableArea" class="fit-printable-area">
+              <img id="fitPreviewImg" class="fit-preview-img" alt="Full original image fit preview" />
+            </div>
+            <span id="fitFrameLabel" class="print-area-tag">Finished Print Area</span>
+          </div>
+          <p class="stage-tip" id="fitStageTip">Full original image is preserved (no silent cropping or stretching).</p>
+        </div>
+
+        <!-- 3D Canvas Viewport (shown when Canvas category + 3D tab active) -->
+        <div id="canvas3dWrapper" class="canvas3d-wrapper hidden">
+          <div id="canvas3dScene" class="canvas3d-scene">
+            <div id="canvas3dBox" class="canvas3d-box">
+              <div class="c3d-face c3d-front"><img id="c3dFrontImg" alt="3D Canvas Front" draggable="false" /></div>
+              <div class="c3d-face c3d-back"><canvas id="c3dBack"></canvas></div>
+              <div class="c3d-face c3d-top"><canvas id="c3dTop"></canvas></div>
+              <div class="c3d-face c3d-bottom"><canvas id="c3dBottom"></canvas></div>
+              <div class="c3d-face c3d-left"><canvas id="c3dLeft"></canvas></div>
+              <div class="c3d-face c3d-right"><canvas id="c3dRight"></canvas></div>
+            </div>
+          </div>
+          <div class="canvas3d-controls">
+            <button id="btn3dZoomOut" class="dyp-btn dyp-btn-small dyp-btn-secondary" type="button" title="Zoom out">− Zoom Out</button>
+            <span id="c3dZoomLabel" class="mono">100%</span>
+            <button id="btn3dZoomIn" class="dyp-btn dyp-btn-small dyp-btn-secondary" type="button" title="Zoom in">+ Zoom In</button>
+            <button id="btnReset3d" class="dyp-btn dyp-btn-small dyp-btn-secondary" type="button">Reset View</button>
+            <span class="stage-tip">Drag to rotate 360° • Scroll to zoom</span>
+          </div>
+        </div>
+
+        <!-- Automatic Print Dimension & Quality Breakdown -->
+        <div class="dyp-metrics-grid" aria-label="Print dimension calculations">
+          <div class="metric-card">
+            <span class="metric-label">Source Dimensions</span>
+            <strong id="metricSourceDim" class="metric-value">—</strong>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Finished Print Size</span>
+            <strong id="metricFinishedSize" class="metric-value">—</strong>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Printable Image Area</span>
+            <strong id="metricPrintableArea" class="metric-value">—</strong>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Required at 300 PPI</span>
+            <strong id="metricRequiredPx" class="metric-value">—</strong>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Effective Resolution</span>
+            <strong id="metricEffectivePpi" class="metric-value">—</strong>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Aspect Ratio Fit</span>
+            <strong id="metricAspectRatio" class="metric-value">—</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Existing-style White Cart & PRODUCTS Panel (Full Height) -->
+      <aside class="options-panel options-panel-light" aria-label="Cart contents and products">
+        <div class="dyp-cart-head">
+          <h3>Cart contents</h3>
+          <a href="{{ route('cart') }}" class="dyp-btn dyp-btn-small dyp-btn-primary">VIEW CART</a>
+        </div>
+        <div class="dyp-cart-totals">
+          <span id="cartHeaderItems">0 items</span>
+          <strong id="itemPriceLabel">Price shown at cart</strong>
+        </div>
+
+        <hr class="dyp-light-divider" />
+
+        <h2 class="dyp-products-heading">PRODUCTS</h2>
+
+        <div class="form-group">
+          <label for="categorySelect">Product Category</label>
+          <select id="categorySelect"></select>
+        </div>
+
+        <div class="dyp-products-box">
+          <table class="dyp-products-table">
+            <thead>
+              <tr>
+                <th>QTY</th>
+                <th>DESCRIPTION</th>
+                <th>PRICE</th>
+                <th>TOTAL</th>
+              </tr>
+            </thead>
+            <tbody id="productsTableBody"></tbody>
+          </table>
+        </div>
+        <small class="dyp-light-muted dyp-table-hint">Click any product row to check print quality at that size.</small>
+
+        <div id="borderGroup" class="form-group checkbox-group" style="margin-top: 10px;">
+          <label class="checkbox-label">
+            <input id="borderCheckbox" type="checkbox" />
+            <span>Add 4 mm White Border</span>
+          </label>
+          <small class="dyp-light-muted">Subtracts 8 mm from printable image area while keeping finished size unchanged.</small>
+        </div>
+
+        <div id="canvasEdgeGroup" class="form-group hidden" style="margin-top: 10px;">
+          <label for="canvasEdgeSelect">Canvas Edge Style (38 mm sides)</label>
+          <select id="canvasEdgeSelect"></select>
+          <small id="canvasEdgeDesc" class="dyp-light-muted"></small>
+        </div>
+
+        <div class="form-group" style="margin-top: 10px;">
+          <button id="btnApplyAll" class="dyp-btn dyp-btn-light-outline dyp-btn-full" type="button">
+            Apply to all photos
+          </button>
+          <div id="applyAllFeedback" class="apply-feedback hidden"></div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 10px;">
+          <button id="btnPanelAddToCart" class="dyp-btn dyp-btn-primary dyp-btn-full" type="button">
+            ADD TO CART
+          </button>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+          <button id="btnRemoveActive" class="dyp-btn dyp-btn-light-danger dyp-btn-full" type="button">
+            Remove This Photo
+          </button>
+        </div>
+      </aside>
+    </section>
+  </div>
+
+  <!-- Sticky Bottom Action Bar -->
+  <div id="stickyCartBar" class="dyp-sticky-bar hidden">
+    <div class="dyp-sticky-inner">
+      <div id="stickySummaryText" class="dyp-sticky-summary">0 photos • Price shown at cart</div>
+      <button id="btnStickyAddToCart" class="dyp-btn dyp-btn-primary" type="button">
+        Add All to Cart
+      </button>
+    </div>
+  </div>
+
+  <!-- Order Summary JSON Modal -->
+  <div id="jsonModal" class="dyp-modal hidden" role="dialog" aria-modal="true" aria-labelledby="jsonModalTitle">
+    <div class="dyp-modal-backdrop" id="jsonModalBackdrop"></div>
+    <div class="dyp-modal-card">
+      <div class="dyp-modal-header">
+        <h3 id="jsonModalTitle">Order Summary Data</h3>
+        <button id="btnCloseModal" class="dyp-btn dyp-btn-small dyp-btn-ghost" type="button" aria-label="Close modal">✕</button>
+      </div>
+      <p class="dyp-muted">
+        Each line preserves original filename, pixel dimensions, EXIF orientation, category, size, border, quantity, and quality metrics.
+      </p>
+      <pre id="jsonOutput" class="json-output"></pre>
+      <div class="dyp-modal-footer">
+        <button id="btnCopyJson" class="dyp-btn dyp-btn-secondary" type="button">Copy JSON</button>
+        <button id="btnCloseModalFooter" class="dyp-btn dyp-btn-primary" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+</div>
+@endsection
+
+@section('scripts')
+<script>
+  window.DYP_QUALITY_CONFIG = @json($qualityConfig ?? config('print_quality'));
+  window.DYP_DB_CATALOG = @json($dbCatalog ?? null);
+  window.DYP_CSRF_TOKEN = @json(csrf_token());
+</script>
+<script type="module" src="{{ asset('assets/design-your-prints/js/app.js') }}"></script>
+@endsection

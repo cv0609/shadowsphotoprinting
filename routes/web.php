@@ -557,6 +557,47 @@ Route::get('/more-info', [BasePagesController::class, 'moreInfo'])->name('more-i
 Route::get('/faqs', [BasePagesController::class, 'accordion'])->name('faqs');
 Route::permanentRedirect('/faq', '/faqs');
 
+// Optional standalone prototype: Design Your Prints (isolated from existing shop/cart flows)
+Route::get('/design-your-prints', function () {
+    $page_content = [
+        'meta_title' => 'Design Your Prints - Shadows Photo Printing',
+        'meta_description' => 'Automatic print dimension, aspect ratio, and image quality detection for photo prints, enlargements, posters, and canvas.',
+    ];
+    $qualityConfig = config('print_quality');
+    $dbCatalog = null;
+    return view('front-end.design-your-prints', compact('page_content', 'qualityConfig', 'dbCatalog'));
+})->name('design-your-prints');
+
+Route::post('/design-your-prints/validate-order', function (\Illuminate\Http\Request $request, \App\Services\PrintQualityService $qualityService) {
+    $items = $request->input('items', []);
+    if (!is_array($items) || empty($items)) {
+        return response()->json(['error' => true, 'message' => 'No print items provided.'], 422);
+    }
+
+    $validated = [];
+    foreach ($items as $item) {
+        $srcW = (int) ($item['sourceWidthPx'] ?? 0);
+        $srcH = (int) ($item['sourceHeightPx'] ?? 0);
+        $prtW = (float) ($item['finishedWidthIn'] ?? 0);
+        $prtH = (float) ($item['finishedHeightIn'] ?? 0);
+        $borderMm = (float) ($item['borderMm'] ?? 0);
+        $qty = max(1, (int) ($item['quantity'] ?? 1));
+
+        $calc = $qualityService->calculate($srcW, $srcH, $prtW, $prtH, $borderMm);
+        $validated[] = array_merge($item, [
+            'quantity' => $qty,
+            'server_verified' => true,
+            'server_metrics' => $calc,
+        ]);
+    }
+
+    return response()->json([
+        'error' => false,
+        'validated_items' => $validated,
+        'message' => count($validated) . ' print line(s) validated on server and ready for cart.',
+    ]);
+})->name('design-your-prints.validate-order');
+
 Route::get('/{slug?}',[BasePagesController::class,'pages']);
 Route::get('{route?}/{slug?}',[BasePagesController::class,'pages']);
 
