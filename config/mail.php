@@ -112,6 +112,8 @@ return [
         'name' => env('MAIL_FROM_NAME', 'Example'),
     ],
 
+    'orders_address' => env('ORDERS_MAIL', env('ADMIN_MAIL')),
+
     /*
     |--------------------------------------------------------------------------
     | Markdown Mail Settings

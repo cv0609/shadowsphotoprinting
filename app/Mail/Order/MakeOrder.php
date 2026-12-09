@@ -28,11 +28,17 @@ class MakeOrder extends Mailable
      */
     public function build()
     {
-        return $this->from(env('APP_MAIL'))
+        $ordersMail = config('mail.orders_address') ?: env('ORDERS_MAIL');
+        $mail = $this->from(env('APP_MAIL'))
             ->subject('Your ShadowsPhotoPrinting Order Confirmation.')
             ->view('mail.order.make-order')
             ->with('order', $this->order);
 
+        if (!empty($ordersMail)) {
+            $mail->replyTo($ordersMail);
+        }
+
+        return $mail;
     }
 }
 

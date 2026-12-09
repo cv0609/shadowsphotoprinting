@@ -213,7 +213,16 @@
                 </tr>
                 <tr>
                     <td colspan="2">
-                        <p style="font-size: 14px; color: #636363; margin-top: 40px; margin-bottom: 16px;">Thanks for
+                        @php
+                            $ordersMail = config('mail.orders_address') ?: env('ORDERS_MAIL');
+                        @endphp
+                        @if(!empty($ordersMail))
+                        <p style="font-size: 14px; color: #636363; margin-top: 32px; margin-bottom: 10px;">
+                            Questions about your order? Reply to this email or contact us at
+                            <a style="color: #15c;" href="mailto:{{ $ordersMail }}">{{ $ordersMail }}</a>.
+                        </p>
+                        @endif
+                        <p style="font-size: 14px; color: #636363; margin-top: {{ !empty($ordersMail) ? '10px' : '40px' }}; margin-bottom: 16px;">Thanks for
                             using <a style="color: #15c;"
                                 href="https://shadowsphotoprinting.com.au/">shadowsphotoprinting.com.au!</a></p>
                     </td>

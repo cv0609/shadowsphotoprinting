@@ -815,8 +815,9 @@ class PaymentController extends Controller
                 if (!empty($customerEmail)) {
                     Mail::to($customerEmail)->send(new MakeOrder($orderDetail));
                 }
-                if (!empty(env('ADMIN_MAIL'))) {
-                    Mail::to(env('ADMIN_MAIL'))->send(new AdminNotifyOrder($orderDetail));
+                $ordersMail = config('mail.orders_address') ?: env('ORDERS_MAIL', env('ADMIN_MAIL'));
+                if (!empty($ordersMail)) {
+                    Mail::to($ordersMail)->send(new AdminNotifyOrder($orderDetail));
                 }
             } catch (\Throwable $e) {
                 Log::error('Order confirmation email failed for order ' . $order->id . ': ' . $e->getMessage());
