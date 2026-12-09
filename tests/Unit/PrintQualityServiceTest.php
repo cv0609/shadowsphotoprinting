@@ -195,6 +195,16 @@ class PrintQualityServiceTest extends TestCase
         $this->assertSame(1500, $res7x5['required_height_px']);
         $this->assertSame(2100, $res7x5['fit_required_width_px']);
         $this->assertSame(1171, $res7x5['fit_required_height_px']);
+
+        // 3600x4800 on 16x48 => 225 PPI, 16x21.33 in fitted, 26.67 in total vertical margin (13.33 top + 13.33 bottom)
+        $res16x48 = $this->service->calculate(3600, 4800, 16.0, 48.0);
+        $this->assertEqualsWithDelta(225.0, $res16x48['effective_ppi'], 0.01);
+        $this->assertEqualsWithDelta(21.33, $res16x48['fitted_height_in'], 0.01);
+        $this->assertEqualsWithDelta(26.67, $res16x48['unprinted_margin_y_in'], 0.01);
+        $this->assertEqualsWithDelta(13.33, $res16x48['top_margin_in'], 0.01);
+        $this->assertEqualsWithDelta(13.33, $res16x48['bottom_margin_in'], 0.01);
+        $this->assertSame(0.0, $res16x48['left_margin_in']);
+        $this->assertSame(0.0, $res16x48['right_margin_in']);
     }
 
     /** Test 12: Verify all catalog categories/sizes in both orientations preserve aspect ratio */

@@ -365,8 +365,18 @@ export function calculatePrintMetrics({
     fillsCompleteArea: aspectCompatible,
     fittedWidthIn,
     fittedHeightIn,
+    unprintedMarginXIn: Math.round(marginXIn * 10000) / 10000,
+    unprintedMarginYIn: Math.round(marginYIn * 10000) / 10000,
     unprintedMarginXMm: marginXMm,
     unprintedMarginYMm: marginYMm,
+    topMarginIn: Math.round((marginYIn / 2) * 10000) / 10000,
+    bottomMarginIn: Math.round((marginYIn / 2) * 10000) / 10000,
+    leftMarginIn: Math.round((marginXIn / 2) * 10000) / 10000,
+    rightMarginIn: Math.round((marginXIn / 2) * 10000) / 10000,
+    topMarginMm: Math.round((marginYMm / 2) * 100) / 100,
+    bottomMarginMm: Math.round((marginYMm / 2) * 100) / 100,
+    leftMarginMm: Math.round((marginXMm / 2) * 100) / 100,
+    rightMarginMm: Math.round((marginXMm / 2) * 100) / 100,
     aspectMessage,
     qualityStatus: quality.status,
     qualityLabel: quality.label,
@@ -419,6 +429,48 @@ export function recommendBetterSize({
   }
 
   return bestGood || bestHigher;
+}
+
+/**
+ * Find the closest aspect-ratio size in the same category when large margins exist,
+ * preferring sizes that maintain Good+ resolution (>= 200 PPI).
+ */
+export function findBestAspectFitSize({
+  sourceWidthPx,
+  sourceHeightPx,
+  availableSizes,
+  currentSizeId,
+  borderMm = 0,
+  printOrientation = null,
+  config = getPrintConfig()
+}) {
+  const goodMin = config.thresholds?.good ?? 200;
+  let best = null;
+  let bestMetrics = null;
+  let bestDiff = Infinity;
+
+  for (const s of availableSizes || []) {
+    if (s.id === currentSizeId) continue;
+    const calc = calculatePrintMetrics({
+      sourceWidthPx,
+      sourceHeightPx,
+      printWidthIn: s.widthIn,
+      printHeightIn: s.heightIn,
+      borderMm: s.hasBorder ? (config.white_border?.border_mm ?? 4.0) : borderMm,
+      printOrientation,
+      config
+    });
+
+    if (calc.effectivePpi < goodMin) continue;
+    const diff = Math.abs(calc.imageAspectRatio - calc.printAspectRatio) / calc.printAspectRatio;
+    if (diff < bestDiff && diff < 0.12) {
+      bestDiff = diff;
+      best = s;
+      bestMetrics = calc;
+    }
+  }
+
+  return best ? { size: best, metrics: bestMetrics } : null;
 }
 
 export function formatFileSize(bytes) {

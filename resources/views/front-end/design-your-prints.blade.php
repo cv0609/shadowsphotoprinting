@@ -9,16 +9,6 @@
   .footer-top-strip {
     display: none !important;
   }
-
-  /* Keep scroll-to-top button above the sticky Add to Cart bar */
-  #button {
-    bottom: 82px !important;
-  }
-
-  /* Prevent sticky bar from covering footer links at bottom of scroll */
-  .site-footer {
-    padding-bottom: 72px;
-  }
 </style>
 @endsection
 
@@ -103,6 +93,9 @@
             <button id="btnToggleOrientation" class="dyp-btn dyp-btn-small dyp-btn-secondary" type="button" title="Switch print orientation">
               Print Orientation: <strong id="orientationLabel">Landscape</strong>
             </button>
+            <button id="btnRemoveActive" class="dyp-btn dyp-btn-small dyp-btn-danger-outline" type="button" title="Remove this photo">
+              Remove Photo
+            </button>
             <!-- Shown only when Canvas category is active -->
             <div id="stageViewTabs" class="stage-view-tabs hidden">
               <button id="tab2dPreview" class="tab-btn active" type="button">2D Fit Preview</button>
@@ -126,18 +119,25 @@
 
         <!-- Aspect Ratio Compatibility Banner -->
         <div id="aspectBanner" class="aspect-banner aspect-match" role="status">
-          <span id="aspectBadge" class="aspect-pill">Exact Fit</span>
-          <span id="aspectMessage">Exact fit – Image aspect ratio matches the print area.</span>
+          <div class="aspect-banner-main">
+            <span id="aspectBadge" class="aspect-pill">Exact Fit</span>
+            <span id="aspectMessage">Exact fit – Image aspect ratio matches the print area.</span>
+          </div>
+          <div id="bestAspectRecBox" class="best-aspect-rec-box hidden">
+            <div id="bestAspectDetails" class="best-aspect-details"></div>
+            <button id="btnUseBestAspectSize" class="dyp-btn dyp-btn-small dyp-btn-warn" type="button"></button>
+          </div>
         </div>
 
         <!-- Automatic Fit-Within-Print-Area Viewport (NO manual crop handles) -->
         <div id="fitStageWrapper" class="crop-stage-wrapper">
+          <div id="fitFrameLabel" class="fit-frame-top-label">Finished Print Area</div>
           <div class="fit-frame-outer" id="fitFrameOuter">
             <div id="fitPrintableArea" class="fit-printable-area">
               <img id="fitPreviewImg" class="fit-preview-img" alt="Full original image fit preview" />
             </div>
-            <span id="fitFrameLabel" class="print-area-tag">Finished Print Area</span>
           </div>
+          <div id="fitDimensionsReadout" class="fit-dimensions-readout"></div>
           <p class="stage-tip" id="fitStageTip">Full original image is preserved (no silent cropping or stretching).</p>
         </div>
 
@@ -191,85 +191,76 @@
         </div>
       </section>
 
-      <!-- Right: Existing-style White Cart & PRODUCTS Panel (Full Height) -->
+      <!-- Right: Existing-style White Cart & PRODUCTS Panel (Sticky Header + Sticky Bottom Buttons) -->
       <aside class="options-panel options-panel-light" aria-label="Cart contents and products">
-        <div class="dyp-cart-head">
-          <h3>Cart contents</h3>
-          <a href="{{ route('cart') }}" class="dyp-btn dyp-btn-small dyp-btn-primary">VIEW CART</a>
-        </div>
-        <div class="dyp-cart-totals">
-          <span id="cartHeaderItems">0 items</span>
-          <strong id="itemPriceLabel">Price shown at cart</strong>
-        </div>
-
-        <hr class="dyp-light-divider" />
-
-        <h2 class="dyp-products-heading">PRODUCTS</h2>
-
-        <div class="form-group">
-          <label for="categorySelect">Product Category</label>
-          <select id="categorySelect"></select>
+        <div class="dyp-sidebar-header">
+          <div class="dyp-cart-head">
+            <h3>Cart contents</h3>
+            <a href="{{ route('cart') }}" class="dyp-btn dyp-btn-small dyp-btn-primary">VIEW CART</a>
+          </div>
+          <div class="dyp-cart-totals" style="margin-bottom: 0;">
+            <span id="cartHeaderItems">0 items</span>
+            <strong id="itemPriceLabel">$0.00</strong>
+          </div>
         </div>
 
-        <div class="dyp-products-box">
-          <table class="dyp-products-table">
-            <thead>
-              <tr>
-                <th>QTY</th>
-                <th>DESCRIPTION</th>
-                <th>PRICE</th>
-                <th>TOTAL</th>
-              </tr>
-            </thead>
-            <tbody id="productsTableBody"></tbody>
-          </table>
-        </div>
-        <small class="dyp-light-muted dyp-table-hint">Click any product row to check print quality at that size.</small>
+        <div class="dyp-sidebar-scroll">
+          <div class="dyp-country-pill">
+            <span class="dyp-country-icon" aria-hidden="true"><i class="fas fa-map-marker-alt"></i></span>
+            <div>
+              <small>Shopping Country</small>
+              <strong id="shopping-country-name">{{ ($shippingCountry ?? 'AU') === 'NZ' ? 'New Zealand' : 'Australia' }}</strong>
+            </div>
+          </div>
 
-        <div id="borderGroup" class="form-group checkbox-group" style="margin-top: 10px;">
-          <label class="checkbox-label">
-            <input id="borderCheckbox" type="checkbox" />
-            <span>Add 4 mm White Border</span>
-          </label>
-          <small class="dyp-light-muted">Subtracts 8 mm from printable image area while keeping finished size unchanged.</small>
+          <h2 class="dyp-products-heading">PRODUCTS</h2>
+
+          <div class="dyp-filter-row">
+            <select id="shopShippingCountrySelect" aria-label="Shopping Country" style="flex: 0 0 42%;">
+              @foreach(($shippingCountries ?? []) as $country)
+              <option value="{{ $country->code }}" {{ ($shippingCountry ?? 'AU') === $country->code ? 'selected' : '' }}>
+                {{ $country->name }}
+              </option>
+              @endforeach
+            </select>
+            <select id="categorySelect" aria-label="Product Category" style="flex: 1; min-width: 0;"></select>
+          </div>
+
+          <div class="dyp-products-box">
+            <table class="dyp-products-table">
+              <thead>
+                <tr>
+                  <th>QTY</th>
+                  <th>DESCRIPTION</th>
+                  <th>PRICE</th>
+                  <th>TOTAL</th>
+                </tr>
+              </thead>
+              <tbody id="productsTableBody"></tbody>
+            </table>
+          </div>
+
+          <div id="canvasEdgeGroup" class="form-group hidden" style="margin-top: 10px;">
+            <label for="canvasEdgeSelect">Canvas Edge Style (38 mm sides)</label>
+            <select id="canvasEdgeSelect"></select>
+            <small id="canvasEdgeDesc" class="dyp-light-muted"></small>
+          </div>
         </div>
 
-        <div id="canvasEdgeGroup" class="form-group hidden" style="margin-top: 10px;">
-          <label for="canvasEdgeSelect">Canvas Edge Style (38 mm sides)</label>
-          <select id="canvasEdgeSelect"></select>
-          <small id="canvasEdgeDesc" class="dyp-light-muted"></small>
-        </div>
-
-        <div class="form-group" style="margin-top: 10px;">
-          <button id="btnApplyAll" class="dyp-btn dyp-btn-light-outline dyp-btn-full" type="button">
-            Apply to all photos
-          </button>
-          <div id="applyAllFeedback" class="apply-feedback hidden"></div>
-        </div>
-
-        <div class="form-group" style="margin-bottom: 10px;">
-          <button id="btnPanelAddToCart" class="dyp-btn dyp-btn-primary dyp-btn-full" type="button">
-            ADD TO CART
-          </button>
-        </div>
-
-        <div class="form-group" style="margin-bottom: 0;">
-          <button id="btnRemoveActive" class="dyp-btn dyp-btn-light-danger dyp-btn-full" type="button">
-            Remove This Photo
-          </button>
+        <div class="dyp-sidebar-footer">
+          <div class="form-group" style="margin-bottom: 8px;">
+            <button id="btnPanelAddToCart" class="dyp-btn dyp-btn-primary dyp-btn-full" type="button">
+              ADD TO CART
+            </button>
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <a href="{{ route('cart') }}" class="dyp-btn dyp-btn-primary dyp-btn-full">
+              VIEW CART / CHECKOUT
+            </a>
+          </div>
         </div>
       </aside>
     </section>
-  </div>
-
-  <!-- Sticky Bottom Action Bar -->
-  <div id="stickyCartBar" class="dyp-sticky-bar hidden">
-    <div class="dyp-sticky-inner">
-      <div id="stickySummaryText" class="dyp-sticky-summary">0 photos • Price shown at cart</div>
-      <button id="btnStickyAddToCart" class="dyp-btn dyp-btn-primary" type="button">
-        Add All to Cart
-      </button>
-    </div>
   </div>
 
   <!-- Order Summary JSON Modal -->

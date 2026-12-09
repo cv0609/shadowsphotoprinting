@@ -134,6 +134,9 @@ class PrintQualityService
 
         $quality = $this->classifyQuality($effectivePpi);
 
+        $marginXMm = round($marginHorizontalIn * $mmPerInch, 2);
+        $marginYMm = round($marginVerticalIn * $mmPerInch, 2);
+
         return [
             'source_width_px' => $sourceWidthPx,
             'source_height_px' => $sourceHeightPx,
@@ -163,8 +166,18 @@ class PrintQualityService
             'fills_complete_area' => $aspectCompatible,
             'fitted_width_in' => round($fittedWidthIn, 4),
             'fitted_height_in' => round($fittedHeightIn, 4),
-            'unprinted_margin_x_mm' => round($marginHorizontalIn * $mmPerInch, 2),
-            'unprinted_margin_y_mm' => round($marginVerticalIn * $mmPerInch, 2),
+            'unprinted_margin_x_in' => round($marginHorizontalIn, 4),
+            'unprinted_margin_y_in' => round($marginVerticalIn, 4),
+            'unprinted_margin_x_mm' => $marginXMm,
+            'unprinted_margin_y_mm' => $marginYMm,
+            'top_margin_in' => round($marginVerticalIn / 2, 4),
+            'bottom_margin_in' => round($marginVerticalIn / 2, 4),
+            'left_margin_in' => round($marginHorizontalIn / 2, 4),
+            'right_margin_in' => round($marginHorizontalIn / 2, 4),
+            'top_margin_mm' => round($marginYMm / 2, 2),
+            'bottom_margin_mm' => round($marginYMm / 2, 2),
+            'left_margin_mm' => round($marginXMm / 2, 2),
+            'right_margin_mm' => round($marginXMm / 2, 2),
             'aspect_message' => $this->buildAspectMessage(
                 $aspectCompatible,
                 $orientationMismatch,

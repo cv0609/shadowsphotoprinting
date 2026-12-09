@@ -10,6 +10,7 @@ import {
   inspectUploadedImage,
   calculatePrintMetrics,
   recommendBetterSize,
+  findBestAspectFitSize,
   formatFileSize
 } from './print-engine.js';
 import { Canvas3DPreview } from './canvas3d.js';
@@ -21,7 +22,8 @@ const state = {
   activeIndex: -1,
   viewMode: '2d',
   onlyWarnings: false,
-  recommendedSizeId: null
+  recommendedSizeId: null,
+  bestAspectSizeId: null
 };
 
 const el = {
@@ -50,6 +52,9 @@ const el = {
   aspectBanner: document.getElementById('aspectBanner'),
   aspectBadge: document.getElementById('aspectBadge'),
   aspectMessage: document.getElementById('aspectMessage'),
+  bestAspectRecBox: document.getElementById('bestAspectRecBox'),
+  bestAspectDetails: document.getElementById('bestAspectDetails'),
+  btnUseBestAspectSize: document.getElementById('btnUseBestAspectSize'),
   stageViewTabs: document.getElementById('stageViewTabs'),
   tab2dPreview: document.getElementById('tab2dPreview'),
   tab3dCanvas: document.getElementById('tab3dCanvas'),
@@ -58,6 +63,7 @@ const el = {
   fitPrintableArea: document.getElementById('fitPrintableArea'),
   fitPreviewImg: document.getElementById('fitPreviewImg'),
   fitFrameLabel: document.getElementById('fitFrameLabel'),
+  fitDimensionsReadout: document.getElementById('fitDimensionsReadout'),
   fitStageTip: document.getElementById('fitStageTip'),
   canvas3dWrapper: document.getElementById('canvas3dWrapper'),
   canvas3dScene: document.getElementById('canvas3dScene'),
@@ -79,6 +85,7 @@ const el = {
   metricEffectivePpi: document.getElementById('metricEffectivePpi'),
   metricAspectRatio: document.getElementById('metricAspectRatio'),
   categorySelect: document.getElementById('categorySelect'),
+  shopShippingCountrySelect: document.getElementById('shopShippingCountrySelect'),
   productsTableBody: document.getElementById('productsTableBody'),
   borderGroup: document.getElementById('borderGroup'),
   borderCheckbox: document.getElementById('borderCheckbox'),
@@ -141,12 +148,18 @@ async function init() {
 
 function populateCategories() {
   el.categorySelect.innerHTML = '';
+  const allOpt = document.createElement('option');
+  allOpt.value = 'all';
+  allOpt.textContent = 'All';
+  el.categorySelect.appendChild(allOpt);
+
   for (const cat of state.catalog.categories) {
     const opt = document.createElement('option');
     opt.value = cat.id;
     opt.textContent = cat.name;
     el.categorySelect.appendChild(opt);
   }
+  el.categorySelect.value = 'all';
 }
 
 function populateCanvasEdges() {
@@ -159,12 +172,22 @@ function populateCanvasEdges() {
   }
 }
 
-function getCategory(categoryId) {
-  return state.catalog.categories.find((c) => c.id === categoryId) || state.catalog.categories[0];
+function findSizeAcrossCatalog(sizeId) {
+  for (const cat of state.catalog.categories) {
+    const found = cat.sizes.find((s) => s.id === sizeId);
+    if (found) return { cat, size: found };
+  }
+  return null;
 }
 
-function getSize(categoryObj, sizeId) {
-  return categoryObj.sizes.find((s) => s.id === sizeId) || categoryObj.sizes[0];
+function getAllCatalogSizes() {
+  const all = [];
+  for (const cat of state.catalog.categories) {
+    for (const s of cat.sizes) {
+      all.push({ ...s, _cat: cat });
+    }
+  }
+  return all;
 }
 
 function createDefaultSizesQty(categoryObj, activeSizeId = null) {
@@ -177,6 +200,18 @@ function createDefaultSizesQty(categoryObj, activeSizeId = null) {
 
 function getItemTotalQty(item) {
   return Object.values(item.sizesQty || {}).reduce((sum, q) => sum + Math.max(0, parseInt(q || 0, 10)), 0);
+}
+
+function getCategory(categoryId) {
+  if (categoryId === 'all') return null;
+  return state.catalog.categories.find((c) => c.id === categoryId) || state.catalog.categories[0];
+}
+
+function getSize(categoryObj, sizeId) {
+  if (!categoryObj) {
+    return findSizeAcrossCatalog(sizeId)?.size || state.catalog.categories[0].sizes[0];
+  }
+  return categoryObj.sizes.find((s) => s.id === sizeId) || categoryObj.sizes[0];
 }
 
 function getBorderMmForItem(item) {
@@ -263,29 +298,65 @@ function bindEvents() {
     switchActiveSize(state.recommendedSizeId);
   });
 
+  el.btnUseBestAspectSize?.addEventListener('click', () => {
+    const item = getActiveItem();
+    if (!item || !state.bestAspectSizeId) return;
+    const prevSizeId = item.sizeId;
+    const prevQty = item.sizesQty?.[prevSizeId] || 0;
+    if (!item.hasUserEditedQty || prevQty > 0) {
+      item.sizesQty = { ...(item.sizesQty || {}), [prevSizeId]: 0, [state.bestAspectSizeId]: Math.max(1, prevQty) };
+    }
+    switchActiveSize(state.bestAspectSizeId);
+  });
+
+  el.shopShippingCountrySelect?.addEventListener('change', async () => {
+    const code = el.shopShippingCountrySelect.value;
+    try {
+      await fetch('/shop-shipping-country', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'X-CSRF-TOKEN': window.DYP_CSRF_TOKEN || ''
+        },
+        body: JSON.stringify({ country_code: code })
+      });
+    } catch (err) {
+      console.warn('Country update fallback:', err);
+    }
+    const nameEl = document.getElementById('shopping-country-name');
+    if (nameEl) nameEl.textContent = code === 'NZ' ? 'New Zealand' : 'Australia';
+  });
+
   el.categorySelect.addEventListener('change', () => {
     const item = getActiveItem();
     if (!item) return;
-    const cat = getCategory(el.categorySelect.value);
-    item.categoryId = cat.id;
-    item.categoryObj = cat;
-    item.sizeId = cat.sizes[0].id;
-    item.sizeObj = cat.sizes[0];
-    item.sizesQty = createDefaultSizesQty(cat, item.sizeId);
-    if (!cat.supportsBorder) item.border4mm = false;
-    if (!cat.isCanvas && state.viewMode === '3d') setViewMode('2d');
+    const val = el.categorySelect.value;
+    item.filterCategory = val;
+
+    if (val !== 'all') {
+      const cat = getCategory(val);
+      item.categoryId = cat.id;
+      item.categoryObj = cat;
+      item.sizeId = cat.sizes[0].id;
+      item.sizeObj = cat.sizes[0];
+      if (!item.sizesQty) item.sizesQty = {};
+      if (!cat.supportsBorder) item.border4mm = false;
+      else if (typeof item.sizeObj.hasBorder === 'boolean') item.border4mm = item.sizeObj.hasBorder;
+      if (!cat.isCanvas && state.viewMode === '3d') setViewMode('2d');
+    }
     syncControlsFromActiveItem();
     refreshActiveItemDisplay();
   });
 
-  el.borderCheckbox.addEventListener('change', () => {
+  el.borderCheckbox?.addEventListener('change', () => {
     const item = getActiveItem();
     if (!item) return;
     item.border4mm = el.borderCheckbox.checked;
     refreshActiveItemDisplay();
   });
 
-  el.canvasEdgeSelect.addEventListener('change', () => {
+  el.canvasEdgeSelect?.addEventListener('change', () => {
     const item = getActiveItem();
     if (!item) return;
     item.canvasEdge = el.canvasEdgeSelect.value;
@@ -293,7 +364,7 @@ function bindEvents() {
     if (state.viewMode === '3d') render3dIfActive();
   });
 
-  el.btnApplyAll.addEventListener('click', () => {
+  el.btnApplyAll?.addEventListener('click', () => {
     const source = getActiveItem();
     if (!source) return;
     for (const item of state.items) {
@@ -321,7 +392,7 @@ function bindEvents() {
       state.activeIndex = -1;
       document.querySelector('.dyp-page-shell')?.classList.remove('has-workspace');
       el.workspace.classList.add('hidden');
-      el.stickyCartBar.classList.add('hidden');
+      el.stickyCartBar?.classList.add('hidden');
       el.emptyState.classList.remove('hidden');
       el.dropZone.classList.remove('compact');
       el.btnViewOrderJson.disabled = true;
@@ -362,8 +433,8 @@ function bindEvents() {
     const result = await addToCart(payload);
     alert(result.message);
   };
-  el.btnAddToCart.addEventListener('click', handleAddAllToCart);
-  el.btnStickyAddToCart.addEventListener('click', handleAddAllToCart);
+  el.btnAddToCart?.addEventListener('click', handleAddAllToCart);
+  el.btnStickyAddToCart?.addEventListener('click', handleAddAllToCart);
   el.btnPanelAddToCart?.addEventListener('click', handleAddAllToCart);
 }
 
@@ -403,9 +474,11 @@ async function handleFiles(fileList) {
         printOrientation: info.orientation === 'portrait' ? 'portrait' : 'landscape',
         categoryId: defaultCat.id,
         categoryObj: defaultCat,
+        filterCategory: 'all',
         sizeId: defaultSize.id,
         sizeObj: defaultSize,
-        sizesQty: createDefaultSizesQty(defaultCat, defaultSize.id),
+        sizesQty: {},
+        hasUserEditedQty: false,
         border4mm: false,
         canvasEdge: 'gallery_wrap',
         metrics: null
@@ -428,7 +501,7 @@ async function handleFiles(fileList) {
     document.querySelector('.dyp-page-shell')?.classList.add('has-workspace');
     el.emptyState.classList.add('hidden');
     el.workspace.classList.remove('hidden');
-    el.stickyCartBar.classList.remove('hidden');
+    el.stickyCartBar?.classList.remove('hidden');
     el.dropZone.classList.add('compact');
     el.btnViewOrderJson.disabled = false;
     el.btnAddToCart.disabled = false;
@@ -456,8 +529,17 @@ function selectItem(index) {
 function switchActiveSize(sizeId) {
   const item = getActiveItem();
   if (!item) return;
-  item.sizeId = sizeId;
-  item.sizeObj = getSize(item.categoryObj, sizeId);
+  const found = findSizeAcrossCatalog(sizeId);
+  if (found) {
+    item.categoryId = found.cat.id;
+    item.categoryObj = found.cat;
+    item.sizeId = found.size.id;
+    item.sizeObj = found.size;
+    if (!found.cat.supportsBorder) item.border4mm = false;
+    else if (typeof found.size.hasBorder === 'boolean') item.border4mm = found.size.hasBorder;
+    if (!found.cat.isCanvas && state.viewMode === '3d') setViewMode('2d');
+  }
+  syncControlsFromActiveItem();
   refreshActiveItemDisplay();
 }
 
@@ -512,14 +594,16 @@ function syncControlsFromActiveItem() {
 
   el.activeFileName.textContent = item.filename;
   el.activeFileMeta.textContent = `${item.naturalWidth} × ${item.naturalHeight} px • ${item.format} • ${formatFileSize(item.fileSizeBytes)}`;
-  el.categorySelect.value = item.categoryId;
+  el.categorySelect.value = item.filterCategory || 'all';
 
-  if (item.categoryObj.supportsBorder) {
-    el.borderGroup.classList.remove('hidden');
-    el.borderCheckbox.checked = item.border4mm;
-  } else {
-    el.borderGroup.classList.add('hidden');
-    el.borderCheckbox.checked = false;
+  if (el.borderGroup && el.borderCheckbox) {
+    if (item.categoryObj.supportsBorder) {
+      el.borderGroup.classList.remove('hidden');
+      el.borderCheckbox.checked = item.border4mm;
+    } else {
+      el.borderGroup.classList.add('hidden');
+      el.borderCheckbox.checked = false;
+    }
   }
 
   if (item.categoryObj.isCanvas) {
@@ -584,10 +668,52 @@ function refreshActiveItemDisplay() {
     el.qualityActionRow.classList.add('hidden');
   }
 
-  // Aspect Ratio Banner
+  // Aspect Ratio Banner (independent from PPI quality status)
   el.aspectBanner.className = `aspect-banner ${metrics.aspectCompatible ? 'aspect-match' : 'aspect-mismatch'}`;
   el.aspectBadge.textContent = metrics.aspectCompatible ? 'Exact Fit' : 'Margins Required';
   el.aspectMessage.textContent = metrics.aspectMessage;
+
+  if (!metrics.aspectCompatible && el.btnUseBestAspectSize) {
+    const ratioDiff = Math.abs(metrics.imageAspectRatio - metrics.printAspectRatio) / metrics.printAspectRatio;
+    const bestAspect = ratioDiff > 0.15
+      ? findBestAspectFitSize({
+          sourceWidthPx: item.naturalWidth,
+          sourceHeightPx: item.naturalHeight,
+          availableSizes: item.categoryObj.sizes,
+          currentSizeId: item.sizeId,
+          borderMm: getBorderMmForItem(item),
+          printOrientation: item.printOrientation
+        })
+      : null;
+
+    if (bestAspect && el.bestAspectRecBox && el.bestAspectDetails) {
+      const recSize = bestAspect.size;
+      const recMetrics = bestAspect.metrics;
+      const marginIn = Math.max(
+        recMetrics.printableWidthIn - recMetrics.fittedWidthIn,
+        recMetrics.printableHeightIn - recMetrics.fittedHeightIn
+      );
+      const marginText = recMetrics.aspectCompatible
+        ? 'None (Exact fit)'
+        : `${marginIn.toFixed(2)}" (${Math.max(recMetrics.unprintedMarginXMm, recMetrics.unprintedMarginYMm).toFixed(1)} mm)`;
+
+      state.bestAspectSizeId = recSize.id;
+      el.bestAspectDetails.innerHTML =
+        `<strong>Recommended:</strong> ${recSize.label} &bull; ` +
+        `<strong>Aspect:</strong> ${recMetrics.aspectCompatible ? 'Exact fit' : 'Closer fit'} &bull; ` +
+        `<strong>Resolution:</strong> ${Math.round(recMetrics.effectivePpi)} PPI (${recMetrics.qualityLabel}) &bull; ` +
+        `<strong>Margins:</strong> ${marginText}`;
+      el.btnUseBestAspectSize.textContent = `Switch to ${recSize.label}`;
+      el.btnUseBestAspectSize.classList.remove('hidden');
+      el.bestAspectRecBox.classList.remove('hidden');
+    } else if (el.bestAspectRecBox) {
+      state.bestAspectSizeId = null;
+      el.bestAspectRecBox.classList.add('hidden');
+    }
+  } else if (el.bestAspectRecBox) {
+    state.bestAspectSizeId = null;
+    el.bestAspectRecBox.classList.add('hidden');
+  }
 
   // Automatic Fit Preview
   renderFitPreview(item, metrics);
@@ -615,8 +741,9 @@ function renderFitPreview(item, metrics) {
   }
 
   const aspect = metrics.finishedWidthIn / metrics.finishedHeightIn;
-  const maxW = Math.min(440, Math.max(220, (el.fitStageWrapper.clientWidth || 480) - 48));
-  const maxH = 260;
+  const stageAvailW = Math.max(240, (el.fitStageWrapper.clientWidth || 620) - 36);
+  const maxW = Math.min(680, stageAvailW);
+  const maxH = window.innerWidth <= 600 ? 280 : 375;
 
   let frameW, frameH;
   if (maxW / maxH > aspect) {
@@ -630,8 +757,9 @@ function renderFitPreview(item, metrics) {
   el.fitFrameOuter.style.width = `${frameW}px`;
   el.fitFrameOuter.style.height = `${frameH}px`;
 
+  let borderPx = 0;
   if (metrics.borderMm > 0) {
-    const borderPx = Math.max(6, Math.round((metrics.borderMm / 25.4 / metrics.finishedWidthIn) * frameW));
+    borderPx = Math.max(6, Math.round((metrics.borderMm / 25.4 / metrics.finishedWidthIn) * frameW));
     el.fitFrameOuter.style.padding = `${borderPx}px`;
     el.fitFrameOuter.classList.add('has-white-border');
     el.fitFrameLabel.textContent = `Finished ${item.sizeObj.label} (4 mm White Border)`;
@@ -639,6 +767,31 @@ function renderFitPreview(item, metrics) {
     el.fitFrameOuter.style.padding = '0px';
     el.fitFrameOuter.classList.remove('has-white-border');
     el.fitFrameLabel.textContent = `Finished ${item.sizeObj.label}`;
+  }
+
+  // Explicitly size and center the fitted image inside the printable area so top/bottom/left/right margins are exact & equal
+  const innerW = Math.max(10, frameW - borderPx * 2);
+  const innerH = Math.max(10, frameH - borderPx * 2);
+  const imgWpx = Math.round((metrics.fittedWidthIn / metrics.printableWidthIn) * innerW);
+  const imgHpx = Math.round((metrics.fittedHeightIn / metrics.printableHeightIn) * innerH);
+  el.fitPreviewImg.style.width = `${imgWpx}px`;
+  el.fitPreviewImg.style.height = `${imgHpx}px`;
+
+  if (el.fitDimensionsReadout) {
+    const parts = [
+      `Frame: ${metrics.finishedWidthIn}" × ${metrics.finishedHeightIn}"`,
+      `Image fits: ${metrics.fittedWidthIn.toFixed(2)}" × ${metrics.fittedHeightIn.toFixed(2)}"`
+    ];
+    if (metrics.unprintedMarginYMm > 0.1) {
+      parts.push(
+        `Top: ${metrics.topMarginIn.toFixed(2)}" (${metrics.topMarginMm.toFixed(1)} mm) • Bottom: ${metrics.bottomMarginIn.toFixed(2)}" (${metrics.bottomMarginMm.toFixed(1)} mm) • Total unused: ${metrics.unprintedMarginYIn.toFixed(2)}" (${metrics.unprintedMarginYMm.toFixed(1)} mm)`
+      );
+    } else if (metrics.unprintedMarginXMm > 0.1) {
+      parts.push(
+        `Left: ${metrics.leftMarginIn.toFixed(2)}" (${metrics.leftMarginMm.toFixed(1)} mm) • Right: ${metrics.rightMarginIn.toFixed(2)}" (${metrics.rightMarginMm.toFixed(1)} mm) • Total unused: ${metrics.unprintedMarginXIn.toFixed(2)}" (${metrics.unprintedMarginXMm.toFixed(1)} mm)`
+      );
+    }
+    el.fitDimensionsReadout.innerHTML = parts.join('<br>');
   }
 
   el.fitStageTip.textContent = metrics.aspectCompatible
@@ -651,7 +804,12 @@ function renderProductsTable() {
   el.productsTableBody.innerHTML = '';
   if (!item) return;
 
-  for (const size of item.categoryObj.sizes) {
+  const filterVal = item.filterCategory || item.categoryId;
+  const rows = filterVal === 'all'
+    ? getAllCatalogSizes()
+    : (getCategory(filterVal)?.sizes || item.categoryObj.sizes);
+
+  for (const size of rows) {
     const qty = Math.max(0, parseInt(item.sizesQty?.[size.id] ?? 0, 10));
     const isPreviewing = size.id === item.sizeId;
 
@@ -678,6 +836,8 @@ function renderProductsTable() {
 
     qtyInput.addEventListener('input', () => {
       const nextQty = Math.max(0, Math.min(999, parseInt(qtyInput.value || '0', 10)));
+      item.hasUserEditedQty = true;
+      if (!item.sizesQty) item.sizesQty = {};
       item.sizesQty[size.id] = nextQty;
       if (nextQty > 0 && item.sizeId !== size.id) {
         switchActiveSize(size.id);
@@ -724,14 +884,18 @@ function updateSummaryAndTotals() {
     }
   }
 
-  const priceDisplay = hasRealPrices ? `$${totalAmount.toFixed(2)}` : 'Price shown at cart';
+  const priceDisplay = hasRealPrices
+    ? `$${totalAmount.toFixed(2)}`
+    : (orderLines.length === 0 ? '$0.00' : 'Price shown at cart');
   el.photoCount.textContent = String(state.items.length);
   el.orderItemCount.textContent = String(orderLines.length);
   el.itemPriceLabel.textContent = priceDisplay;
   if (el.cartHeaderItems) {
     el.cartHeaderItems.textContent = `${totalQty} item${totalQty === 1 ? '' : 's'}`;
   }
-  el.stickySummaryText.textContent = `${state.items.length} photo(s) • ${orderLines.length} print line(s) • Total qty: ${totalQty} • ${priceDisplay}`;
+  if (el.stickySummaryText) {
+    el.stickySummaryText.textContent = `${state.items.length} photo(s) • ${orderLines.length} print line(s) • Total qty: ${totalQty} • ${priceDisplay}`;
+  }
 }
 
 function updateQualitySummary() {
@@ -768,9 +932,14 @@ function renderThumbnails() {
     name.className = 'thumb-name';
     name.textContent = item.filename;
 
+    const activeSizeQty = Math.max(0, parseInt(item.sizesQty?.[item.sizeId] ?? 0, 10));
+    const totalQty = getItemTotalQty(item);
+    const qtyText = activeSizeQty > 0
+      ? `Qty ${activeSizeQty}`
+      : `Preview (Qty 0) • Order Qty ${totalQty}`;
     const sub = document.createElement('div');
     sub.className = 'thumb-sub';
-    sub.textContent = `${item.naturalWidth}×${item.naturalHeight} • ${item.sizeObj.label} • Qty ${getItemTotalQty(item)}`;
+    sub.textContent = `${item.naturalWidth}×${item.naturalHeight} • ${item.sizeObj.label} • ${qtyText}`;
 
     const pill = document.createElement('span');
     pill.className = `quality-pill pill-${m.qualityColor}`;
@@ -789,17 +958,16 @@ function renderThumbnails() {
 function buildAllOrderPayloads() {
   const lines = [];
   for (const item of state.items) {
-    for (const sizeObj of item.categoryObj.sizes) {
-      const qty = Math.max(0, parseInt(item.sizesQty?.[sizeObj.id] ?? 0, 10));
-      if (qty <= 0) continue;
+    for (const cat of state.catalog.categories) {
+      for (const sizeObj of cat.sizes) {
+        const qty = Math.max(0, parseInt(item.sizesQty?.[sizeObj.id] ?? 0, 10));
+        if (qty <= 0) continue;
 
-      const metrics = computeItemMetrics(item, sizeObj);
-      lines.push(
-        buildOrderLinePayload(
-          { ...item, sizeId: sizeObj.id, sizeObj, quantity: qty },
-          metrics
-        )
-      );
+        const scopedItem = { ...item, categoryId: cat.id, categoryObj: cat, sizeId: sizeObj.id, sizeObj, quantity: qty };
+        if (typeof sizeObj.hasBorder === 'boolean') scopedItem.border4mm = sizeObj.hasBorder;
+        const metrics = computeItemMetrics(scopedItem, sizeObj);
+        lines.push(buildOrderLinePayload(scopedItem, metrics));
+      }
     }
   }
   return lines;

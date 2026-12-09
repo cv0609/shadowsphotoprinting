@@ -565,7 +565,106 @@ Route::get('/design-your-prints', function () {
     ];
     $qualityConfig = config('print_quality');
     $dbCatalog = null;
-    return view('front-end.design-your-prints', compact('page_content', 'qualityConfig', 'dbCatalog'));
+    $shippingCountry = \Illuminate\Support\Facades\Session::get('shop_shipping_country', 'AU');
+    if (!in_array($shippingCountry, ['AU', 'NZ'], true)) {
+        $shippingCountry = 'AU';
+    }
+    $shippingCountries = collect([
+        (object) ['code' => 'AU', 'name' => 'Australia'],
+        (object) ['code' => 'NZ', 'name' => 'New Zealand'],
+    ]);
+    $cartItemCount = 0;
+    $cartTotalPrice = 0.0;
+
+    try {
+        $cartService = app(\App\Services\CartService::class);
+        $categories = \App\Models\ProductCategory::whereNotIn('slug', ['photos-for-sale', 'gift-card', 'hand-craft', 'wedding-package'])
+            ->get(['id', 'name', 'slug']);
+
+        if ($shippingCountry === 'NZ' && config('nz_catalog.allowed_category_ids')) {
+            $categories = $categories->whereIn('id', config('nz_catalog.allowed_category_ids'))->values();
+        }
+
+        $allProducts = \App\Models\Product::where('category_id', '!=', 20)
+            ->orderBy('position', 'asc')
+            ->get(['id', 'category_id', 'product_title', 'product_price']);
+
+        $parseDimensions = function (string $title): array {
+            $t = strtolower(trim($title));
+            if (preg_match('/\ba1\b/i', $t)) return [33.11, 23.39];
+            if (preg_match('/\ba2\b/i', $t)) return [23.39, 16.54];
+            if (preg_match('/\ba3\b/i', $t)) return [16.54, 11.69];
+            if (preg_match('/\ba4\b/i', $t)) return [11.69, 8.27];
+            if (preg_match('/(\d+(?:\.\d+)?)\s*[x×]\s*(\d+(?:\.\d+)?)/i', $t, $m)) {
+                $a = (float) $m[1];
+                $b = (float) $m[2];
+                if (str_contains($t, 'cm')) {
+                    $a = round($a / 2.54, 2);
+                    $b = round($b / 2.54, 2);
+                }
+                return [max($a, $b), min($a, $b)];
+            }
+            return [6.0, 4.0];
+        };
+
+        $catList = [];
+        foreach ($categories as $cat) {
+            $isCanvas = str_contains(strtolower($cat->slug), 'canvas');
+            $catProducts = $allProducts->where('category_id', $cat->id);
+            if ($catProducts->isEmpty()) continue;
+
+            $sizes = [];
+            foreach ($catProducts as $p) {
+                [$wIn, $hIn] = $parseDimensions($p->product_title);
+                $salePrice = $cartService->getProductSalePrice($p->id);
+                $unitPrice = !empty($salePrice) ? (float) $salePrice : (float) $p->product_price;
+                $hasBorder = str_contains(strtolower($p->product_title), '4mm') || str_contains(strtolower($p->product_title), 'white border');
+
+                $sizes[] = [
+                    'id' => 'prod_' . $p->id,
+                    'productId' => $p->id,
+                    'categoryId' => $cat->slug,
+                    'label' => preg_replace('/\s+/', ' ', trim($p->product_title)),
+                    'widthIn' => $wIn,
+                    'heightIn' => $hIn,
+                    'unitPrice' => $unitPrice,
+                    'hasBorder' => $hasBorder,
+                ];
+            }
+
+            $catList[] = [
+                'id' => $cat->slug,
+                'dbId' => $cat->id,
+                'name' => ucfirst($cat->name),
+                'supportsBorder' => !$isCanvas,
+                'isCanvas' => $isCanvas,
+                'sizes' => $sizes,
+            ];
+        }
+
+        if (!empty($catList)) {
+            $dbCatalog = ['categories' => $catList];
+        }
+
+        $countriesDb = \App\Models\Country::whereIn('code', ['AU', 'NZ'])
+            ->orderByRaw("FIELD(code, 'AU', 'NZ')")
+            ->get(['name', 'code']);
+        if ($countriesDb->isNotEmpty()) {
+            $shippingCountries = $countriesDb;
+        }
+    } catch (\Throwable $e) {
+        $dbCatalog = null;
+    }
+
+    return view('front-end.design-your-prints', compact(
+        'page_content',
+        'qualityConfig',
+        'dbCatalog',
+        'shippingCountry',
+        'shippingCountries',
+        'cartItemCount',
+        'cartTotalPrice'
+    ));
 })->name('design-your-prints');
 
 Route::post('/design-your-prints/validate-order', function (\Illuminate\Http\Request $request, \App\Services\PrintQualityService $qualityService) {

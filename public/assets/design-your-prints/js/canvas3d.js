@@ -126,8 +126,9 @@ export class Canvas3DPreview {
     if (!item || !item.imgElement) return;
 
     const aspect = printDims.widthIn / printDims.heightIn;
-    const maxW = 240;
-    const maxH = 190;
+    const availW = Math.max(220, (this.sceneEl.clientWidth || 520) - 100);
+    const maxW = Math.min(400, availW);
+    const maxH = window.innerWidth <= 600 ? 220 : 310;
     let baseW, baseH;
     if (maxW / maxH > aspect) {
       baseH = maxH;
