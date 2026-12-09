@@ -2,12 +2,14 @@
  * integration-hooks.js
  * -----------------------------------------------------------------------------
  * Integration boundary for Shadows Photo Printing.
- * Connects frontend calculation payloads with backend PrintQualityService
- * validation and existing Cart / Checkout / Printable Order Form / ZIP flows.
+ * Connects frontend calculation payloads with Laravel Session temImages,
+ * PrintQualityService validation, and CartController::addToCart.
  */
 
 export function buildOrderLinePayload(item, metrics) {
   return {
+    fileKey: item.id,
+    imageUrl: item.serverUrl || null,
     originalFilename: item.filename,
     format: item.format,
     fileSizeBytes: item.fileSizeBytes,
@@ -64,33 +66,69 @@ export function getPrice(item) {
   };
 }
 
-export async function addToCart(items) {
+export async function addToCart(items, rawItems = []) {
   try {
-    const res = await fetch('/design-your-prints/validate-order', {
+    const formData = new FormData();
+    const attachedKeys = new Set();
+    const linePayload = [];
+
+    for (const line of items) {
+      if (!line.fileKey || !line.productId || !line.quantity) continue;
+      linePayload.push({
+        fileKey: line.fileKey,
+        imageUrl: line.imageUrl || null,
+        productId: line.productId,
+        quantity: line.quantity,
+        category: line.category,
+        sizeLabel: line.sizeLabel,
+        effectivePpi: line.effectivePpi
+      });
+
+      if (!line.imageUrl && !attachedKeys.has(line.fileKey)) {
+        const sourceItem = rawItems.find((r) => r.id === line.fileKey);
+        if (sourceItem?.file) {
+          formData.append(`files[${line.fileKey}]`, sourceItem.file, sourceItem.filename);
+          attachedKeys.add(line.fileKey);
+        }
+      }
+    }
+
+    formData.append('lines', JSON.stringify(linePayload));
+
+    const res = await fetch('/design-your-prints/add-to-cart', {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json',
         'Accept': 'application/json',
         'X-CSRF-TOKEN': window.DYP_CSRF_TOKEN || ''
       },
-      body: JSON.stringify({ items })
+      body: formData
     });
 
-    if (res.ok) {
-      const data = await res.json();
+    const data = await res.json();
+    if (!res.ok || data.error) {
       return {
-        ok: true,
-        validatedItems: data.validated_items || items,
-        message: data.message || `${items.length} print line(s) validated and ready for cart.`
+        ok: false,
+        message: data.message || 'Unable to add items to cart. Please try again.'
       };
     }
-  } catch (err) {
-    console.warn('[Design Your Prints] Backend validation fallback:', err);
-  }
 
-  return {
-    ok: true,
-    validatedItems: items,
-    message: `${items.length} print line(s) ready! Existing store pricing, discounts, Afterpay, printable order form & Download ZIP apply at checkout.`
-  };
+    if (data.count !== undefined) {
+      document.querySelectorAll('.kt-cart-total').forEach((badge) => {
+        badge.textContent = String(data.count);
+      });
+    }
+
+    return {
+      ok: true,
+      count: data.count,
+      redirect: data.redirect || '/cart',
+      message: data.message || 'Items added to cart successfully!'
+    };
+  } catch (err) {
+    console.error('[Design Your Prints] addToCart error:', err);
+    return {
+      ok: false,
+      message: 'Network error while adding items to cart.'
+    };
+  }
 }

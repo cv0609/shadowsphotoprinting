@@ -656,6 +656,25 @@ Route::get('/design-your-prints', function () {
         $dbCatalog = null;
     }
 
+    $sessionImages = [];
+    foreach (\Illuminate\Support\Facades\Session::get('temImages', []) as $url) {
+        if (!is_string($url) || trim($url) === '') continue;
+        $path = parse_url($url, PHP_URL_PATH) ?: $url;
+        $base = basename($path);
+        $cleanName = preg_replace('/^\d{4}-\d{2}-\d{2}-\d{2}-\d{2}-\d{2}-\d+-(?:[^-]+-)?/', '', $base) ?: $base;
+        $localPath = public_path(ltrim($path, '/'));
+        $sizeBytes = is_file($localPath) ? (int) @filesize($localPath) : 0;
+        $sessionImages[] = [
+            'url' => $url,
+            'filename' => $cleanName,
+            'sizeBytes' => $sizeBytes,
+        ];
+    }
+
+    if (empty($sessionImages)) {
+        return redirect('/shop');
+    }
+
     return view('front-end.design-your-prints', compact(
         'page_content',
         'qualityConfig',
@@ -663,9 +682,57 @@ Route::get('/design-your-prints', function () {
         'shippingCountry',
         'shippingCountries',
         'cartItemCount',
-        'cartTotalPrice'
+        'cartTotalPrice',
+        'sessionImages'
     ));
 })->name('design-your-prints');
+
+Route::post('/design-your-prints/upload-temp', function (\Illuminate\Http\Request $request) {
+    $uploadedFiles = $request->file('files', []);
+    if (empty($uploadedFiles)) {
+        return response()->json(['error' => true, 'message' => 'No images received.'], 422);
+    }
+
+    $destDir = public_path('temp_images/design-your-prints');
+    if (!\Illuminate\Support\Facades\File::exists($destDir)) {
+        \Illuminate\Support\Facades\File::makeDirectory($destDir, 0755, true);
+    }
+
+    $temImagesStore = \Illuminate\Support\Facades\Session::get('temImages', []);
+    $saved = [];
+    $timePrefix = date('Y-m-d-H-i-s') . '-' . substr((string) microtime(true), -4);
+
+    foreach ($uploadedFiles as $idx => $file) {
+        if (!$file || !$file->isValid()) continue;
+        $origClientName = $file->getClientOriginalName();
+        $safeName = preg_replace('/[^A-Za-z0-9._-]/', '_', $origClientName);
+        $fileName = $timePrefix . '-' . $idx . '-' . $safeName;
+        $file->move($destDir, $fileName);
+        $url = asset('temp_images/design-your-prints/' . $fileName);
+
+        $temImagesStore[] = $url;
+        $saved[] = [
+            'url' => $url,
+            'filename' => $origClientName,
+        ];
+    }
+
+    \Illuminate\Support\Facades\Session::put('temImages', $temImagesStore);
+
+    return response()->json([
+        'error' => false,
+        'images' => $saved,
+    ]);
+})->name('design-your-prints.upload-temp');
+
+Route::post('/design-your-prints/remove-temp', function (\Illuminate\Http\Request $request) {
+    $targetUrl = (string) $request->input('url', '');
+    $temImagesStore = \Illuminate\Support\Facades\Session::get('temImages', []);
+    $filtered = array_values(array_filter($temImagesStore, fn ($u) => $u !== $targetUrl));
+    \Illuminate\Support\Facades\Session::put('temImages', $filtered);
+
+    return response()->json(['error' => false, 'count' => count($filtered)]);
+})->name('design-your-prints.remove-temp');
 
 Route::post('/design-your-prints/validate-order', function (\Illuminate\Http\Request $request, \App\Services\PrintQualityService $qualityService) {
     $items = $request->input('items', []);
@@ -696,6 +763,80 @@ Route::post('/design-your-prints/validate-order', function (\Illuminate\Http\Req
         'message' => count($validated) . ' print line(s) validated on server and ready for cart.',
     ]);
 })->name('design-your-prints.validate-order');
+
+Route::post('/design-your-prints/add-to-cart', function (\Illuminate\Http\Request $request) {
+    $linesRaw = $request->input('lines');
+    $lines = is_string($linesRaw) ? json_decode($linesRaw, true) : $linesRaw;
+
+    if (!is_array($lines) || empty($lines)) {
+        return response()->json(['error' => true, 'message' => 'Please select at least 1 product quantity to add to cart.'], 422);
+    }
+
+    $destDir = public_path('temp_images/design-your-prints');
+    if (!\Illuminate\Support\Facades\File::exists($destDir)) {
+        \Illuminate\Support\Facades\File::makeDirectory($destDir, 0755, true);
+    }
+
+    $savedUrls = [];
+    $uploadedFiles = $request->file('files', []);
+    $timePrefix = date('Y-m-d-H-i-s') . '-' . substr((string) microtime(true), -4);
+
+    foreach ($uploadedFiles as $fileKey => $file) {
+        if (!$file || !$file->isValid()) continue;
+        $origName = preg_replace('/[^A-Za-z0-9._-]/', '_', $file->getClientOriginalName());
+        $fileName = $timePrefix . '-' . $fileKey . '-' . $origName;
+        $file->move($destDir, $fileName);
+        $savedUrls[$fileKey] = asset('temp_images/design-your-prints/' . $fileName);
+    }
+
+    // Group cart_items by uploaded image (preferring already-saved temp image URL)
+    $grouped = [];
+    foreach ($lines as $line) {
+        $fileKey = (string) ($line['fileKey'] ?? '');
+        $productId = (int) ($line['productId'] ?? 0);
+        $qty = (int) ($line['quantity'] ?? 0);
+        $imageUrl = (string) ($line['imageUrl'] ?? ($savedUrls[$fileKey] ?? ''));
+        if ($productId <= 0 || $qty <= 0 || $imageUrl === '') {
+            continue;
+        }
+        $grouped[$imageUrl][] = [
+            'product_id' => $productId,
+            'quantity' => $qty,
+            'is_package' => 0,
+        ];
+    }
+
+    if (empty($grouped)) {
+        return response()->json(['error' => true, 'message' => 'No valid product IDs or quantities were provided.'], 422);
+    }
+
+    $cartController = app(\App\Http\Controllers\CartController::class);
+    $lastResponse = null;
+
+    foreach ($grouped as $imageUrl => $cartItems) {
+        $subRequest = \Illuminate\Http\Request::create('/add-to-cart', 'POST', [
+            'selectedImages' => [$imageUrl],
+            'cart_items' => $cartItems,
+            'item_type' => 'shop',
+        ]);
+        $subRequest->setLaravelSession($request->session());
+        $subRequest->setUserResolver($request->getUserResolver());
+
+        $res = $cartController->addToCart($subRequest);
+        $data = method_exists($res, 'getData') ? $res->getData(true) : [];
+        if (!empty($data['error'])) {
+            return response()->json($data, 200);
+        }
+        $lastResponse = $data;
+    }
+
+    return response()->json([
+        'error' => false,
+        'count' => $lastResponse['count'] ?? 0,
+        'redirect' => route('cart'),
+        'message' => 'Items added to cart successfully!',
+    ]);
+})->name('design-your-prints.add-to-cart');
 
 Route::get('/{slug?}',[BasePagesController::class,'pages']);
 Route::get('{route?}/{slug?}',[BasePagesController::class,'pages']);

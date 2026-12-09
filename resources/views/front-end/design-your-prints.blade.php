@@ -27,19 +27,13 @@
           <span aria-hidden="true">&#8592;</span>
           <span>Choose a different option</span>
         </a>
-        <button id="btnViewOrderJson" class="dyp-btn dyp-btn-secondary" type="button" disabled>
-          Order Details (<span id="orderItemCount">0</span>)
-        </button>
-        <button id="btnAddToCart" class="dyp-btn dyp-btn-primary" type="button" disabled>
-          Add All to Cart
-        </button>
       </div>
     </div>
   </div>
 
   <div class="dyp-main">
-    <!-- Upload Dropzone -->
-    <section id="uploadSection" class="dyp-upload-bar">
+    <!-- Hidden file input container for + Add button inside workspace -->
+    <section id="uploadSection" class="dyp-upload-bar hidden">
       <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Upload photos by dragging and dropping or clicking">
         <input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden />
         <div class="drop-zone-content">
@@ -53,14 +47,7 @@
       <div id="uploadErrorBanner" class="upload-error-banner hidden" role="alert"></div>
     </section>
 
-    <!-- Empty State -->
-    <section id="emptyState" class="empty-state">
-      <h2>Upload photos for automatic print quality detection</h2>
-      <p>
-        Simply upload your photos and choose a print size. We automatically detect your image's true pixel dimensions,
-        EXIF orientation, aspect ratio fit, 4 mm white border area, and effective PPI — no manual cropping needed.
-      </p>
-    </section>
+    <section id="emptyState" class="empty-state hidden"></section>
 
     <!-- Main Workspace (shown once >= 1 image is uploaded) -->
     <section id="workspace" class="workspace hidden">
@@ -77,6 +64,10 @@
             <input id="filterLowQuality" type="checkbox" />
             <span>Show only warnings</span>
           </label>
+          <div class="thumb-bulk-actions">
+            <button id="btnSelectAllPhotos" class="thumb-bulk-btn" type="button">Select All</button>
+            <button id="btnDeselectAllPhotos" class="thumb-bulk-btn" type="button">Deselect All</button>
+          </div>
         </div>
 
         <div id="thumbnailList" class="thumbnail-list"></div>
@@ -104,7 +95,7 @@
           </div>
         </div>
 
-        <!-- Quality Status Banner -->
+        <!-- Quality Status Banner (Always Visible) -->
         <div id="qualityBanner" class="quality-banner quality-green" role="status">
           <div class="quality-banner-main">
             <span id="qualityBadge" class="quality-pill pill-green">Excellent</span>
@@ -112,16 +103,16 @@
             <span id="qualityPpi" class="quality-ppi">300 PPI</span>
           </div>
           <div id="qualityActionRow" class="quality-action-row hidden">
-            <span id="qualityPixelNote" class="quality-pixel-note"></span>
+            <span id="qualityRecText" class="quality-rec-text"></span>
             <button id="btnUseRecommendedSize" class="dyp-btn dyp-btn-small dyp-btn-warn hidden" type="button"></button>
           </div>
         </div>
 
-        <!-- Aspect Ratio Compatibility Banner -->
-        <div id="aspectBanner" class="aspect-banner aspect-match" role="status">
+        <!-- Aspect Ratio Margin Warning (Shown Only When Applicable) -->
+        <div id="aspectBanner" class="aspect-banner aspect-mismatch hidden" role="status">
           <div class="aspect-banner-main">
-            <span id="aspectBadge" class="aspect-pill">Exact Fit</span>
-            <span id="aspectMessage">Exact fit – Image aspect ratio matches the print area.</span>
+            <span id="aspectBadge" class="aspect-pill">Margins Required</span>
+            <span id="aspectMessage">Aspect ratio mismatch – unprinted margins will appear.</span>
           </div>
           <div id="bestAspectRecBox" class="best-aspect-rec-box hidden">
             <div id="bestAspectDetails" class="best-aspect-details"></div>
@@ -137,8 +128,7 @@
               <img id="fitPreviewImg" class="fit-preview-img" alt="Full original image fit preview" />
             </div>
           </div>
-          <div id="fitDimensionsReadout" class="fit-dimensions-readout"></div>
-          <p class="stage-tip" id="fitStageTip">Full original image is preserved (no silent cropping or stretching).</p>
+          <p class="stage-tip" id="fitStageTip">Print preview · Full image preserved without cropping or stretching.</p>
         </div>
 
         <!-- 3D Canvas Viewport (shown when Canvas category + 3D tab active) -->
@@ -162,33 +152,53 @@
           </div>
         </div>
 
-        <!-- Automatic Print Dimension & Quality Breakdown -->
-        <div class="dyp-metrics-grid" aria-label="Print dimension calculations">
-          <div class="metric-card">
-            <span class="metric-label">Source Dimensions</span>
-            <strong id="metricSourceDim" class="metric-value">—</strong>
+        <!-- Expandable Layer 2: Print Details -->
+        <details class="dyp-accordion">
+          <summary class="dyp-accordion-summary">
+            <span>Print details</span>
+            <small class="dyp-accordion-hint">Source dimensions · Effective PPI · Aspect ratio · Printable area · Margins</small>
+          </summary>
+          <div class="dyp-accordion-body">
+            <div id="fitDimensionsReadout" class="fit-dimensions-readout" style="margin-bottom: 10px;"></div>
+            <div class="dyp-metrics-grid" aria-label="Print dimension calculations">
+              <div class="metric-card">
+                <span class="metric-label">Source Dimensions</span>
+                <strong id="metricSourceDim" class="metric-value">—</strong>
+              </div>
+              <div class="metric-card">
+                <span class="metric-label">Finished Print Size</span>
+                <strong id="metricFinishedSize" class="metric-value">—</strong>
+              </div>
+              <div class="metric-card">
+                <span class="metric-label">Printable Image Area</span>
+                <strong id="metricPrintableArea" class="metric-value">—</strong>
+              </div>
+              <div class="metric-card">
+                <span class="metric-label">Effective Resolution</span>
+                <strong id="metricEffectivePpi" class="metric-value">—</strong>
+              </div>
+              <div class="metric-card">
+                <span class="metric-label">Aspect Ratio Fit</span>
+                <strong id="metricAspectRatio" class="metric-value">—</strong>
+              </div>
+            </div>
           </div>
-          <div class="metric-card">
-            <span class="metric-label">Finished Print Size</span>
-            <strong id="metricFinishedSize" class="metric-value">—</strong>
+        </details>
+
+        <!-- Expandable Layer 3: Advanced Technical Details -->
+        <details class="dyp-accordion">
+          <summary class="dyp-accordion-summary">
+            <span>Advanced technical details</span>
+            <small class="dyp-accordion-hint">Required pixels at 300 PPI, full-bleed calculation, fit calculation and unit conversions</small>
+          </summary>
+          <div class="dyp-accordion-body">
+            <div class="metric-card" style="margin-bottom: 8px;">
+              <span class="metric-label">Required at 300 PPI</span>
+              <strong id="metricRequiredPx" class="metric-value">—</strong>
+            </div>
+            <div id="qualityPixelNote" class="quality-pixel-note"></div>
           </div>
-          <div class="metric-card">
-            <span class="metric-label">Printable Image Area</span>
-            <strong id="metricPrintableArea" class="metric-value">—</strong>
-          </div>
-          <div class="metric-card">
-            <span class="metric-label">Required at 300 PPI</span>
-            <strong id="metricRequiredPx" class="metric-value">—</strong>
-          </div>
-          <div class="metric-card">
-            <span class="metric-label">Effective Resolution</span>
-            <strong id="metricEffectivePpi" class="metric-value">—</strong>
-          </div>
-          <div class="metric-card">
-            <span class="metric-label">Aspect Ratio Fit</span>
-            <strong id="metricAspectRatio" class="metric-value">—</strong>
-          </div>
-        </div>
+        </details>
       </section>
 
       <!-- Right: Existing-style White Cart & PRODUCTS Panel (Sticky Header + Sticky Bottom Buttons) -->
@@ -281,6 +291,10 @@
       </div>
     </div>
   </div>
+  <div id="dypToast" class="dyp-toast hidden" role="status" aria-live="polite">
+    <span id="dypToastMessage">Items added to cart successfully!</span>
+    <button id="dypToastClose" type="button" class="dyp-toast-close" aria-label="Close">&times;</button>
+  </div>
 </div>
 @endsection
 
@@ -288,6 +302,7 @@
 <script>
   window.DYP_QUALITY_CONFIG = @json($qualityConfig ?? config('print_quality'));
   window.DYP_DB_CATALOG = @json($dbCatalog ?? null);
+  window.DYP_SESSION_IMAGES = @json($sessionImages ?? []);
   window.DYP_CSRF_TOKEN = @json(csrf_token());
 </script>
 <script type="module" src="{{ asset('assets/design-your-prints/js/app.js') }}"></script>

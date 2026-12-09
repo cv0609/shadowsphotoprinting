@@ -23,10 +23,15 @@ const state = {
   viewMode: '2d',
   onlyWarnings: false,
   recommendedSizeId: null,
-  bestAspectSizeId: null
+  bestAspectSizeId: null,
+  filterCategory: 'all',
+  activeCategoryId: null,
+  activeSizeId: null,
+  sharedSizesQty: {}
 };
 
 const el = {
+  uploadSection: document.getElementById('uploadSection'),
   dropZone: document.getElementById('dropZone'),
   fileInput: document.getElementById('fileInput'),
   uploadErrorBanner: document.getElementById('uploadErrorBanner'),
@@ -38,6 +43,8 @@ const el = {
   orderItemCount: document.getElementById('orderItemCount'),
   qualitySummaryText: document.getElementById('qualitySummaryText'),
   filterLowQuality: document.getElementById('filterLowQuality'),
+  btnSelectAllPhotos: document.getElementById('btnSelectAllPhotos'),
+  btnDeselectAllPhotos: document.getElementById('btnDeselectAllPhotos'),
   activeFileName: document.getElementById('activeFileName'),
   activeFileMeta: document.getElementById('activeFileMeta'),
   btnToggleOrientation: document.getElementById('btnToggleOrientation'),
@@ -47,6 +54,7 @@ const el = {
   qualityMessage: document.getElementById('qualityMessage'),
   qualityPpi: document.getElementById('qualityPpi'),
   qualityActionRow: document.getElementById('qualityActionRow'),
+  qualityRecText: document.getElementById('qualityRecText'),
   qualityPixelNote: document.getElementById('qualityPixelNote'),
   btnUseRecommendedSize: document.getElementById('btnUseRecommendedSize'),
   aspectBanner: document.getElementById('aspectBanner'),
@@ -108,7 +116,10 @@ const el = {
   btnCloseModal: document.getElementById('btnCloseModal'),
   btnCloseModalFooter: document.getElementById('btnCloseModalFooter'),
   btnCopyJson: document.getElementById('btnCopyJson'),
-  jsonOutput: document.getElementById('jsonOutput')
+  jsonOutput: document.getElementById('jsonOutput'),
+  dypToast: document.getElementById('dypToast'),
+  dypToastMessage: document.getElementById('dypToastMessage'),
+  dypToastClose: document.getElementById('dypToastClose')
 };
 
 const canvas3d = new Canvas3DPreview({
@@ -143,7 +154,79 @@ async function init() {
 
   populateCategories();
   populateCanvasEdges();
+  const firstCat = state.catalog.categories[0];
+  state.activeCategoryId = firstCat?.id || null;
+  state.activeSizeId = firstCat?.sizes?.[0]?.id || null;
   bindEvents();
+  renderProductsTable();
+  await hydrateFromSessionImages();
+}
+
+async function hydrateFromSessionImages() {
+  const sessionList = Array.isArray(window.DYP_SESSION_IMAGES) ? window.DYP_SESSION_IMAGES : [];
+  if (!sessionList.length) return;
+
+  const defaultCat = state.catalog.categories[0];
+  const defaultSize = defaultCat.sizes[0];
+
+  for (const entry of sessionList) {
+    if (!entry?.url) continue;
+    try {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      await new Promise((resolve, reject) => {
+        img.onload = resolve;
+        img.onerror = reject;
+        img.src = entry.url;
+      });
+      if (!img.naturalWidth || !img.naturalHeight) continue;
+
+      const ori = img.naturalHeight > img.naturalWidth ? 'portrait' : (img.naturalWidth > img.naturalHeight ? 'landscape' : 'square');
+      const item = {
+        id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+        file: null,
+        serverUrl: entry.url,
+        filename: entry.filename || 'photo.jpg',
+        format: (entry.url.split('.').pop() || 'JPG').split('?')[0].toUpperCase(),
+        fileSizeBytes: Number(entry.sizeBytes) || 0,
+        objectUrl: entry.url,
+        hiResObjectUrl: entry.url,
+        imgElement: img,
+        hiResImgElement: img,
+        naturalWidth: img.naturalWidth,
+        naturalHeight: img.naturalHeight,
+        exifOrientation: 1,
+        imageOrientation: ori,
+        printOrientation: ori === 'portrait' ? 'portrait' : 'landscape',
+        categoryId: defaultCat.id,
+        categoryObj: defaultCat,
+        filterCategory: 'all',
+        sizeId: defaultSize.id,
+        sizeObj: defaultSize,
+        selectedForOrder: false,
+        border4mm: false,
+        canvasEdge: 'gallery_wrap',
+        metrics: null
+      };
+      item.metrics = computeItemMetrics(item);
+      state.items.push(item);
+    } catch {
+      // Skip unreachable temp image
+    }
+  }
+
+  if (state.items.length > 0) {
+    document.querySelector('.dyp-page-shell')?.classList.add('has-workspace');
+    el.uploadSection?.classList.add('hidden');
+    el.emptyState.classList.add('hidden');
+    el.workspace.classList.remove('hidden');
+    el.dropZone.classList.add('compact');
+    if (el.btnViewOrderJson) el.btnViewOrderJson.disabled = false;
+    if (el.btnAddToCart) el.btnAddToCart.disabled = false;
+    selectItem(0);
+  } else {
+    window.location.href = '/shop';
+  }
 }
 
 function populateCategories() {
@@ -190,16 +273,25 @@ function getAllCatalogSizes() {
   return all;
 }
 
-function createDefaultSizesQty(categoryObj, activeSizeId = null) {
-  const map = {};
-  categoryObj.sizes.forEach((s, idx) => {
-    map[s.id] = activeSizeId ? (s.id === activeSizeId ? 1 : 0) : (idx === 0 ? 1 : 0);
-  });
-  return map;
+function getSelectedItems() {
+  return state.items.filter((i) => i.selectedForOrder !== false);
 }
 
-function getItemTotalQty(item) {
-  return Object.values(item.sizesQty || {}).reduce((sum, q) => sum + Math.max(0, parseInt(q || 0, 10)), 0);
+function getSelectedPhotosCount() {
+  return getSelectedItems().length;
+}
+
+function getSharedTotalQty() {
+  return Object.values(state.sharedSizesQty || {}).reduce((sum, q) => sum + Math.max(0, parseInt(q || 0, 10)), 0);
+}
+
+function getActiveCategoryObj() {
+  return getCategory(state.activeCategoryId || state.catalog.categories[0].id);
+}
+
+function getActiveSizeObj() {
+  const cat = getActiveCategoryObj();
+  return getSize(cat, state.activeSizeId || cat.sizes[0].id);
 }
 
 function getCategory(categoryId) {
@@ -214,27 +306,29 @@ function getSize(categoryObj, sizeId) {
   return categoryObj.sizes.find((s) => s.id === sizeId) || categoryObj.sizes[0];
 }
 
-function getBorderMmForItem(item) {
+function getBorderMmForItem(item, sizeObj = getActiveSizeObj(), catObj = getActiveCategoryObj()) {
   const cfg = getPrintConfig();
-  return (item.categoryObj?.supportsBorder && item.border4mm)
+  const hasBorder = (typeof sizeObj?.hasBorder === 'boolean') ? sizeObj.hasBorder : Boolean(item?.border4mm);
+  return (catObj?.supportsBorder && hasBorder)
     ? (cfg.white_border?.border_mm ?? 4.0)
     : 0;
 }
 
-function computeItemMetrics(item, sizeObj = item.sizeObj) {
+function computeItemMetrics(item, sizeObj = getActiveSizeObj(), catObj = getActiveCategoryObj()) {
   return calculatePrintMetrics({
     sourceWidthPx: item.naturalWidth,
     sourceHeightPx: item.naturalHeight,
     printWidthIn: sizeObj.widthIn,
     printHeightIn: sizeObj.heightIn,
-    borderMm: getBorderMmForItem(item),
+    borderMm: getBorderMmForItem(item, sizeObj, catObj),
     printOrientation: item.printOrientation
   });
 }
 
 function bindEvents() {
   window.addEventListener('beforeunload', (e) => {
-    if (state.items.length > 0) {
+    const hasUnsaved = state.items.some((it) => !it.serverUrl);
+    if (hasUnsaved) {
       e.preventDefault();
       e.returnValue = '';
     }
@@ -275,6 +369,20 @@ function bindEvents() {
     renderThumbnails();
   });
 
+  el.btnSelectAllPhotos?.addEventListener('click', () => {
+    for (const item of state.items) item.selectedForOrder = true;
+    refreshProductsTableTotals();
+    updateSummaryAndTotals();
+    renderThumbnails();
+  });
+
+  el.btnDeselectAllPhotos?.addEventListener('click', () => {
+    for (const item of state.items) item.selectedForOrder = false;
+    refreshProductsTableTotals();
+    updateSummaryAndTotals();
+    renderThumbnails();
+  });
+
   el.tab2dPreview.addEventListener('click', () => setViewMode('2d'));
   el.tab3dCanvas.addEventListener('click', () => setViewMode('3d'));
   el.btn3dZoomIn?.addEventListener('click', () => canvas3d.zoomIn());
@@ -291,21 +399,12 @@ function bindEvents() {
   el.btnUseRecommendedSize.addEventListener('click', () => {
     const item = getActiveItem();
     if (!item || !state.recommendedSizeId) return;
-    const prevSizeId = item.sizeId;
-    const currentQty = Math.max(1, item.sizesQty?.[prevSizeId] || 1);
-    item.sizesQty[prevSizeId] = 0;
-    item.sizesQty[state.recommendedSizeId] = currentQty;
     switchActiveSize(state.recommendedSizeId);
   });
 
   el.btnUseBestAspectSize?.addEventListener('click', () => {
     const item = getActiveItem();
     if (!item || !state.bestAspectSizeId) return;
-    const prevSizeId = item.sizeId;
-    const prevQty = item.sizesQty?.[prevSizeId] || 0;
-    if (!item.hasUserEditedQty || prevQty > 0) {
-      item.sizesQty = { ...(item.sizesQty || {}), [prevSizeId]: 0, [state.bestAspectSizeId]: Math.max(1, prevQty) };
-    }
     switchActiveSize(state.bestAspectSizeId);
   });
 
@@ -329,22 +428,16 @@ function bindEvents() {
   });
 
   el.categorySelect.addEventListener('change', () => {
-    const item = getActiveItem();
-    if (!item) return;
     const val = el.categorySelect.value;
-    item.filterCategory = val;
+    state.filterCategory = val;
 
     if (val !== 'all') {
       const cat = getCategory(val);
-      item.categoryId = cat.id;
-      item.categoryObj = cat;
-      item.sizeId = cat.sizes[0].id;
-      item.sizeObj = cat.sizes[0];
-      if (!item.sizesQty) item.sizesQty = {};
-      if (!cat.supportsBorder) item.border4mm = false;
-      else if (typeof item.sizeObj.hasBorder === 'boolean') item.border4mm = item.sizeObj.hasBorder;
+      state.activeCategoryId = cat.id;
+      state.activeSizeId = cat.sizes[0].id;
       if (!cat.isCanvas && state.viewMode === '3d') setViewMode('2d');
     }
+    renderProductsTable();
     syncControlsFromActiveItem();
     refreshActiveItemDisplay();
   });
@@ -368,13 +461,8 @@ function bindEvents() {
     const source = getActiveItem();
     if (!source) return;
     for (const item of state.items) {
-      item.categoryId = source.categoryId;
-      item.categoryObj = source.categoryObj;
-      item.sizeId = source.sizeId;
-      item.sizeObj = source.sizeObj;
-      item.sizesQty = { ...source.sizesQty };
       item.printOrientation = source.printOrientation;
-      item.border4mm = source.categoryObj.supportsBorder ? source.border4mm : false;
+      item.border4mm = getActiveCategoryObj()?.supportsBorder ? source.border4mm : false;
       item.canvasEdge = source.canvasEdge;
       item.metrics = computeItemMetrics(item);
     }
@@ -384,26 +472,32 @@ function bindEvents() {
     refreshActiveItemDisplay();
   });
 
-  el.btnRemoveActive.addEventListener('click', () => {
+  el.btnRemoveActive.addEventListener('click', async () => {
     if (state.activeIndex < 0) return;
-    state.items.splice(state.activeIndex, 1);
+    const [removed] = state.items.splice(state.activeIndex, 1);
+
+    if (removed?.serverUrl) {
+      try {
+        await fetch('/design-your-prints/remove-temp', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': window.DYP_CSRF_TOKEN || ''
+          },
+          body: JSON.stringify({ url: removed.serverUrl })
+        });
+      } catch {}
+    }
 
     if (state.items.length === 0) {
-      state.activeIndex = -1;
-      document.querySelector('.dyp-page-shell')?.classList.remove('has-workspace');
-      el.workspace.classList.add('hidden');
-      el.stickyCartBar?.classList.add('hidden');
-      el.emptyState.classList.remove('hidden');
-      el.dropZone.classList.remove('compact');
-      el.btnViewOrderJson.disabled = true;
-      el.btnAddToCart.disabled = true;
-      el.orderItemCount.textContent = '0';
+      window.location.href = '/shop';
     } else {
       selectItem(Math.min(state.activeIndex, state.items.length - 1));
     }
   });
 
-  el.btnViewOrderJson.addEventListener('click', () => {
+  el.btnViewOrderJson?.addEventListener('click', () => {
     const payload = buildAllOrderPayloads();
     el.jsonOutput.textContent = JSON.stringify(payload, null, 2);
     el.jsonModal.classList.remove('hidden');
@@ -424,14 +518,47 @@ function bindEvents() {
     }
   });
 
+  el.dypToastClose?.addEventListener('click', () => {
+    el.dypToast?.classList.add('hidden');
+  });
+
+  let toastTimer = null;
+  const showToast = (message, isError = false) => {
+    if (!el.dypToast || !el.dypToastMessage) return;
+    el.dypToastMessage.textContent = message;
+    el.dypToast.classList.toggle('dyp-toast-error', Boolean(isError));
+    el.dypToast.classList.remove('hidden');
+    if (toastTimer) clearTimeout(toastTimer);
+    if (isError) {
+      toastTimer = setTimeout(() => el.dypToast?.classList.add('hidden'), 4000);
+    }
+  };
+
   const handleAddAllToCart = async () => {
+    if (getSelectedPhotosCount() === 0) {
+      showToast('Please select an image', true);
+      alert('Please select an image');
+      return;
+    }
     const payload = buildAllOrderPayloads();
     if (!payload.length) {
+      showToast('Please set a quantity of at least 1 on one or more print sizes.', true);
       alert('Please set a quantity of at least 1 on one or more print sizes.');
       return;
     }
-    const result = await addToCart(payload);
-    alert(result.message);
+    const result = await addToCart(payload, state.items);
+    if (result?.ok) {
+      state.sharedSizesQty = {};
+      renderProductsTable();
+      updateSummaryAndTotals();
+      renderThumbnails();
+      showToast(result.message || 'Items added to cart successfully!');
+      alert(result.message || 'Items added to cart successfully!');
+      window.location.reload();
+    } else {
+      showToast(result?.message || 'Unable to add items to cart.', true);
+      alert(result?.message || 'Unable to add items to cart.');
+    }
   };
   el.btnAddToCart?.addEventListener('click', handleAddAllToCart);
   el.btnStickyAddToCart?.addEventListener('click', handleAddAllToCart);
@@ -462,6 +589,7 @@ async function handleFiles(fileList) {
       const item = {
         id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
         file,
+        serverUrl: null,
         filename: info.filename,
         format: info.format,
         fileSizeBytes: info.fileSizeBytes,
@@ -477,8 +605,7 @@ async function handleFiles(fileList) {
         filterCategory: 'all',
         sizeId: defaultSize.id,
         sizeObj: defaultSize,
-        sizesQty: {},
-        hasUserEditedQty: false,
+        selectedForOrder: false,
         border4mm: false,
         canvasEdge: 'gallery_wrap',
         metrics: null
@@ -487,6 +614,28 @@ async function handleFiles(fileList) {
       item.metrics = computeItemMetrics(item);
       state.items.push(item);
       added++;
+
+      // Persist immediately in Laravel Session temImages (same as existing /shop flow)
+      try {
+        const fd = new FormData();
+        fd.append('files[]', file, file.name);
+        const upRes = await fetch('/design-your-prints/upload-temp', {
+          method: 'POST',
+          headers: {
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': window.DYP_CSRF_TOKEN || ''
+          },
+          body: fd
+        });
+        if (upRes.ok) {
+          const upData = await upRes.json();
+          if (upData?.images?.[0]?.url) {
+            item.serverUrl = upData.images[0].url;
+          }
+        }
+      } catch (upErr) {
+        console.warn('Temp session upload failed:', upErr);
+      }
     } catch (err) {
       errors.push(err.message || `Could not process "${file.name}".`);
     }
@@ -499,12 +648,13 @@ async function handleFiles(fileList) {
 
   if (added > 0) {
     document.querySelector('.dyp-page-shell')?.classList.add('has-workspace');
+    el.uploadSection?.classList.add('hidden');
     el.emptyState.classList.add('hidden');
     el.workspace.classList.remove('hidden');
     el.stickyCartBar?.classList.remove('hidden');
     el.dropZone.classList.add('compact');
-    el.btnViewOrderJson.disabled = false;
-    el.btnAddToCart.disabled = false;
+    if (el.btnViewOrderJson) el.btnViewOrderJson.disabled = false;
+    if (el.btnAddToCart) el.btnAddToCart.disabled = false;
     selectItem(state.activeIndex === -1 ? 0 : firstNewIndex);
   }
 }
@@ -518,7 +668,8 @@ function selectItem(index) {
   const item = getActiveItem();
   if (!item) return;
 
-  if (!item.categoryObj.isCanvas && state.viewMode === '3d') {
+  const activeCat = getActiveCategoryObj();
+  if (!activeCat.isCanvas && state.viewMode === '3d') {
     setViewMode('2d');
   }
 
@@ -528,17 +679,25 @@ function selectItem(index) {
 
 function switchActiveSize(sizeId) {
   const item = getActiveItem();
-  if (!item) return;
   const found = findSizeAcrossCatalog(sizeId);
   if (found) {
-    item.categoryId = found.cat.id;
-    item.categoryObj = found.cat;
-    item.sizeId = found.size.id;
-    item.sizeObj = found.size;
-    if (!found.cat.supportsBorder) item.border4mm = false;
-    else if (typeof found.size.hasBorder === 'boolean') item.border4mm = found.size.hasBorder;
+    state.activeCategoryId = found.cat.id;
+    state.activeSizeId = found.size.id;
+    if (item) {
+      if (!found.cat.supportsBorder) item.border4mm = false;
+      else if (typeof found.size.hasBorder === 'boolean') item.border4mm = found.size.hasBorder;
+    }
     if (!found.cat.isCanvas && state.viewMode === '3d') setViewMode('2d');
   }
+
+  // Highlight active row in-place without rebuilding the table or resetting scroll/QTY
+  if (el.productsTableBody) {
+    for (const row of el.productsTableBody.querySelectorAll('tr')) {
+      row.classList.toggle('active-size-row', row.dataset.sizeId === state.activeSizeId);
+    }
+  }
+
+  if (!item) return;
   syncControlsFromActiveItem();
   refreshActiveItemDisplay();
 }
@@ -561,7 +720,8 @@ function setViewMode(mode) {
 
 async function render3dIfActive() {
   const item = getActiveItem();
-  if (!item || !item.categoryObj.isCanvas) return;
+  const activeCat = getActiveCategoryObj();
+  if (!item || !activeCat?.isCanvas) return;
 
   // Load & cache high-resolution original image for sharp 3D zoom (not the 480px thumbnail)
   if (!item.hiResImgElement && item.file) {
@@ -592,12 +752,14 @@ function syncControlsFromActiveItem() {
   const item = getActiveItem();
   if (!item) return;
 
+  const activeCat = getActiveCategoryObj();
   el.activeFileName.textContent = item.filename;
-  el.activeFileMeta.textContent = `${item.naturalWidth} × ${item.naturalHeight} px • ${item.format} • ${formatFileSize(item.fileSizeBytes)}`;
-  el.categorySelect.value = item.filterCategory || 'all';
+  const sizePart = item.fileSizeBytes > 0 ? ` • ${formatFileSize(item.fileSizeBytes)}` : '';
+  el.activeFileMeta.textContent = `${item.naturalWidth} × ${item.naturalHeight} px • ${item.format}${sizePart}`;
+  el.categorySelect.value = state.filterCategory || 'all';
 
   if (el.borderGroup && el.borderCheckbox) {
-    if (item.categoryObj.supportsBorder) {
+    if (activeCat.supportsBorder) {
       el.borderGroup.classList.remove('hidden');
       el.borderCheckbox.checked = item.border4mm;
     } else {
@@ -606,7 +768,7 @@ function syncControlsFromActiveItem() {
     }
   }
 
-  if (item.categoryObj.isCanvas) {
+  if (activeCat.isCanvas) {
     el.stageViewTabs.classList.remove('hidden');
     el.canvasEdgeGroup.classList.remove('hidden');
     el.canvasEdgeSelect.value = item.canvasEdge;
@@ -628,7 +790,9 @@ function refreshActiveItemDisplay() {
   const item = getActiveItem();
   if (!item) return;
 
-  const metrics = computeItemMetrics(item);
+  const activeCat = getActiveCategoryObj();
+  const activeSize = getActiveSizeObj();
+  const metrics = computeItemMetrics(item, activeSize, activeCat);
   item.metrics = metrics;
 
   el.orientationLabel.textContent = item.printOrientation === 'portrait' ? 'Portrait' : 'Landscape';
@@ -636,42 +800,65 @@ function refreshActiveItemDisplay() {
   // Quality Banner (Green / Blue / Orange / Red)
   el.qualityBanner.className = `quality-banner quality-${metrics.qualityColor}`;
   el.qualityBadge.className = `quality-pill pill-${metrics.qualityColor}`;
-  el.qualityBadge.textContent = metrics.qualityLabel;
-  el.qualityMessage.textContent = metrics.qualityMessage;
+  if (metrics.qualityStatus === 'poor_quality') {
+    el.qualityBadge.textContent = 'Poor at this size';
+    el.qualityMessage.textContent = 'Poor quality at selected size – This image may appear blurry at this size.';
+  } else if (metrics.qualityStatus === 'low_quality') {
+    el.qualityBadge.textContent = 'Fair at this size';
+    el.qualityMessage.textContent = 'Fair quality at selected size – This image may appear slightly soft at this size.';
+  } else {
+    el.qualityBadge.textContent = metrics.qualityLabel;
+    el.qualityMessage.textContent = metrics.qualityMessage;
+  }
   el.qualityPpi.textContent = `${metrics.horizontalPpi} H × ${metrics.verticalPpi} V PPI`;
+
+  // Always populate Advanced Technical Details note
+  el.qualityPixelNote.textContent = metrics.aspectCompatible
+    ? `Source is ${item.naturalWidth}×${item.naturalHeight} px. Target ${metrics.targetPpi} PPI requires ${metrics.requiredWidthPx}×${metrics.requiredHeightPx} px.`
+    : `Source is ${item.naturalWidth}×${item.naturalHeight} px. At ${metrics.targetPpi} PPI — Fit-within (with margins): ~${metrics.fitRequiredWidthPx}×${metrics.fitRequiredHeightPx} px • Full-bleed (no margins): ${metrics.requiredWidthPx}×${metrics.requiredHeightPx} px.`;
 
   if (metrics.qualityStatus === 'low_quality' || metrics.qualityStatus === 'poor_quality') {
     const rec = recommendBetterSize({
       sourceWidthPx: item.naturalWidth,
       sourceHeightPx: item.naturalHeight,
-      availableSizes: item.categoryObj.sizes,
-      currentSizeId: item.sizeId,
+      availableSizes: activeCat.sizes,
+      currentSizeId: activeSize.id,
       currentEffectivePpi: metrics.effectivePpi,
-      borderMm: getBorderMmForItem(item),
+      borderMm: getBorderMmForItem(item, activeSize, activeCat),
       printOrientation: item.printOrientation
     });
 
-    el.qualityPixelNote.textContent = metrics.aspectCompatible
-      ? `Source is ${item.naturalWidth}×${item.naturalHeight} px. Target ${metrics.targetPpi} PPI requires ${metrics.requiredWidthPx}×${metrics.requiredHeightPx} px.`
-      : `Source is ${item.naturalWidth}×${item.naturalHeight} px. At ${metrics.targetPpi} PPI — Fit-within (with margins): ~${metrics.fitRequiredWidthPx}×${metrics.fitRequiredHeightPx} px • Full-bleed (no margins): ${metrics.requiredWidthPx}×${metrics.requiredHeightPx} px.`;
     if (rec) {
+      const recMetrics = computeItemMetrics(item, rec, activeCat);
       state.recommendedSizeId = rec.id;
-      el.btnUseRecommendedSize.textContent = `Use ${rec.label} instead`;
+      if (el.qualityRecText) {
+        el.qualityRecText.innerHTML =
+          `<strong>Recommended:</strong> ${rec.label} &bull; ` +
+          `Expected: <strong>${Math.round(recMetrics.effectivePpi)} PPI</strong> (${recMetrics.qualityLabel}) &bull; ` +
+          `${recMetrics.aspectCompatible ? 'Exact fit' : 'Margins required'}`;
+      }
+      el.btnUseRecommendedSize.textContent = `Switch to ${rec.label}`;
       el.btnUseRecommendedSize.classList.remove('hidden');
+      el.qualityActionRow.classList.remove('hidden');
     } else {
       state.recommendedSizeId = null;
+      if (el.qualityRecText) el.qualityRecText.textContent = '';
       el.btnUseRecommendedSize.classList.add('hidden');
+      el.qualityActionRow.classList.add('hidden');
     }
-    el.qualityActionRow.classList.remove('hidden');
   } else {
     state.recommendedSizeId = null;
     el.qualityActionRow.classList.add('hidden');
   }
 
-  // Aspect Ratio Banner (independent from PPI quality status)
-  el.aspectBanner.className = `aspect-banner ${metrics.aspectCompatible ? 'aspect-match' : 'aspect-mismatch'}`;
-  el.aspectBadge.textContent = metrics.aspectCompatible ? 'Exact Fit' : 'Margins Required';
-  el.aspectMessage.textContent = metrics.aspectMessage;
+  // Aspect Ratio Margin Warning (shown only when margins are required)
+  if (metrics.aspectCompatible) {
+    el.aspectBanner.className = 'aspect-banner aspect-match hidden';
+  } else {
+    el.aspectBanner.className = 'aspect-banner aspect-mismatch';
+    el.aspectBadge.textContent = 'Margins Required';
+    el.aspectMessage.textContent = metrics.aspectMessage;
+  }
 
   if (!metrics.aspectCompatible && el.btnUseBestAspectSize) {
     const ratioDiff = Math.abs(metrics.imageAspectRatio - metrics.printAspectRatio) / metrics.printAspectRatio;
@@ -679,9 +866,9 @@ function refreshActiveItemDisplay() {
       ? findBestAspectFitSize({
           sourceWidthPx: item.naturalWidth,
           sourceHeightPx: item.naturalHeight,
-          availableSizes: item.categoryObj.sizes,
-          currentSizeId: item.sizeId,
-          borderMm: getBorderMmForItem(item),
+          availableSizes: activeCat.sizes,
+          currentSizeId: activeSize.id,
+          borderMm: getBorderMmForItem(item, activeSize, activeCat),
           printOrientation: item.printOrientation
         })
       : null;
@@ -716,7 +903,7 @@ function refreshActiveItemDisplay() {
   }
 
   // Automatic Fit Preview
-  renderFitPreview(item, metrics);
+  renderFitPreview(item, metrics, activeSize);
   if (state.viewMode === '3d') render3dIfActive();
 
   // 6 Metrics Cards
@@ -729,13 +916,13 @@ function refreshActiveItemDisplay() {
   el.metricEffectivePpi.textContent = `${metrics.horizontalPpi} H / ${metrics.verticalPpi} V PPI`;
   el.metricAspectRatio.textContent = `${metrics.imageAspectRatio}:1 vs ${metrics.printAspectRatio}:1`;
 
-  renderProductsTable();
+  refreshProductsTableTotals();
   updateSummaryAndTotals();
   updateQualitySummary();
   renderThumbnails();
 }
 
-function renderFitPreview(item, metrics) {
+function renderFitPreview(item, metrics, activeSize = getActiveSizeObj()) {
   if (el.fitPreviewImg.src !== item.objectUrl) {
     el.fitPreviewImg.src = item.objectUrl;
   }
@@ -743,7 +930,9 @@ function renderFitPreview(item, metrics) {
   const aspect = metrics.finishedWidthIn / metrics.finishedHeightIn;
   const stageAvailW = Math.max(240, (el.fitStageWrapper.clientWidth || 620) - 36);
   const maxW = Math.min(680, stageAvailW);
-  const maxH = window.innerWidth <= 600 ? 280 : 375;
+  const maxH = window.innerWidth <= 600
+    ? 280
+    : Math.min(460, Math.max(320, Math.round(window.innerHeight * 0.48)));
 
   let frameW, frameH;
   if (maxW / maxH > aspect) {
@@ -762,11 +951,11 @@ function renderFitPreview(item, metrics) {
     borderPx = Math.max(6, Math.round((metrics.borderMm / 25.4 / metrics.finishedWidthIn) * frameW));
     el.fitFrameOuter.style.padding = `${borderPx}px`;
     el.fitFrameOuter.classList.add('has-white-border');
-    el.fitFrameLabel.textContent = `Finished ${item.sizeObj.label} (4 mm White Border)`;
+    el.fitFrameLabel.textContent = `Finished ${activeSize.label} (4 mm White Border)`;
   } else {
     el.fitFrameOuter.style.padding = '0px';
     el.fitFrameOuter.classList.remove('has-white-border');
-    el.fitFrameLabel.textContent = `Finished ${item.sizeObj.label}`;
+    el.fitFrameLabel.textContent = `Finished ${activeSize.label}`;
   }
 
   // Explicitly size and center the fitted image inside the printable area so top/bottom/left/right margins are exact & equal
@@ -799,29 +988,52 @@ function renderFitPreview(item, metrics) {
     : 'White areas show unprinted white margins — your complete original image is preserved without cropping or stretching.';
 }
 
-function renderProductsTable() {
-  const item = getActiveItem();
-  el.productsTableBody.innerHTML = '';
-  if (!item) return;
+function refreshProductsTableTotals() {
+  if (!el.productsTableBody) return;
+  const selectedCount = Math.max(1, getSelectedPhotosCount());
+  for (const row of el.productsTableBody.querySelectorAll('tr')) {
+    const sizeId = row.dataset.sizeId;
+    const unitPrice = parseFloat(row.dataset.unitPrice || '');
+    const qty = Math.max(0, parseInt(state.sharedSizesQty?.[sizeId] ?? 0, 10));
+    const tdTotal = row.querySelector('.dyp-prod-total-cell');
+    if (!tdTotal) continue;
+    const pInfo = getPrice({
+      unitPrice: Number.isFinite(unitPrice) ? unitPrice : null,
+      quantity: qty * selectedCount
+    });
+    tdTotal.textContent = pInfo.lineTotal !== null ? `$${pInfo.lineTotal.toFixed(2)}` : (qty > 0 ? 'At cart' : '—');
+  }
+}
 
-  const filterVal = item.filterCategory || item.categoryId;
+function renderProductsTable() {
+  if (!el.productsTableBody) return;
+  el.productsTableBody.innerHTML = '';
+
+  const filterVal = state.filterCategory || 'all';
   const rows = filterVal === 'all'
     ? getAllCatalogSizes()
-    : (getCategory(filterVal)?.sizes || item.categoryObj.sizes);
+    : (getCategory(filterVal)?.sizes || getActiveCategoryObj().sizes);
+
+  const selectedCount = Math.max(1, getSelectedPhotosCount());
 
   for (const size of rows) {
-    const qty = Math.max(0, parseInt(item.sizesQty?.[size.id] ?? 0, 10));
-    const isPreviewing = size.id === item.sizeId;
+    const qty = Math.max(0, parseInt(state.sharedSizesQty?.[size.id] ?? 0, 10));
+    const isPreviewing = size.id === state.activeSizeId;
 
     const tr = document.createElement('tr');
+    tr.dataset.sizeId = size.id;
+    tr.dataset.unitPrice = size.unitPrice !== null && size.unitPrice !== undefined ? String(size.unitPrice) : '';
     if (isPreviewing) tr.classList.add('active-size-row');
 
     tr.addEventListener('click', (e) => {
-      if (e.target.tagName === 'INPUT') return;
+      if (e.target.closest('.dyp-prod-qty-cell, .dyp-prod-qty-input')) return;
       switchActiveSize(size.id);
     });
 
     const tdQty = document.createElement('td');
+    tdQty.className = 'dyp-prod-qty-cell';
+    tdQty.addEventListener('click', (e) => e.stopPropagation());
+
     const qtyInput = document.createElement('input');
     qtyInput.type = 'number';
     qtyInput.min = '0';
@@ -830,23 +1042,23 @@ function renderProductsTable() {
     qtyInput.value = String(qty);
     qtyInput.setAttribute('aria-label', `Quantity for ${size.label}`);
 
-    qtyInput.addEventListener('focus', () => {
-      if (item.sizeId !== size.id) switchActiveSize(size.id);
-    });
+    qtyInput.addEventListener('click', (e) => e.stopPropagation());
+    qtyInput.addEventListener('mousedown', (e) => e.stopPropagation());
 
-    qtyInput.addEventListener('input', () => {
+    const handleQtyUpdate = () => {
       const nextQty = Math.max(0, Math.min(999, parseInt(qtyInput.value || '0', 10)));
-      item.hasUserEditedQty = true;
-      if (!item.sizesQty) item.sizesQty = {};
-      item.sizesQty[size.id] = nextQty;
-      if (nextQty > 0 && item.sizeId !== size.id) {
-        switchActiveSize(size.id);
-        return;
-      }
-      const pInfo = getPrice({ unitPrice: size.unitPrice, quantity: nextQty });
+      if (!state.sharedSizesQty) state.sharedSizesQty = {};
+      state.sharedSizesQty[size.id] = nextQty;
+      const pInfo = getPrice({ unitPrice: size.unitPrice, quantity: nextQty * Math.max(1, getSelectedPhotosCount()) });
       tdTotal.textContent = pInfo.lineTotal !== null ? `$${pInfo.lineTotal.toFixed(2)}` : (nextQty > 0 ? 'At cart' : '—');
       updateSummaryAndTotals();
       renderThumbnails();
+    };
+
+    qtyInput.addEventListener('input', handleQtyUpdate);
+    qtyInput.addEventListener('change', (e) => {
+      e.stopPropagation();
+      handleQtyUpdate();
     });
 
     tdQty.appendChild(qtyInput);
@@ -854,11 +1066,12 @@ function renderProductsTable() {
     const tdDesc = document.createElement('td');
     tdDesc.textContent = size.label;
 
-    const pInfo = getPrice({ unitPrice: size.unitPrice, quantity: qty });
+    const pInfo = getPrice({ unitPrice: size.unitPrice, quantity: qty * selectedCount });
     const tdPrice = document.createElement('td');
     tdPrice.textContent = pInfo.unitPrice !== null ? `$${pInfo.unitPrice.toFixed(2)}` : 'At cart';
 
     const tdTotal = document.createElement('td');
+    tdTotal.className = 'dyp-prod-total-cell';
     tdTotal.textContent = pInfo.lineTotal !== null ? `$${pInfo.lineTotal.toFixed(2)}` : (qty > 0 ? 'At cart' : '—');
 
     tr.appendChild(tdQty);
@@ -888,7 +1101,7 @@ function updateSummaryAndTotals() {
     ? `$${totalAmount.toFixed(2)}`
     : (orderLines.length === 0 ? '$0.00' : 'Price shown at cart');
   el.photoCount.textContent = String(state.items.length);
-  el.orderItemCount.textContent = String(orderLines.length);
+  if (el.orderItemCount) el.orderItemCount.textContent = String(orderLines.length);
   el.itemPriceLabel.textContent = priceDisplay;
   if (el.cartHeaderItems) {
     el.cartHeaderItems.textContent = `${totalQty} item${totalQty === 1 ? '' : 's'}`;
@@ -911,14 +1124,34 @@ function updateQualitySummary() {
 
 function renderThumbnails() {
   el.thumbnailList.innerHTML = '';
+  const activeCat = getActiveCategoryObj();
+  const activeSize = getActiveSizeObj();
+  const sharedTotalQty = getSharedTotalQty();
+
   state.items.forEach((item, idx) => {
-    const m = item.metrics || computeItemMetrics(item);
+    const m = computeItemMetrics(item, activeSize, activeCat);
+    item.metrics = m;
     const isWarn = m.qualityStatus === 'low_quality' || m.qualityStatus === 'poor_quality';
     if (state.onlyWarnings && !isWarn) return;
 
+    const isSelectedForOrder = item.selectedForOrder !== false;
     const card = document.createElement('div');
-    card.className = `thumb-card ${idx === state.activeIndex ? 'active' : ''}`;
+    card.className = `thumb-card ${idx === state.activeIndex ? 'active' : ''}${isSelectedForOrder ? '' : ' excluded'}`;
     card.addEventListener('click', () => selectItem(idx));
+
+    const check = document.createElement('input');
+    check.type = 'checkbox';
+    check.className = 'thumb-select-check';
+    check.checked = isSelectedForOrder;
+    check.title = 'Include this photo in order';
+    check.setAttribute('aria-label', `Select ${item.filename} for order`);
+    check.addEventListener('click', (e) => e.stopPropagation());
+    check.addEventListener('change', () => {
+      item.selectedForOrder = check.checked;
+      refreshProductsTableTotals();
+      updateSummaryAndTotals();
+      renderThumbnails();
+    });
 
     const img = document.createElement('img');
     img.className = 'thumb-img';
@@ -932,23 +1165,28 @@ function renderThumbnails() {
     name.className = 'thumb-name';
     name.textContent = item.filename;
 
-    const activeSizeQty = Math.max(0, parseInt(item.sizesQty?.[item.sizeId] ?? 0, 10));
-    const totalQty = getItemTotalQty(item);
-    const qtyText = activeSizeQty > 0
-      ? `Qty ${activeSizeQty}`
-      : `Preview (Qty 0) • Order Qty ${totalQty}`;
+    const statusText = isSelectedForOrder
+      ? (sharedTotalQty > 0 ? `Selected • Qty ${sharedTotalQty}` : 'Selected')
+      : 'Not selected';
     const sub = document.createElement('div');
     sub.className = 'thumb-sub';
-    sub.textContent = `${item.naturalWidth}×${item.naturalHeight} • ${item.sizeObj.label} • ${qtyText}`;
+    sub.textContent = `${item.naturalWidth}×${item.naturalHeight} • ${activeSize.label} • ${statusText}`;
 
     const pill = document.createElement('span');
     pill.className = `quality-pill pill-${m.qualityColor}`;
-    pill.textContent = `${m.qualityLabel} (${Math.round(m.effectivePpi)} PPI)`;
+    if (m.qualityStatus === 'poor_quality') {
+      pill.textContent = `Poor at this size (${Math.round(m.effectivePpi)} PPI)`;
+    } else if (m.qualityStatus === 'low_quality') {
+      pill.textContent = `Fair at this size (${Math.round(m.effectivePpi)} PPI)`;
+    } else {
+      pill.textContent = `${m.qualityLabel} (${Math.round(m.effectivePpi)} PPI)`;
+    }
 
     meta.appendChild(name);
     meta.appendChild(sub);
     meta.appendChild(pill);
 
+    card.appendChild(check);
     card.appendChild(img);
     card.appendChild(meta);
     el.thumbnailList.appendChild(card);
@@ -957,15 +1195,18 @@ function renderThumbnails() {
 
 function buildAllOrderPayloads() {
   const lines = [];
-  for (const item of state.items) {
+  const selectedItems = getSelectedItems();
+  if (!selectedItems.length) return lines;
+
+  for (const item of selectedItems) {
     for (const cat of state.catalog.categories) {
       for (const sizeObj of cat.sizes) {
-        const qty = Math.max(0, parseInt(item.sizesQty?.[sizeObj.id] ?? 0, 10));
+        const qty = Math.max(0, parseInt(state.sharedSizesQty?.[sizeObj.id] ?? 0, 10));
         if (qty <= 0) continue;
 
         const scopedItem = { ...item, categoryId: cat.id, categoryObj: cat, sizeId: sizeObj.id, sizeObj, quantity: qty };
         if (typeof sizeObj.hasBorder === 'boolean') scopedItem.border4mm = sizeObj.hasBorder;
-        const metrics = computeItemMetrics(scopedItem, sizeObj);
+        const metrics = computeItemMetrics(scopedItem, sizeObj, cat);
         lines.push(buildOrderLinePayload(scopedItem, metrics));
       }
     }

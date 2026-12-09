@@ -101,8 +101,9 @@ $hasPhysicalItems = $cart && $cart->items && $cart->items->contains(function ($i
                     <div class="row">
                         <div class="col-lg-8">
 
-                            <div class="cart-summary">
-                                <h2>Cart Summary</h2>
+                            <div class="cart-summary" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px;">
+                                <h2 style="margin: 0;">Cart Summary</h2>
+                                <button type="button" class="button satay3" id="clear_cart_top" style="padding: 8px 16px; font-size: 13px;">Clear All Cart</button>
                             </div>
                             @php
                                 // Check if there are any non-package items in the cart
@@ -1081,7 +1082,7 @@ function checkPackageValidationForCart(callback){
             });
         });
 
-        $("#clear_cart").on('click', function () {
+        $("#clear_cart, #clear_cart_top").on('click', function () {
             if (!confirm('Are you sure you want to clear your cart?')) {
                 return;
             }
