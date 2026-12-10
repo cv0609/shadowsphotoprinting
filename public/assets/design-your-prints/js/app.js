@@ -966,26 +966,39 @@ function renderFitPreview(item, metrics, activeSize = getActiveSizeObj()) {
   el.fitPreviewImg.style.width = `${imgWpx}px`;
   el.fitPreviewImg.style.height = `${imgHpx}px`;
 
+  const fmtIn2 = (v) => (Math.round((Number(v) + 1e-9) * 100) / 100).toFixed(2);
   if (el.fitDimensionsReadout) {
     const parts = [
-      `Frame: ${metrics.finishedWidthIn}" × ${metrics.finishedHeightIn}"`,
-      `Image fits: ${metrics.fittedWidthIn.toFixed(2)}" × ${metrics.fittedHeightIn.toFixed(2)}"`
+      `Outer Print Frame: ${metrics.finishedWidthIn}" × ${metrics.finishedHeightIn}"`,
+      ...(metrics.borderMm > 0
+        ? [`4 mm White Border: ${metrics.borderMm} mm on all 4 sides (Printable area: ${fmtIn2(metrics.printableWidthIn)}" × ${fmtIn2(metrics.printableHeightIn)}")`]
+        : []),
+      `Image Fits: ${fmtIn2(metrics.fittedWidthIn)}" × ${fmtIn2(metrics.fittedHeightIn)}"`
     ];
     if (metrics.unprintedMarginYMm > 0.1) {
       parts.push(
-        `Top: ${metrics.topMarginIn.toFixed(2)}" (${metrics.topMarginMm.toFixed(1)} mm) • Bottom: ${metrics.bottomMarginIn.toFixed(2)}" (${metrics.bottomMarginMm.toFixed(1)} mm) • Total unused: ${metrics.unprintedMarginYIn.toFixed(2)}" (${metrics.unprintedMarginYMm.toFixed(1)} mm)`
+        `Additional Aspect-Ratio Margin — Top: ${metrics.topMarginIn.toFixed(2)}" (${metrics.topMarginMm.toFixed(1)} mm) • Bottom: ${metrics.bottomMarginIn.toFixed(2)}" (${metrics.bottomMarginMm.toFixed(1)} mm) • Total extra: ${metrics.unprintedMarginYIn.toFixed(2)}" (${metrics.unprintedMarginYMm.toFixed(1)} mm)`
       );
     } else if (metrics.unprintedMarginXMm > 0.1) {
       parts.push(
-        `Left: ${metrics.leftMarginIn.toFixed(2)}" (${metrics.leftMarginMm.toFixed(1)} mm) • Right: ${metrics.rightMarginIn.toFixed(2)}" (${metrics.rightMarginMm.toFixed(1)} mm) • Total unused: ${metrics.unprintedMarginXIn.toFixed(2)}" (${metrics.unprintedMarginXMm.toFixed(1)} mm)`
+        `Additional Aspect-Ratio Margin — Left: ${metrics.leftMarginIn.toFixed(2)}" (${metrics.leftMarginMm.toFixed(1)} mm) • Right: ${metrics.rightMarginIn.toFixed(2)}" (${metrics.rightMarginMm.toFixed(1)} mm) • Total extra: ${metrics.unprintedMarginXIn.toFixed(2)}" (${metrics.unprintedMarginXMm.toFixed(1)} mm)`
       );
     }
     el.fitDimensionsReadout.innerHTML = parts.join('<br>');
   }
 
-  el.fitStageTip.textContent = metrics.aspectCompatible
-    ? 'Exact aspect-ratio match — your image fills 100% of the printable area.'
-    : 'White areas show unprinted white margins — your complete original image is preserved without cropping or stretching.';
+  if (metrics.borderMm > 0 && !metrics.aspectCompatible) {
+    const extraMarginLabel = metrics.unprintedMarginYMm > 0.1
+      ? `Top ${metrics.topMarginIn.toFixed(2)}" & Bottom ${metrics.bottomMarginIn.toFixed(2)}"`
+      : `Left ${metrics.leftMarginIn.toFixed(2)}" & Right ${metrics.rightMarginIn.toFixed(2)}"`;
+    el.fitStageTip.textContent = `Outer 4 mm White Border (all 4 sides) + Additional Aspect-Ratio Margin (${extraMarginLabel}) — full image preserved.`;
+  } else if (metrics.borderMm > 0) {
+    el.fitStageTip.textContent = '4 mm White Border on all 4 sides • Exact aspect-ratio match (no extra margins).';
+  } else {
+    el.fitStageTip.textContent = metrics.aspectCompatible
+      ? 'Exact aspect-ratio match — your image fills 100% of the printable area.'
+      : 'White areas show unprinted aspect-ratio margins — your complete original image is preserved without cropping or stretching.';
+  }
 }
 
 function refreshProductsTableTotals() {
