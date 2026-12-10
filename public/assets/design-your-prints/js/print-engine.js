@@ -406,17 +406,21 @@ export function recommendBetterSize({
 
   for (const s of availableSizes || []) {
     if (s.id === currentSizeId) continue;
+    const candidateBorderMm = (typeof s.hasBorder === 'boolean')
+      ? (s.hasBorder ? (config.white_border?.border_mm ?? 4.0) : 0)
+      : borderMm;
+
     const calc = calculatePrintMetrics({
       sourceWidthPx,
       sourceHeightPx,
       printWidthIn: s.widthIn,
       printHeightIn: s.heightIn,
-      borderMm,
+      borderMm: candidateBorderMm,
       printOrientation,
       config
     });
 
-    if (calc.effectivePpi <= currentEffectivePpi) continue;
+    if (calc.effectivePpi <= currentEffectivePpi + 0.5) continue;
 
     const area = s.widthIn * s.heightIn;
     if (calc.effectivePpi >= goodMin && area > bestGoodArea) {

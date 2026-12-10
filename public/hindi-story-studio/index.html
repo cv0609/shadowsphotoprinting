@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hindi 3D Story &amp; Voice Studio</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --panel: #151923;
+      --panel-2: #1d2230;
+      --border: #2c3347;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #f59e0b;
+      --green: #22c55e;
+      --blue: #3b82f6;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', 'Noto Sans Devanagari', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge-3d {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #fff;
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    header p {
+      margin: 2px 0 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--green); border-color: var(--green); color: #052e16; }
+    .btn-accent { background: var(--accent); border-color: var(--accent); color: #1f1300; }
+    .btn-blue { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn-danger { background: #7f1d1d; border-color: #991b1b; color: #fecaca; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 16px;
+      padding: 16px;
+      max-width: 1520px;
+      margin: 0 auto;
+    }
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 0.95rem;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .form-group { margin-bottom: 10px; }
+    .form-group label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    select, input[type="text"], textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 0.85rem;
+    }
+    textarea { resize: vertical; min-height: 76px; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .scenes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 330px;
+      overflow-y: auto;
+    }
+    .scene-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      cursor: pointer;
+    }
+    .scene-item.active {
+      border-color: var(--accent);
+      background: #272215;
+    }
+    .scene-item-title {
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+    .scene-item-text {
+      font-size: 0.75rem;
+      color: var(--muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .stage-wrap { display: flex; flex-direction: column; gap: 12px; }
+    .canvas-box {
+      position: relative;
+      background: #000;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      aspect-ratio: 16 / 9;
+      width: 100%;
+    }
+    #glCanvas, #overlayCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #overlayCanvas { pointer-events: none; }
+    .rec-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 5;
+      background: rgba(239, 68, 68, 0.92);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: none;
+    }
+    .rec-badge.show { display: inline-block; }
+    .cam-hint {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 5;
+      background: rgba(0, 0, 0, 0.55);
+      color: #e5e7eb;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      pointer-events: none;
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .voice-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .voice-controls input[type="range"] { width: 90px; vertical-align: middle; }
+    .status-line { font-size: 0.8rem; color: var(--accent); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Hindi 3D Story &amp; Voice Studio <span class="badge-3d">REAL 3D WebGL</span></h1>
+      <p>Real-Time Three.js 3D Characters, Dynamic Camera, Shadows &amp; Hindi Voiceover</p>
+    </div>
+    <div class="header-actions">
+      <select id="presetStorySelect" style="width: auto; min-width: 220px;">
+        <option value="rabbit_lion">Story 1: चालाक खरगोश और शेर</option>
+        <option value="himalaya">Story 2: हिमालय की पावन कथा</option>
+      </select>
+      <button id="btnPlayAll" class="btn btn-primary" type="button">&#9654; Play Full Story</button>
+      <button id="btnStop" class="btn btn-danger" type="button" disabled>&#9632; Stop</button>
+      <button id="btnRecord15s" class="btn btn-accent" type="button">&#9210; Download 15s Video</button>
+      <button id="btnRecordVideo" class="btn btn-blue" type="button">&#9210; Download Full Video</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside style="display: flex; flex-direction: column; gap: 12px;">
+      <div class="card">
+        <h2>
+          <span>Story Scenes (<span id="sceneCount">0</span>)</span>
+          <button id="btnAddScene" class="btn btn-accent" style="padding: 4px 10px; font-size: 0.78rem;" type="button">+ Add Scene</button>
+        </h2>
+        <div id="scenesList" class="scenes-list"></div>
+      </div>
+
+      <div class="card">
+        <h2>Edit Selected Scene</h2>
+        <div class="row-2">
+          <div class="form-group">
+            <label for="editBg">3D Environment</label>
+            <select id="editBg">
+              <option value="jungle">3D Jungle (हरा जंगल)</option>
+              <option value="night_sky">3D Stone Well Night (कुआँ व रात)</option>
+              <option value="mountains_river">3D Himalaya Valley (पर्वत व नदी)</option>
+              <option value="temple">3D Sacred Temple (मंदिर)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="editChar">Speaking Character</label>
+            <select id="editChar">
+              <option value="lion">3D Lion (शेर)</option>
+              <option value="rabbit">3D Rabbit (खरगोश)</option>
+              <option value="deer">3D Deer (हिरन)</option>
+              <option value="sage">3D Sage (ऋषि)</option>
+              <option value="boy">3D Boy (आरव)</option>
+              <option value="girl">3D Girl (मीरा)</option>
+              <option value="narrator">Narrator (कथावाचक)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="editSpeaker">Speaker Label</label>
+          <input id="editSpeaker" type="text" placeholder="जैसे: कथावाचक, खरगोश, शेर" />
+        </div>
+        <div class="form-group">
+          <label for="editText">Hindi Dialogue / Narration</label>
+          <textarea id="editText" placeholder="यहाँ हिंदी कहानी लिखें..."></textarea>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button id="btnPreviewScene" class="btn btn-accent" style="flex: 1;" type="button">&#9654; Speak This Scene</button>
+          <button id="btnDeleteScene" class="btn btn-danger" type="button">Delete</button>
+        </div>
+      </div>
+    </aside>
+
+    <section class="stage-wrap">
+      <div class="canvas-box">
+        <canvas id="glCanvas" width="1280" height="720"></canvas>
+        <canvas id="overlayCanvas" width="1280" height="720"></canvas>
+        <div class="cam-hint">Drag mouse to rotate 3D camera • Scroll to zoom</div>
+        <div id="recBadge" class="rec-badge">● RECORDING 3D</div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="voice-controls">
+          <div>
+            Voice:
+            <select id="voiceSelect" style="width: 195px; display: inline-block; padding: 4px 6px;"></select>
+          </div>
+          <label>Speed: <input id="voiceRate" type="range" min="0.7" max="1.3" step="0.05" value="0.95" /> <span id="rateVal">0.95x</span></label>
+          <label>Pitch: <input id="voicePitch" type="range" min="0.8" max="1.3" step="0.05" value="1.0" /> <span id="pitchVal">1.0</span></label>
+          <label style="cursor: pointer;">
+            <input id="ambientToggle" type="checkbox" checked /> Background Music
+          </label>
+        </div>
+        <div id="statusText" class="status-line">3D Scene Ready</div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
+
+    const PRESETS = {
+      rabbit_lion: [
+        {
+          bg: 'jungle',
+          cast: ['deer', 'rabbit'],
+          char: 'narrator',
+          speaker: 'कथावाचक',
+          text: 'बहुत समय पहले एक हरे-भरे जंगल में एक घमंडी शेर रहता था। सभी जानवर उससे बहुत डरते थे।'
+        },
+        {
+          bg: 'jungle',
+          cast: ['lion'],
+          char: 'lion',
+          speaker: 'शेर',
+          text: 'मैं इस जंगल का राजा हूँ! आज से हर दिन एक जानवर खुद मेरे पास भोजन बनकर आएगा।'
+        },
+        {
+          bg: 'jungle',
+          cast: ['deer', 'rabbit'],
+          char: 'rabbit',
+          speaker: 'चालाक खरगोश',
+          text: 'घबराओ मत साथियों! आज मेरी बारी है, और मैं अपनी बुद्धि से इस शेर को सबक सिखाऊँगा।'
+        },
+        {
+          bg: 'night_sky',
+          cast: ['lion', 'rabbit'],
+          char: 'rabbit',
+          speaker: 'खरगोश',
+          text: 'महाराज, इस कुएँ के अंदर एक और शेर छिपा है। वह खुद को जंगल का असली राजा बता रहा था!'
+        },
+        {
+          bg: 'night_sky',
+          cast: ['rabbit'],
+          char: 'rabbit',
+          speaker: 'सीख',
+          text: 'शेर कुएँ में अपनी परछाई देखकर कूद पड़ा। सच ही कहा है — बुद्धि बल से बड़ी होती है!'
+        }
+      ],
+      himalaya: [
+        {
+          bg: 'mountains_river',
+          cast: ['sage', 'boy'],
+          char: 'narrator',
+          speaker: 'कथावाचक',
+          text: 'ऊँचे हिमालय की बर्फीली चोटियों के बीच एक शांत और पावन नदी बहती थी।'
+        },
+        {
+          bg: 'temple',
+          cast: ['sage', 'boy'],
+          char: 'sage',
+          speaker: 'ऋषि मुनि',
+          text: 'हे वत्स, प्रकृति हमें सिखाती है कि नदी की तरह निरंतर चलते रहना ही जीवन है।'
+        },
+        {
+          bg: 'mountains_river',
+          cast: ['sage', 'boy', 'girl'],
+          char: 'boy',
+          speaker: 'आरव',
+          text: 'गुरुजी, मैं भी इन पहाड़ों और नदियों की तरह निस्वार्थ सेवा और सत्य के मार्ग पर चलूँगा।'
+        }
+      ]
+    };
+
+    const state = {
+      scenes: JSON.parse(JSON.stringify(PRESETS.rabbit_lion)),
+      activeIndex: 0,
+      isPlaying: false,
+      isSpeaking: false,
+      isRecording: false,
+      stopRequested: false,
+      voices: [],
+      t: 0,
+      camAngleOffset: 0,
+      camPitchOffset: 0,
+      camZoomOffset: 0
+    };
+
+    const el = {
+      preset: document.getElementById('presetStorySelect'),
+      scenesList: document.getElementById('scenesList'),
+      sceneCount: document.getElementById('sceneCount'),
+      editBg: document.getElementById('editBg'),
+      editChar: document.getElementById('editChar'),
+      editSpeaker: document.getElementById('editSpeaker'),
+      editText: document.getElementById('editText'),
+      btnAddScene: document.getElementById('btnAddScene'),
+      btnDeleteScene: document.getElementById('btnDeleteScene'),
+      btnPreviewScene: document.getElementById('btnPreviewScene'),
+      btnPlayAll: document.getElementById('btnPlayAll'),
+      btnStop: document.getElementById('btnStop'),
+      btnRecord15s: document.getElementById('btnRecord15s'),
+      btnRecordVideo: document.getElementById('btnRecordVideo'),
+      voiceSelect: document.getElementById('voiceSelect'),
+      voiceRate: document.getElementById('voiceRate'),
+      voicePitch: document.getElementById('voicePitch'),
+      rateVal: document.getElementById('rateVal'),
+      pitchVal: document.getElementById('pitchVal'),
+      ambientToggle: document.getElementById('ambientToggle'),
+      statusText: document.getElementById('statusText'),
+      recBadge: document.getElementById('recBadge'),
+      glCanvas: document.getElementById('glCanvas'),
+      overlayCanvas: document.getElementById('overlayCanvas')
+    };
+
+    const overlayCtx = el.overlayCanvas.getContext('2d');
+
+    const renderer = new THREE.WebGLRenderer({
+      canvas: el.glCanvas,
+      antialias: true,
+      preserveDrawingBuffer: true
+    });
+    renderer.setSize(1280, 720, false);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(44, 1280 / 720, 0.1, 150);
+    camera.position.set(0, 3.2, 9.5);
+
+    const hemiLight = new THREE.HemisphereLight(0xfffbeb, 0x1e293b, 0.75);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(0xfff1d0, 1.8);
+    sunLight.position.set(7, 11, 6);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(2048, 2048);
+    sunLight.shadow.camera.near = 1;
+    sunLight.shadow.camera.far = 35;
+    sunLight.shadow.camera.left = -12;
+    sunLight.shadow.camera.right = 12;
+    sunLight.shadow.camera.top = 12;
+    sunLight.shadow.camera.bottom = -12;
+    scene.add(sunLight);
+
+    const envGroup = new THREE.Group();
+    const castGroup = new THREE.Group();
+    scene.add(envGroup);
+    scene.add(castGroup);
+
+    const fireflyCount = 80;
+    const fireflyGeo = new THREE.BufferGeometry();
+    const fireflyPos = new Float32Array(fireflyCount * 3);
+    for (let i = 0; i < fireflyCount; i++) {
+      fireflyPos[i * 3] = (Math.random() - 0.5) * 20;
+      fireflyPos[i * 3 + 1] = 0.4 + Math.random() * 5;
+      fireflyPos[i * 3 + 2] = (Math.random() - 0.5) * 16;
+    }
+    fireflyGeo.setAttribute('position', new THREE.BufferAttribute(fireflyPos, 3));
+    const fireflyMat = new THREE.PointsMaterial({ color: 0xfef08a, size: 0.14, transparent: true, opacity: 0.85 });
+    const fireflies = new THREE.Points(fireflyGeo, fireflyMat);
+    scene.add(fireflies);
+
+    function clearGroup(grp) {
+      while (grp.children.length > 0) grp.remove(grp.children[0]);
+    }
+
+    function createTree3D(x, z, scale = 1) {
+      const tree = new THREE.Group();
+      const trunk = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.18 * scale, 0.34 * scale, 2.6 * scale, 10),
+        new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.9 })
+      );
+      trunk.position.y = 1.3 * scale;
+      trunk.castShadow = true;
+      trunk.receiveShadow = true;
+      tree.add(trunk);
+
+      const leafMat = new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.85 });
+      const leafMat2 = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.8 });
+      [[0, 2.8, 0, 1.25], [-0.7, 2.4, 0.3, 0.9], [0.75, 2.5, -0.2, 0.95], [0, 3.5, 0, 0.85]].forEach(([lx, ly, lz, lr], idx) => {
+        const crown = new THREE.Mesh(new THREE.SphereGeometry(lr * scale, 14, 12), idx % 2 ? leafMat2 : leafMat);
+        crown.position.set(lx * scale, ly * scale, lz * scale);
+        crown.castShadow = true;
+        tree.add(crown);
+      });
+      tree.position.set(x, 0, z);
+      return tree;
+    }
+
+    let animatedWater = null;
+    function buildEnvironment(bg) {
+      clearGroup(envGroup);
+      animatedWater = null;
+
+      const isNight = bg === 'night_sky';
+      const isMountain = bg === 'mountains_river';
+      const isTemple = bg === 'temple';
+
+      if (isNight) {
+        scene.background = new THREE.Color(0x091128);
+        scene.fog = new THREE.FogExp2(0x091128, 0.032);
+        sunLight.color.setHex(0xc7d2fe);
+        sunLight.intensity = 1.15;
+        hemiLight.intensity = 0.45;
+        const moon = new THREE.Mesh(new THREE.SphereGeometry(1.5, 24, 24), new THREE.MeshBasicMaterial({ color: 0xfef9c3 }));
+        moon.position.set(-7, 9, -18);
+        envGroup.add(moon);
+      } else if (isTemple) {
+        scene.background = new THREE.Color(0x3b1d5e);
+        scene.fog = new THREE.FogExp2(0x4c1d95, 0.024);
+        sunLight.color.setHex(0xfbbf24);
+        sunLight.intensity = 1.65;
+        hemiLight.intensity = 0.7;
+      } else if (isMountain) {
+        scene.background = new THREE.Color(0x7dd3fc);
+        scene.fog = new THREE.FogExp2(0xbae6fd, 0.02);
+        sunLight.color.setHex(0xfffbeb);
+        sunLight.intensity = 1.9;
+        hemiLight.intensity = 0.85;
+      } else {
+        scene.background = new THREE.Color(0x60a5fa);
+        scene.fog = new THREE.FogExp2(0x86efac, 0.022);
+        sunLight.color.setHex(0xfff3c4);
+        sunLight.intensity = 1.85;
+        hemiLight.intensity = 0.8;
+      }
+
+      const groundGeo = new THREE.PlaneGeometry(55, 55, 24, 24);
+      groundGeo.rotateX(-Math.PI / 2);
+      const ground = new THREE.Mesh(
+        groundGeo,
+        new THREE.MeshStandardMaterial({ color: isNight ? 0x133822 : (isMountain ? 0x2e7d32 : 0x1f6f34), roughness: 0.95 })
+      );
+      ground.receiveShadow = true;
+      envGroup.add(ground);
+
+      [[-6.5, -4, 1.2], [-4.5, -6.5, 1.4], [-8, 0.5, 1.1], [6.5, -4.5, 1.3], [4.8, -7, 1.15], [8, 1, 1.2], [-2.5, -8, 1.35], [2.2, -8.5, 1.25]]
+        .forEach(([tx, tz, ts]) => envGroup.add(createTree3D(tx, tz, ts)));
+
+      [[-3.6, -2.2, 0.55], [3.8, -2.8, 0.65], [-5.2, 1.8, 0.45]].forEach(([rx, rz, rs]) => {
+        const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(rs, 1), new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.9 }));
+        rock.position.set(rx, rs * 0.45, rz);
+        rock.castShadow = true;
+        rock.receiveShadow = true;
+        envGroup.add(rock);
+      });
+
+      if (isNight) {
+        const wellGroup = new THREE.Group();
+        const wall = new THREE.Mesh(
+          new THREE.CylinderGeometry(1.5, 1.6, 1.15, 20, 1, true),
+          new THREE.MeshStandardMaterial({ color: 0x6b7280, roughness: 0.9, side: THREE.DoubleSide })
+        );
+        wall.position.y = 0.57;
+        wall.castShadow = true;
+        wall.receiveShadow = true;
+        wellGroup.add(wall);
+
+        const rim = new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.18, 10, 24), new THREE.MeshStandardMaterial({ color: 0x4d7c0f, roughness: 0.85 }));
+        rim.rotation.x = Math.PI / 2;
+        rim.position.y = 1.15;
+        rim.castShadow = true;
+        wellGroup.add(rim);
+
+        const water = new THREE.Mesh(new THREE.CircleGeometry(1.38, 24), new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.15, metalness: 0.65 }));
+        water.rotation.x = -Math.PI / 2;
+        water.position.y = 0.82;
+        wellGroup.add(water);
+        animatedWater = water;
+        wellGroup.position.set(0, 0, -2.1);
+        envGroup.add(wellGroup);
+      }
+
+      if (isMountain) {
+        [[-8, -16, 6, 9], [0, -18, 7.5, 11.5], [8.5, -15, 5.5, 8.5]].forEach(([mx, mz, mr, mh]) => {
+          const mt = new THREE.Mesh(new THREE.ConeGeometry(mr, mh, 7), new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.9 }));
+          mt.position.set(mx, mh / 2 - 0.5, mz);
+          envGroup.add(mt);
+          const snow = new THREE.Mesh(new THREE.ConeGeometry(mr * 0.36, mh * 0.36, 7), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 }));
+          snow.position.set(mx, mh * 0.82 - 0.5, mz);
+          envGroup.add(snow);
+        });
+        const river = new THREE.Mesh(new THREE.PlaneGeometry(5, 25), new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.2, metalness: 0.45 }));
+        river.rotation.x = -Math.PI / 2;
+        river.position.set(0, 0.02, -5);
+        envGroup.add(river);
+        animatedWater = river;
+      }
+
+      if (isTemple) {
+        const temple = new THREE.Group();
+        const base = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.5, 3.6), new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.8 }));
+        base.position.y = 0.25;
+        temple.add(base);
+        const body = new THREE.Mesh(new THREE.BoxGeometry(2.8, 2.2, 2.4), new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.7 }));
+        body.position.y = 1.6;
+        body.castShadow = true;
+        temple.add(body);
+        const shikhara = new THREE.Mesh(new THREE.ConeGeometry(1.9, 2.4, 4), new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.6 }));
+        shikhara.rotation.y = Math.PI / 4;
+        shikhara.position.y = 3.9;
+        shikhara.castShadow = true;
+        temple.add(shikhara);
+        temple.position.set(0, 0, -4.5);
+        envGroup.add(temple);
+      }
+    }
+
+    function createEyePair(xOffset, yOffset, zOffset, eyeScale = 1) {
+      const group = new THREE.Group();
+      const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2 });
+      const pupilMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.1 });
+      const lidMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.7 });
+      const lids = [];
+      [-1, 1].forEach((side) => {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.11 * eyeScale, 12, 12), whiteMat);
+        eye.position.set(side * xOffset, yOffset, zOffset);
+        const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.065 * eyeScale, 10, 10), pupilMat);
+        pupil.position.set(side * xOffset, yOffset, zOffset + 0.075 * eyeScale);
+        const lid = new THREE.Mesh(new THREE.SphereGeometry(0.12 * eyeScale, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.5), lidMat);
+        lid.position.set(side * xOffset, yOffset, zOffset);
+        lid.visible = false;
+        group.add(eye, pupil, lid);
+        lids.push(lid);
+      });
+      return { group, lids };
+    }
+
+    function createLion3D() {
+      const root = new THREE.Group();
+      const furMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.7 });
+      const bellyMat = new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.75 });
+      const maneMat = new THREE.MeshStandardMaterial({ color: 0x9a3412, roughness: 0.85 });
+
+      const body = new THREE.Mesh(new THREE.SphereGeometry(0.75, 20, 16), furMat);
+      body.scale.set(0.95, 1.05, 1.25);
+      body.position.set(0, 1.05, 0);
+      body.castShadow = true;
+      root.add(body);
+
+      const belly = new THREE.Mesh(new THREE.SphereGeometry(0.56, 16, 14), bellyMat);
+      belly.position.set(0, 1.0, 0.36);
+      root.add(belly);
+
+      [[-0.4, 0.42, 0.42], [0.4, 0.42, 0.42], [-0.42, 0.42, -0.45], [0.42, 0.42, -0.45]].forEach(([lx, ly, lz], i) => {
+        const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.55, 6, 10), furMat);
+        leg.position.set(lx, ly, lz);
+        leg.castShadow = true;
+        root.add(leg);
+        if (i === 1) root.userData.rightPaw = leg;
+      });
+
+      const tailPivot = new THREE.Group();
+      tailPivot.position.set(0, 1.05, -0.85);
+      const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 1.1, 8), furMat);
+      tail.rotation.x = -Math.PI / 3;
+      tail.position.set(0, 0.25, -0.4);
+      const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), maneMat);
+      tuft.position.set(0, 0.55, -0.85);
+      tailPivot.add(tail, tuft);
+      root.add(tailPivot);
+
+      const headGroup = new THREE.Group();
+      headGroup.position.set(0, 1.95, 0.55);
+      for (let i = 0; i < 14; i++) {
+        const ang = (i / 14) * Math.PI * 2;
+        const puff = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 12), maneMat);
+        puff.position.set(Math.cos(ang) * 0.58, Math.sin(ang) * 0.58, -0.08);
+        puff.castShadow = true;
+        headGroup.add(puff);
+      }
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.55, 20, 16), furMat);
+      head.castShadow = true;
+      headGroup.add(head);
+
+      [-0.42, 0.42].forEach((ex) => {
+        const ear = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 10), furMat);
+        ear.position.set(ex, 0.45, 0);
+        headGroup.add(ear);
+      });
+
+      const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.26, 14, 12), bellyMat);
+      muzzle.scale.set(1.2, 0.8, 0.9);
+      muzzle.position.set(0, -0.08, 0.46);
+      const nose = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.14, 3), maneMat);
+      nose.rotation.x = Math.PI / 2;
+      nose.position.set(0, 0.02, 0.68);
+      headGroup.add(muzzle, nose);
+
+      const { group: eyesGroup, lids } = createEyePair(0.2, 0.12, 0.46, 1.0);
+      headGroup.add(eyesGroup);
+
+      const jawGroup = new THREE.Group();
+      jawGroup.position.set(0, -0.22, 0.38);
+      const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.12, 0.28), bellyMat);
+      jaw.position.set(0, -0.04, 0.08);
+      const mouthInside = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.06, 0.22), new THREE.MeshStandardMaterial({ color: 0x7f1d1d }));
+      mouthInside.position.set(0, 0.02, 0.08);
+      jawGroup.add(jaw, mouthInside);
+      headGroup.add(jawGroup);
+
+      root.add(headGroup);
+      root.userData = { ...root.userData, type: 'lion', headGroup, jawGroup, tailPivot, lids };
+      return root;
+    }
+
+    function createRabbit3D() {
+      const root = new THREE.Group();
+      const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.65 });
+      const pinkMat = new THREE.MeshStandardMaterial({ color: 0xf9a8d4, roughness: 0.6 });
+
+      const body = new THREE.Mesh(new THREE.SphereGeometry(0.5, 18, 16), whiteMat);
+      body.scale.set(0.9, 1.15, 0.9);
+      body.position.set(0, 0.72, 0);
+      body.castShadow = true;
+      root.add(body);
+
+      const cottonTail = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 12), whiteMat);
+      cottonTail.position.set(0, 0.45, -0.45);
+      root.add(cottonTail);
+
+      [[-0.22, 0.12, 0.25], [0.22, 0.12, 0.25]].forEach(([fx, fy, fz]) => {
+        const foot = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 10), whiteMat);
+        foot.scale.set(0.8, 0.55, 1.45);
+        foot.position.set(fx, fy, fz);
+        foot.castShadow = true;
+        root.add(foot);
+      });
+
+      const rightPaw = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.26, 6, 8), whiteMat);
+      rightPaw.position.set(0.38, 0.85, 0.25);
+      rightPaw.rotation.z = -0.4;
+      root.add(rightPaw);
+
+      const leftPaw = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.26, 6, 8), whiteMat);
+      leftPaw.position.set(-0.38, 0.85, 0.25);
+      leftPaw.rotation.z = 0.4;
+      root.add(leftPaw);
+
+      const headGroup = new THREE.Group();
+      headGroup.position.set(0, 1.48, 0.12);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 20, 16), whiteMat);
+      head.castShadow = true;
+      headGroup.add(head);
+
+      const ears = [];
+      [-0.18, 0.18].forEach((ex) => {
+        const earPivot = new THREE.Group();
+        earPivot.position.set(ex, 0.34, 0);
+        const earOuter = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.52, 6, 10), whiteMat);
+        earOuter.position.y = 0.34;
+        earOuter.castShadow = true;
+        const earInner = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.4, 6, 8), pinkMat);
+        earInner.position.set(0, 0.34, 0.055);
+        earPivot.add(earOuter, earInner);
+        headGroup.add(earPivot);
+        ears.push(earPivot);
+      });
+
+      const nose = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 10), pinkMat);
+      nose.position.set(0, 0, 0.42);
+      headGroup.add(nose);
+
+      const { group: eyesGroup, lids } = createEyePair(0.15, 0.09, 0.36, 0.85);
+      headGroup.add(eyesGroup);
+
+      const jawGroup = new THREE.Group();
+      jawGroup.position.set(0, -0.14, 0.36);
+      const mouthMesh = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 10), new THREE.MeshStandardMaterial({ color: 0xbe123c }));
+      mouthMesh.scale.set(1.2, 0.4, 0.6);
+      jawGroup.add(mouthMesh);
+      headGroup.add(jawGroup);
+
+      root.add(headGroup);
+      root.userData = { type: 'rabbit', headGroup, jawGroup, ears, rightPaw, lids };
+      return root;
+    }
+
+    function createDeerOrHuman3D(role) {
+      const root = new THREE.Group();
+      const colors = {
+        deer: { body: 0xd97706, head: 0xf59e0b },
+        boy: { body: 0x2563eb, head: 0xfed7aa },
+        girl: { body: 0xec4899, head: 0xfed7aa },
+        sage: { body: 0xea580c, head: 0xfed7aa }
+      };
+      const cfg = colors[role] || colors.boy;
+      const bodyMat = new THREE.MeshStandardMaterial({ color: cfg.body, roughness: 0.7 });
+      const headMat = new THREE.MeshStandardMaterial({ color: cfg.head, roughness: 0.65 });
+
+      const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.4, 0.75, 8, 14), bodyMat);
+      body.position.set(0, 0.95, 0);
+      body.castShadow = true;
+      root.add(body);
+
+      const rightArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.48, 6, 8), bodyMat);
+      rightArm.position.set(0.52, 1.05, 0.1);
+      rightArm.rotation.z = -0.3;
+      root.add(rightArm);
+
+      const headGroup = new THREE.Group();
+      headGroup.position.set(0, 1.8, 0.05);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.38, 18, 16), headMat);
+      head.castShadow = true;
+      headGroup.add(head);
+
+      if (role === 'sage') {
+        const beard = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.45, 10), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
+        beard.rotation.x = Math.PI;
+        beard.position.set(0, -0.26, 0.25);
+        headGroup.add(beard);
+      } else if (role === 'deer') {
+        [-0.25, 0.25].forEach((ex) => {
+          const ear = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.32, 8), bodyMat);
+          ear.rotation.z = ex < 0 ? 0.6 : -0.6;
+          ear.position.set(ex, 0.36, 0);
+          headGroup.add(ear);
+        });
+      }
+
+      const { group: eyesGroup, lids } = createEyePair(0.14, 0.07, 0.33, 0.8);
+      headGroup.add(eyesGroup);
+
+      const jawGroup = new THREE.Group();
+      jawGroup.position.set(0, -0.14, 0.34);
+      const mouthMesh = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.06, 0.08), new THREE.MeshStandardMaterial({ color: 0x7f1d1d }));
+      jawGroup.add(mouthMesh);
+      headGroup.add(jawGroup);
+
+      root.add(headGroup);
+      root.userData = { type: role, headGroup, jawGroup, rightPaw: rightArm, lids };
+      return root;
+    }
+
+    function createCharacter3D(role) {
+      if (role === 'lion') return createLion3D();
+      if (role === 'rabbit') return createRabbit3D();
+      return createDeerOrHuman3D(role);
+    }
+
+    let currentEnvKey = null;
+    let currentCastKey = null;
+    function sync3DScene() {
+      const sc = state.scenes[state.activeIndex] || state.scenes[0];
+      if (!sc) return;
+
+      if (currentEnvKey !== sc.bg) {
+        currentEnvKey = sc.bg;
+        buildEnvironment(sc.bg);
+      }
+
+      const cast = Array.isArray(sc.cast) && sc.cast.length ? sc.cast : (sc.char !== 'narrator' ? [sc.char] : ['lion', 'rabbit']);
+      const castKey = `${sc.bg}|${cast.join(',')}`;
+      if (currentCastKey !== castKey) {
+        currentCastKey = castKey;
+        clearGroup(castGroup);
+        const zBase = sc.bg === 'night_sky' ? 0.6 : 0.0;
+        const positions = cast.length === 1
+          ? [[0, 0, zBase, 0]]
+          : cast.length === 2
+            ? [[-1.65, 0, zBase, 0.45], [1.65, 0, zBase, -0.45]]
+            : [[-2.4, 0, zBase, 0.4], [0, 0, zBase - 0.6, 0], [2.4, 0, zBase, -0.4]];
+
+        cast.forEach((role, idx) => {
+          if (role === 'narrator') return;
+          const charMesh = createCharacter3D(role);
+          const [px, py, pz, rotY] = positions[idx] || positions[0];
+          charMesh.position.set(px, py, pz);
+          charMesh.rotation.y = rotY;
+          charMesh.userData.baseX = px;
+          charMesh.userData.baseY = py;
+          charMesh.userData.baseZ = pz;
+          castGroup.add(charMesh);
+        });
+      }
+    }
+
+    let isDragging = false;
+    let lastX = 0;
+    let lastY = 0;
+    el.glCanvas.addEventListener('mousedown', (e) => { isDragging = true; lastX = e.clientX; lastY = e.clientY; });
+    window.addEventListener('mouseup', () => { isDragging = false; });
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      state.camAngleOffset = Math.max(-1.2, Math.min(1.2, state.camAngleOffset - (e.clientX - lastX) * 0.006));
+      state.camPitchOffset = Math.max(-1.2, Math.min(2.2, state.camPitchOffset + (e.clientY - lastY) * 0.01));
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+    el.glCanvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      state.camZoomOffset = Math.max(-3.5, Math.min(4.5, state.camZoomOffset + e.deltaY * 0.004));
+    }, { passive: false });
+
+    let audioCtx = null;
+    let ambientGain = null;
+    let audioDest = null;
+    function startAmbient() {
+      if (!el.ambientToggle.checked) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          ambientGain = audioCtx.createGain();
+          ambientGain.gain.value = 0.035;
+          ambientGain.connect(audioCtx.destination);
+          audioDest = audioCtx.createMediaStreamDestination();
+          ambientGain.connect(audioDest);
+          [220, 277.18, 329.63].forEach((f) => {
+            const osc = audioCtx.createOscillator();
+            osc.type = 'sine';
+            osc.frequency.value = f;
+            osc.connect(ambientGain);
+            osc.start();
+          });
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        ambientGain.gain.setTargetAtTime(0.035, audioCtx.currentTime, 0.3);
+      } catch {}
+    }
+    function stopAmbient() {
+      try { if (ambientGain && audioCtx) ambientGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.25); } catch {}
+    }
+
+    function loadVoices() {
+      const all = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+      const hiVoices = all.filter((v) => v.lang.toLowerCase().startsWith('hi'));
+      const otherVoices = all.filter((v) => !v.lang.toLowerCase().startsWith('hi'));
+      state.voices = [...hiVoices, ...otherVoices];
+      el.voiceSelect.innerHTML = '';
+      if (!state.voices.length) {
+        const opt = document.createElement('option');
+        opt.textContent = 'Default Hindi (hi-IN)';
+        el.voiceSelect.appendChild(opt);
+        return;
+      }
+      state.voices.forEach((v, idx) => {
+        const opt = document.createElement('option');
+        opt.value = String(idx);
+        opt.textContent = `${v.name} (${v.lang})`;
+        el.voiceSelect.appendChild(opt);
+      });
+    }
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function speakText(text) {
+      return new Promise((resolve) => {
+        if (!('speechSynthesis' in window) || !text.trim()) {
+          state.isSpeaking = true;
+          setTimeout(() => { state.isSpeaking = false; resolve(); }, Math.max(2500, text.length * 75));
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'hi-IN';
+        utter.rate = parseFloat(el.voiceRate.value || '0.95');
+        utter.pitch = parseFloat(el.voicePitch.value || '1.0');
+        const vIdx = parseInt(el.voiceSelect.value || '-1', 10);
+        if (state.voices[vIdx]) utter.voice = state.voices[vIdx];
+
+        state.isSpeaking = true;
+        const safetyTimer = setTimeout(() => { state.isSpeaking = false; resolve(); }, Math.max(4000, text.length * 105) + 3000);
+        utter.onend = () => { clearTimeout(safetyTimer); state.isSpeaking = false; resolve(); };
+        utter.onerror = () => { clearTimeout(safetyTimer); state.isSpeaking = false; resolve(); };
+        window.speechSynthesis.speak(utter);
+      });
+    }
+
+    async function playStory(startIdx = 0, singleOnly = false) {
+      state.isPlaying = true;
+      state.stopRequested = false;
+      el.btnPlayAll.disabled = true;
+      el.btnStop.disabled = false;
+      startAmbient();
+
+      for (let i = startIdx; i < state.scenes.length; i++) {
+        if (state.stopRequested) break;
+        state.activeIndex = i;
+        syncEditor();
+        renderScenesList();
+        el.statusText.textContent = `Playing 3D Scene ${i + 1} / ${state.scenes.length}...`;
+        await speakText(state.scenes[i].text);
+        if (singleOnly || state.stopRequested) break;
+        await new Promise((r) => setTimeout(r, 450));
+      }
+      stopPlayback();
+    }
+
+    function stopPlayback() {
+      state.stopRequested = true;
+      state.isPlaying = false;
+      state.isSpeaking = false;
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      stopAmbient();
+      el.btnPlayAll.disabled = false;
+      el.btnStop.disabled = true;
+      if (!state.isRecording) el.statusText.textContent = '3D Scene Ready';
+    }
+
+    const compositeCanvas = document.createElement('canvas');
+    compositeCanvas.width = 1280;
+    compositeCanvas.height = 720;
+    const compositeCtx = compositeCanvas.getContext('2d');
+
+    async function recordAndDownload(maxSeconds = null) {
+      if (state.isRecording) return;
+      state.isRecording = true;
+      el.recBadge.classList.add('show');
+      el.btnRecordVideo.disabled = true;
+      el.btnRecord15s.disabled = true;
+
+      startAmbient();
+      const videoStream = compositeCanvas.captureStream(30);
+      const tracks = [...videoStream.getVideoTracks()];
+      if (audioDest && el.ambientToggle.checked) {
+        tracks.push(...audioDest.stream.getAudioTracks());
+      }
+      const stream = new MediaStream(tracks);
+      const chunks = [];
+      const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm;codecs=vp8';
+      const recorder = new MediaRecorder(stream, { mimeType: mime });
+
+      recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = maxSeconds ? `hindi-3d-story-${maxSeconds}s-${Date.now()}.webm` : `hindi-3d-story-${Date.now()}.webm`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        state.isRecording = false;
+        el.recBadge.classList.remove('show');
+        el.recBadge.textContent = '● RECORDING 3D';
+        el.btnRecordVideo.disabled = false;
+        el.btnRecord15s.disabled = false;
+        el.statusText.textContent = maxSeconds ? `${maxSeconds}s 3D Video downloaded!` : '3D Video downloaded!';
+      };
+
+      recorder.start(250);
+
+      if (maxSeconds) {
+        let rem = maxSeconds;
+        el.recBadge.textContent = `● REC ${rem}s`;
+        const countdown = setInterval(() => {
+          rem -= 1;
+          if (rem >= 0) el.recBadge.textContent = `● REC ${rem}s`;
+        }, 1000);
+
+        const playPromise = playStory(0, false);
+        await new Promise((r) => setTimeout(r, maxSeconds * 1000));
+        clearInterval(countdown);
+        stopPlayback();
+        await playPromise.catch(() => {});
+      } else {
+        await playStory(0, false);
+      }
+
+      if (recorder.state !== 'inactive') recorder.stop();
+    }
+
+    function renderScenesList() {
+      el.scenesList.innerHTML = '';
+      el.sceneCount.textContent = String(state.scenes.length);
+      state.scenes.forEach((sc, idx) => {
+        const div = document.createElement('div');
+        div.className = `scene-item ${idx === state.activeIndex ? 'active' : ''}`;
+        div.onclick = () => { state.activeIndex = idx; syncEditor(); renderScenesList(); };
+        div.innerHTML = `<div class="scene-item-title">Scene ${idx + 1} • ${sc.speaker || 'कथावाचक'}</div><div class="scene-item-text">${sc.text || ''}</div>`;
+        el.scenesList.appendChild(div);
+      });
+    }
+
+    function syncEditor() {
+      const sc = state.scenes[state.activeIndex];
+      if (!sc) return;
+      el.editBg.value = sc.bg;
+      el.editChar.value = sc.char;
+      el.editSpeaker.value = sc.speaker;
+      el.editText.value = sc.text;
+    }
+
+    el.preset.addEventListener('change', () => {
+      stopPlayback();
+      state.scenes = JSON.parse(JSON.stringify(PRESETS[el.preset.value] || PRESETS.rabbit_lion));
+      state.activeIndex = 0;
+      syncEditor();
+      renderScenesList();
+    });
+    el.editBg.addEventListener('change', () => { state.scenes[state.activeIndex].bg = el.editBg.value; });
+    el.editChar.addEventListener('change', () => {
+      state.scenes[state.activeIndex].char = el.editChar.value;
+      state.scenes[state.activeIndex].cast = el.editChar.value === 'narrator' ? ['lion', 'rabbit'] : [el.editChar.value];
+    });
+    el.editSpeaker.addEventListener('input', () => { state.scenes[state.activeIndex].speaker = el.editSpeaker.value; renderScenesList(); });
+    el.editText.addEventListener('input', () => { state.scenes[state.activeIndex].text = el.editText.value; renderScenesList(); });
+    el.btnAddScene.addEventListener('click', () => {
+      state.scenes.push({ bg: 'jungle', cast: ['rabbit'], char: 'rabbit', speaker: 'खरगोश', text: 'यहाँ अपना नया हिंदी संवाद लिखें।' });
+      state.activeIndex = state.scenes.length - 1;
+      syncEditor();
+      renderScenesList();
+    });
+    el.btnDeleteScene.addEventListener('click', () => {
+      if (state.scenes.length <= 1) return;
+      state.scenes.splice(state.activeIndex, 1);
+      state.activeIndex = Math.max(0, state.activeIndex - 1);
+      syncEditor();
+      renderScenesList();
+    });
+    el.btnPreviewScene.addEventListener('click', () => { stopPlayback(); playStory(state.activeIndex, true); });
+    el.btnPlayAll.addEventListener('click', () => playStory(0, false));
+    el.btnStop.addEventListener('click', stopPlayback);
+    el.btnRecord15s.addEventListener('click', () => recordAndDownload(15));
+    el.btnRecordVideo.addEventListener('click', () => recordAndDownload(null));
+    el.voiceRate.addEventListener('input', () => { el.rateVal.textContent = `${el.voiceRate.value}x`; });
+    el.voicePitch.addEventListener('input', () => { el.pitchVal.textContent = el.voicePitch.value; });
+    el.ambientToggle.addEventListener('change', () => { if (!el.ambientToggle.checked) stopAmbient(); });
+
+    function drawSubtitleOverlay(speaker, text) {
+      overlayCtx.clearRect(0, 0, 1280, 720);
+      overlayCtx.fillStyle = 'rgba(10, 12, 18, 0.80)';
+      overlayCtx.fillRect(60, 565, 1160, 128);
+      overlayCtx.strokeStyle = '#f59e0b';
+      overlayCtx.lineWidth = 2;
+      overlayCtx.strokeRect(60, 565, 1160, 128);
+
+      if (speaker) {
+        overlayCtx.fillStyle = '#f59e0b';
+        overlayCtx.font = 'bold 24px "Segoe UI", "Noto Sans Devanagari", sans-serif';
+        overlayCtx.fillText(speaker, 88, 602);
+      }
+      overlayCtx.fillStyle = '#ffffff';
+      overlayCtx.font = '25px "Segoe UI", "Noto Sans Devanagari", sans-serif';
+      const words = (text || '').split(' ');
+      let line = '';
+      let y = 638;
+      for (const w of words) {
+        const test = line ? `${line} ${w}` : w;
+        if (overlayCtx.measureText(test).width > 1090) {
+          overlayCtx.fillText(line, 88, y);
+          line = w;
+          y += 33;
+        } else {
+          line = test;
+        }
+      }
+      if (line) overlayCtx.fillText(line, 88, y);
+    }
+
+    function animate() {
+      state.t += 0.016;
+      const t = state.t;
+      sync3DScene();
+
+      const sc = state.scenes[state.activeIndex] || state.scenes[0];
+      let targetLook = new THREE.Vector3(0, 1.3, 0);
+      let targetCamDist = 8.4;
+
+      castGroup.children.forEach((charObj, idx) => {
+        const u = charObj.userData;
+        const speaking = state.isSpeaking && (sc.char === u.type || sc.char === 'narrator');
+        const blink = Math.sin(t * 1.4 + idx * 1.7) > 0.95;
+
+        if (u.lids) u.lids.forEach((lid) => { lid.visible = blink; });
+
+        if (u.type === 'rabbit') {
+          charObj.position.y = (u.baseY || 0) + (speaking ? Math.abs(Math.sin(t * 7)) * 0.16 : Math.sin(t * 2.2) * 0.02);
+          if (u.ears) {
+            u.ears[0].rotation.z = Math.sin(t * 4.5) * 0.14 + 0.1;
+            u.ears[1].rotation.z = Math.cos(t * 4.2) * 0.14 - 0.1;
+          }
+          if (u.jawGroup) u.jawGroup.scale.y = speaking ? 0.6 + Math.abs(Math.sin(t * 18)) * 2.2 : 0.4;
+        } else {
+          charObj.position.y = (u.baseY || 0) + Math.sin(t * 2.5 + idx) * 0.02;
+          if (u.jawGroup) u.jawGroup.rotation.x = speaking ? Math.abs(Math.sin(t * 16)) * 0.48 : 0.02;
+        }
+
+        if (u.headGroup) {
+          u.headGroup.rotation.y = speaking ? Math.sin(t * 3.5) * 0.16 : Math.sin(t * 1.1 + idx) * 0.06;
+          u.headGroup.rotation.x = speaking ? Math.sin(t * 6.5) * 0.07 : 0;
+        }
+        if (u.tailPivot) u.tailPivot.rotation.y = Math.sin(t * 3.5) * 0.42;
+        if (u.rightPaw) u.rightPaw.rotation.x = speaking ? -0.4 - Math.abs(Math.sin(t * 7)) * 0.5 : 0;
+
+        if (state.isSpeaking && sc.char === u.type) {
+          targetLook.set(charObj.position.x * 0.75, 1.35, charObj.position.z);
+          targetCamDist = 6.2;
+        }
+      });
+
+      const posAttr = fireflyGeo.getAttribute('position');
+      for (let i = 0; i < fireflyCount; i++) {
+        posAttr.array[i * 3 + 1] += Math.sin(t * 1.8 + i) * 0.004;
+      }
+      posAttr.needsUpdate = true;
+      if (animatedWater) animatedWater.position.y += Math.sin(t * 3) * 0.0005;
+
+      const autoAngle = Math.sin(t * 0.25) * 0.22 + state.camAngleOffset;
+      const dist = targetCamDist + state.camZoomOffset;
+      const desiredPos = new THREE.Vector3(
+        targetLook.x + Math.sin(autoAngle) * dist,
+        2.7 + state.camPitchOffset,
+        targetLook.z + Math.cos(autoAngle) * dist
+      );
+      camera.position.lerp(desiredPos, 0.045);
+      camera.lookAt(targetLook);
+
+      renderer.render(scene, camera);
+      drawSubtitleOverlay(sc.speaker, sc.text);
+
+      if (state.isRecording) {
+        compositeCtx.drawImage(el.glCanvas, 0, 0, 1280, 720);
+        compositeCtx.drawImage(el.overlayCanvas, 0, 0, 1280, 720);
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    renderScenesList();
+    syncEditor();
+    animate();
+  </script>
+</body>
+</html>

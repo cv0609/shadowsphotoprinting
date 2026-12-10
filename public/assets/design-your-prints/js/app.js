@@ -49,6 +49,7 @@ const el = {
   activeFileMeta: document.getElementById('activeFileMeta'),
   btnToggleOrientation: document.getElementById('btnToggleOrientation'),
   orientationLabel: document.getElementById('orientationLabel'),
+  photoShapeBadge: document.getElementById('photoShapeBadge'),
   qualityBanner: document.getElementById('qualityBanner'),
   qualityBadge: document.getElementById('qualityBadge'),
   qualityMessage: document.getElementById('qualityMessage'),
@@ -155,8 +156,9 @@ async function init() {
   populateCategories();
   populateCanvasEdges();
   const firstCat = state.catalog.categories[0];
-  state.activeCategoryId = firstCat?.id || null;
-  state.activeSizeId = firstCat?.sizes?.[0]?.id || null;
+  const firstGlobal = getAllCatalogSizes()[0];
+  state.activeCategoryId = firstGlobal?.categoryId || firstCat?.id || null;
+  state.activeSizeId = firstGlobal?.id || firstCat?.sizes?.[0]?.id || null;
   bindEvents();
   renderProductsTable();
   await hydrateFromSessionImages();
@@ -270,6 +272,7 @@ function getAllCatalogSizes() {
       all.push({ ...s, _cat: cat });
     }
   }
+  all.sort((a, b) => (a.position ?? 999999) - (b.position ?? 999999));
   return all;
 }
 
@@ -795,22 +798,36 @@ function refreshActiveItemDisplay() {
   const metrics = computeItemMetrics(item, activeSize, activeCat);
   item.metrics = metrics;
 
-  el.orientationLabel.textContent = item.printOrientation === 'portrait' ? 'Portrait' : 'Landscape';
+  if (el.photoShapeBadge) {
+    const photoShape = item.naturalWidth === item.naturalHeight
+      ? 'Square'
+      : (item.naturalHeight > item.naturalWidth ? 'Portrait' : 'Landscape');
+    el.photoShapeBadge.innerHTML = `Photo Shape: <strong>${photoShape}</strong>`;
+  }
+  const isSquarePrint = Math.abs(metrics.finishedWidthIn - metrics.finishedHeightIn) < 0.01;
+  el.orientationLabel.textContent = isSquarePrint
+    ? 'Square'
+    : (item.printOrientation === 'portrait' ? 'Portrait' : 'Landscape');
 
-  // Quality Banner (Green / Blue / Orange / Red)
+  // Quality Banner (Simple, Customer-Friendly Labels)
   el.qualityBanner.className = `quality-banner quality-${metrics.qualityColor}`;
   el.qualityBadge.className = `quality-pill pill-${metrics.qualityColor}`;
-  if (metrics.qualityStatus === 'poor_quality') {
-    el.qualityBadge.textContent = 'Poor at this size';
-    el.qualityMessage.textContent = 'Poor quality at selected size – This image may appear blurry at this size.';
-  } else if (metrics.qualityStatus === 'low_quality') {
-    el.qualityBadge.textContent = 'Fair at this size';
-    el.qualityMessage.textContent = 'Fair quality at selected size – This image may appear slightly soft at this size.';
+  if (metrics.qualityStatus === 'poor_quality' || metrics.qualityStatus === 'low_quality') {
+    el.qualityBadge.textContent = 'Low Quality';
+    el.qualityMessage.textContent = metrics.qualityStatus === 'poor_quality'
+      ? 'This photo may look blurry at this print size. Try a smaller size for sharper results.'
+      : 'This photo may look slightly soft at this print size.';
+  } else if (metrics.qualityStatus === 'very_good') {
+    el.qualityBadge.textContent = 'Very Good';
+    el.qualityMessage.textContent = 'Very good quality – Crisp, clear results at this print size.';
+  } else if (metrics.qualityStatus === 'good') {
+    el.qualityBadge.textContent = 'Good';
+    el.qualityMessage.textContent = 'Good quality – Suitable for printing at this size.';
   } else {
-    el.qualityBadge.textContent = metrics.qualityLabel;
-    el.qualityMessage.textContent = metrics.qualityMessage;
+    el.qualityBadge.textContent = 'Excellent';
+    el.qualityMessage.textContent = 'Excellent quality – Ideal for printing at this size.';
   }
-  el.qualityPpi.textContent = `${metrics.horizontalPpi} H × ${metrics.verticalPpi} V PPI`;
+  if (el.qualityPpi) el.qualityPpi.textContent = `${metrics.horizontalPpi} H × ${metrics.verticalPpi} V PPI`;
 
   // Always populate Advanced Technical Details note
   el.qualityPixelNote.textContent = metrics.aspectCompatible
@@ -830,34 +847,38 @@ function refreshActiveItemDisplay() {
 
     if (rec) {
       const recMetrics = computeItemMetrics(item, rec, activeCat);
+      const recSimpleLabel = (recMetrics.qualityStatus === 'poor_quality' || recMetrics.qualityStatus === 'low_quality')
+        ? 'Low Quality'
+        : recMetrics.qualityLabel;
       state.recommendedSizeId = rec.id;
       if (el.qualityRecText) {
         el.qualityRecText.innerHTML =
-          `<strong>Recommended:</strong> ${rec.label} &bull; ` +
-          `Expected: <strong>${Math.round(recMetrics.effectivePpi)} PPI</strong> (${recMetrics.qualityLabel}) &bull; ` +
-          `${recMetrics.aspectCompatible ? 'Exact fit' : 'Margins required'}`;
+          `Try <strong>${rec.label}</strong> for sharper results (${recSimpleLabel})`;
       }
       el.btnUseRecommendedSize.textContent = `Switch to ${rec.label}`;
       el.btnUseRecommendedSize.classList.remove('hidden');
       el.qualityActionRow.classList.remove('hidden');
     } else {
       state.recommendedSizeId = null;
-      if (el.qualityRecText) el.qualityRecText.textContent = '';
+      if (el.qualityRecText) {
+        el.qualityRecText.textContent = 'No sharper print size is available in this category for this photo.';
+      }
       el.btnUseRecommendedSize.classList.add('hidden');
-      el.qualityActionRow.classList.add('hidden');
+      el.qualityActionRow.classList.remove('hidden');
     }
   } else {
     state.recommendedSizeId = null;
     el.qualityActionRow.classList.add('hidden');
   }
 
-  // Aspect Ratio Margin Warning (shown only when margins are required)
+  // White Space Notice (shown only when extra margins appear)
   if (metrics.aspectCompatible) {
     el.aspectBanner.className = 'aspect-banner aspect-match hidden';
   } else {
+    const sideText = metrics.unprintedMarginYMm > 0.1 ? 'top and bottom' : 'left and right';
     el.aspectBanner.className = 'aspect-banner aspect-mismatch';
-    el.aspectBadge.textContent = 'Margins Required';
-    el.aspectMessage.textContent = metrics.aspectMessage;
+    el.aspectBadge.textContent = 'White Space Notice';
+    el.aspectMessage.textContent = `Your full photo is preserved without cropping — white space will appear on the ${sideText} to fit this print shape.`;
   }
 
   if (!metrics.aspectCompatible && el.btnUseBestAspectSize) {
@@ -884,12 +905,12 @@ function refreshActiveItemDisplay() {
         ? 'None (Exact fit)'
         : `${marginIn.toFixed(2)}" (${Math.max(recMetrics.unprintedMarginXMm, recMetrics.unprintedMarginYMm).toFixed(1)} mm)`;
 
+      const recSimple = (recMetrics.qualityStatus === 'poor_quality' || recMetrics.qualityStatus === 'low_quality')
+        ? 'Low Quality'
+        : recMetrics.qualityLabel;
       state.bestAspectSizeId = recSize.id;
       el.bestAspectDetails.innerHTML =
-        `<strong>Recommended:</strong> ${recSize.label} &bull; ` +
-        `<strong>Aspect:</strong> ${recMetrics.aspectCompatible ? 'Exact fit' : 'Closer fit'} &bull; ` +
-        `<strong>Resolution:</strong> ${Math.round(recMetrics.effectivePpi)} PPI (${recMetrics.qualityLabel}) &bull; ` +
-        `<strong>Margins:</strong> ${marginText}`;
+        `Best match without extra white space: <strong>${recSize.label}</strong> (${recSimple})`;
       el.btnUseBestAspectSize.textContent = `Switch to ${recSize.label}`;
       el.btnUseBestAspectSize.classList.remove('hidden');
       el.bestAspectRecBox.classList.remove('hidden');
@@ -929,10 +950,10 @@ function renderFitPreview(item, metrics, activeSize = getActiveSizeObj()) {
 
   const aspect = metrics.finishedWidthIn / metrics.finishedHeightIn;
   const stageAvailW = Math.max(240, (el.fitStageWrapper.clientWidth || 620) - 36);
-  const maxW = Math.min(680, stageAvailW);
+  const maxW = Math.min(720, stageAvailW);
   const maxH = window.innerWidth <= 600
-    ? 280
-    : Math.min(460, Math.max(320, Math.round(window.innerHeight * 0.48)));
+    ? 300
+    : Math.min(460, Math.max(320, Math.round(window.innerHeight * 0.46)));
 
   let frameW, frameH;
   if (maxW / maxH > aspect) {
@@ -988,16 +1009,13 @@ function renderFitPreview(item, metrics, activeSize = getActiveSizeObj()) {
   }
 
   if (metrics.borderMm > 0 && !metrics.aspectCompatible) {
-    const extraMarginLabel = metrics.unprintedMarginYMm > 0.1
-      ? `Top ${metrics.topMarginIn.toFixed(2)}" & Bottom ${metrics.bottomMarginIn.toFixed(2)}"`
-      : `Left ${metrics.leftMarginIn.toFixed(2)}" & Right ${metrics.rightMarginIn.toFixed(2)}"`;
-    el.fitStageTip.textContent = `Outer 4 mm White Border (all 4 sides) + Additional Aspect-Ratio Margin (${extraMarginLabel}) — full image preserved.`;
+    el.fitStageTip.textContent = 'Includes a 4 mm white border on all 4 sides, plus extra white space so none of your photo is cropped.';
   } else if (metrics.borderMm > 0) {
-    el.fitStageTip.textContent = '4 mm White Border on all 4 sides • Exact aspect-ratio match (no extra margins).';
+    el.fitStageTip.textContent = 'Includes a 4 mm white border on all 4 sides — full photo fits cleanly.';
   } else {
     el.fitStageTip.textContent = metrics.aspectCompatible
-      ? 'Exact aspect-ratio match — your image fills 100% of the printable area.'
-      : 'White areas show unprinted aspect-ratio margins — your complete original image is preserved without cropping or stretching.';
+      ? 'Full photo fills the entire print area cleanly.'
+      : 'Full photo preserved without cropping — white areas show unprinted space.';
   }
 }
 
@@ -1050,7 +1068,7 @@ function renderProductsTable() {
     const qtyInput = document.createElement('input');
     qtyInput.type = 'number';
     qtyInput.min = '0';
-    qtyInput.max = '999';
+    qtyInput.max = '99999';
     qtyInput.className = 'dyp-prod-qty-input';
     qtyInput.value = String(qty);
     qtyInput.setAttribute('aria-label', `Quantity for ${size.label}`);
@@ -1059,7 +1077,7 @@ function renderProductsTable() {
     qtyInput.addEventListener('mousedown', (e) => e.stopPropagation());
 
     const handleQtyUpdate = () => {
-      const nextQty = Math.max(0, Math.min(999, parseInt(qtyInput.value || '0', 10)));
+      const nextQty = Math.max(0, Math.min(99999, parseInt(qtyInput.value || '0', 10)));
       if (!state.sharedSizesQty) state.sharedSizesQty = {};
       state.sharedSizesQty[size.id] = nextQty;
       const pInfo = getPrice({ unitPrice: size.unitPrice, quantity: nextQty * Math.max(1, getSelectedPhotosCount()) });
@@ -1097,13 +1115,21 @@ function renderProductsTable() {
 
 function updateSummaryAndTotals() {
   const orderLines = buildAllOrderPayloads();
-  const totalQty = orderLines.reduce((sum, line) => sum + (line.quantity || 0), 0);
+  const effectivePhotos = Math.max(1, getSelectedPhotosCount());
 
+  let totalQty = 0;
   let totalAmount = 0;
   let hasRealPrices = false;
-  for (const line of orderLines) {
-    const sizeObj = getSize(getCategory(line.category), line.size);
-    const p = getPrice({ unitPrice: sizeObj?.unitPrice, quantity: line.quantity });
+  let hasAnyQty = false;
+
+  for (const [sizeId, rawQty] of Object.entries(state.sharedSizesQty || {})) {
+    const qty = Math.max(0, parseInt(rawQty || 0, 10));
+    if (qty <= 0) continue;
+    hasAnyQty = true;
+    const lineQty = qty * effectivePhotos;
+    totalQty += lineQty;
+    const sizeObj = findSizeAcrossCatalog(sizeId)?.size;
+    const p = getPrice({ unitPrice: sizeObj?.unitPrice, quantity: lineQty });
     if (p.lineTotal !== null) {
       totalAmount += p.lineTotal;
       hasRealPrices = true;
@@ -1112,7 +1138,7 @@ function updateSummaryAndTotals() {
 
   const priceDisplay = hasRealPrices
     ? `$${totalAmount.toFixed(2)}`
-    : (orderLines.length === 0 ? '$0.00' : 'Price shown at cart');
+    : (!hasAnyQty ? '$0.00' : 'Price shown at cart');
   el.photoCount.textContent = String(state.items.length);
   if (el.orderItemCount) el.orderItemCount.textContent = String(orderLines.length);
   el.itemPriceLabel.textContent = priceDisplay;
@@ -1183,16 +1209,14 @@ function renderThumbnails() {
       : 'Not selected';
     const sub = document.createElement('div');
     sub.className = 'thumb-sub';
-    sub.textContent = `${item.naturalWidth}×${item.naturalHeight} • ${activeSize.label} • ${statusText}`;
+    sub.textContent = `${activeSize.label} • ${statusText}`;
 
     const pill = document.createElement('span');
     pill.className = `quality-pill pill-${m.qualityColor}`;
-    if (m.qualityStatus === 'poor_quality') {
-      pill.textContent = `Poor at this size (${Math.round(m.effectivePpi)} PPI)`;
-    } else if (m.qualityStatus === 'low_quality') {
-      pill.textContent = `Fair at this size (${Math.round(m.effectivePpi)} PPI)`;
+    if (m.qualityStatus === 'poor_quality' || m.qualityStatus === 'low_quality') {
+      pill.textContent = 'Low Quality';
     } else {
-      pill.textContent = `${m.qualityLabel} (${Math.round(m.effectivePpi)} PPI)`;
+      pill.textContent = m.qualityLabel;
     }
 
     meta.appendChild(name);

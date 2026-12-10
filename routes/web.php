@@ -587,18 +587,20 @@ Route::get('/design-your-prints', function () {
 
         $allProducts = \App\Models\Product::where('category_id', '!=', 20)
             ->orderBy('position', 'asc')
-            ->get(['id', 'category_id', 'product_title', 'product_price']);
+            ->get(['id', 'category_id', 'product_title', 'product_price', 'position']);
 
         $parseDimensions = function (string $title): array {
             $t = strtolower(trim($title));
+            if (preg_match('/\ba0\b/i', $t)) return [46.81, 33.11];
             if (preg_match('/\ba1\b/i', $t)) return [33.11, 23.39];
             if (preg_match('/\ba2\b/i', $t)) return [23.39, 16.54];
             if (preg_match('/\ba3\b/i', $t)) return [16.54, 11.69];
             if (preg_match('/\ba4\b/i', $t)) return [11.69, 8.27];
-            if (preg_match('/(\d+(?:\.\d+)?)\s*[x×]\s*(\d+(?:\.\d+)?)/i', $t, $m)) {
+            if (preg_match('/(\d+(?:\.\d+)?)\s*(cm)?\s*[x×]\s*(\d+(?:\.\d+)?)\s*(cm)?/i', $t, $m)) {
                 $a = (float) $m[1];
-                $b = (float) $m[2];
-                if (str_contains($t, 'cm')) {
+                $b = (float) $m[3];
+                $isCm = !empty($m[2]) || !empty($m[4]);
+                if ($isCm) {
                     $a = round($a / 2.54, 2);
                     $b = round($b / 2.54, 2);
                 }
@@ -629,6 +631,7 @@ Route::get('/design-your-prints', function () {
                     'heightIn' => $hIn,
                     'unitPrice' => $unitPrice,
                     'hasBorder' => $hasBorder,
+                    'position' => (int) ($p->position ?? 0),
                 ];
             }
 

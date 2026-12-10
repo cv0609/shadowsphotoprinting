@@ -78,11 +78,12 @@
         <div class="stage-toolbar">
           <div class="stage-file-info">
             <strong id="activeFileName">—</strong>
-            <span id="activeFileMeta" class="dyp-muted"></span>
+            <span id="activeFileMeta" class="dyp-muted hidden"></span>
           </div>
           <div class="stage-toolbar-right">
-            <button id="btnToggleOrientation" class="dyp-btn dyp-btn-small dyp-btn-secondary" type="button" title="Switch print orientation">
-              Print Orientation: <strong id="orientationLabel">Landscape</strong>
+            <span id="photoShapeBadge" class="dyp-shape-pill">Photo Shape: <strong>Square</strong></span>
+            <button id="btnToggleOrientation" class="dyp-btn dyp-btn-small dyp-btn-secondary" type="button" title="Switch print shape">
+              Print Shape: <strong id="orientationLabel">Landscape</strong>
             </button>
             <button id="btnRemoveActive" class="dyp-btn dyp-btn-small dyp-btn-danger-outline" type="button" title="Remove this photo">
               Remove Photo
@@ -99,8 +100,7 @@
         <div id="qualityBanner" class="quality-banner quality-green" role="status">
           <div class="quality-banner-main">
             <span id="qualityBadge" class="quality-pill pill-green">Excellent</span>
-            <span id="qualityMessage">Excellent quality – Suitable for high-quality printing.</span>
-            <span id="qualityPpi" class="quality-ppi">300 PPI</span>
+            <span id="qualityMessage">Excellent quality – Ideal for printing at this size.</span>
           </div>
           <div id="qualityActionRow" class="quality-action-row hidden">
             <span id="qualityRecText" class="quality-rec-text"></span>
@@ -152,11 +152,11 @@
           </div>
         </div>
 
-        <!-- Expandable Layer 2: Print Details -->
+        <!-- Single Collapsed Section: Advanced Print Details (Optional) -->
         <details class="dyp-accordion">
           <summary class="dyp-accordion-summary">
-            <span>Print details</span>
-            <small class="dyp-accordion-hint">Source dimensions · Effective PPI · Aspect ratio · Printable area · Margins</small>
+            <span>Advanced Print Details (Optional)</span>
+            <small class="dyp-accordion-hint">Source dimensions · Effective PPI · Aspect ratio · Printable area · Margins · 300 PPI specs</small>
           </summary>
           <div class="dyp-accordion-body">
             <div id="fitDimensionsReadout" class="fit-dimensions-readout" style="margin-bottom: 10px;"></div>
@@ -181,22 +181,12 @@
                 <span class="metric-label">Aspect Ratio Fit</span>
                 <strong id="metricAspectRatio" class="metric-value">—</strong>
               </div>
+              <div class="metric-card">
+                <span class="metric-label">Required at 300 PPI</span>
+                <strong id="metricRequiredPx" class="metric-value">—</strong>
+              </div>
             </div>
-          </div>
-        </details>
-
-        <!-- Expandable Layer 3: Advanced Technical Details -->
-        <details class="dyp-accordion">
-          <summary class="dyp-accordion-summary">
-            <span>Advanced technical details</span>
-            <small class="dyp-accordion-hint">Required pixels at 300 PPI, full-bleed calculation, fit calculation and unit conversions</small>
-          </summary>
-          <div class="dyp-accordion-body">
-            <div class="metric-card" style="margin-bottom: 8px;">
-              <span class="metric-label">Required at 300 PPI</span>
-              <strong id="metricRequiredPx" class="metric-value">—</strong>
-            </div>
-            <div id="qualityPixelNote" class="quality-pixel-note"></div>
+            <div id="qualityPixelNote" class="quality-pixel-note" style="margin-top: 8px;"></div>
           </div>
         </details>
       </section>
