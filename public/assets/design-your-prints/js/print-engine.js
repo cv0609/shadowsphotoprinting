@@ -386,6 +386,95 @@ export function calculatePrintMetrics({
 }
 
 /**
+ * Cover-fit calculation for Fill Print Area mode:
+ * - Scales proportionally to completely cover printableWidthIn × printableHeightIn
+ * - Calculates exact source pixel cropRect (x, y, width, height) based on fillOffsetX/Y (-1..+1)
+ * - Effective PPI = cropped source pixels / printable print inches (e.g. 3600 / 5 = 720 PPI)
+ */
+export function calculateFillPrintMetrics({
+  sourceWidthPx,
+  sourceHeightPx,
+  printWidthIn,
+  printHeightIn,
+  borderMm = 0,
+  printOrientation = null,
+  fillOffsetX = 0,
+  fillOffsetY = 0,
+  config = getPrintConfig()
+}) {
+  const base = calculatePrintMetrics({
+    sourceWidthPx,
+    sourceHeightPx,
+    printWidthIn,
+    printHeightIn,
+    borderMm,
+    printOrientation,
+    config
+  });
+
+  const printableW = base.printableWidthIn;
+  const printableH = base.printableHeightIn;
+  const imgRatio = sourceWidthPx / sourceHeightPx;
+  const printRatio = printableW / printableH;
+
+  let cropWidthPx, cropHeightPx;
+  if (imgRatio >= printRatio) {
+    cropHeightPx = sourceHeightPx;
+    cropWidthPx = Math.min(sourceWidthPx, Math.max(1, Math.round(sourceHeightPx * printRatio)));
+  } else {
+    cropWidthPx = sourceWidthPx;
+    cropHeightPx = Math.min(sourceHeightPx, Math.max(1, Math.round(sourceWidthPx / printRatio)));
+  }
+
+  const clampOffX = Math.max(-1, Math.min(1, Number(fillOffsetX) || 0));
+  const clampOffY = Math.max(-1, Math.min(1, Number(fillOffsetY) || 0));
+  const excessX = Math.max(0, sourceWidthPx - cropWidthPx);
+  const excessY = Math.max(0, sourceHeightPx - cropHeightPx);
+  const cropX = Math.round((excessX / 2) * (1 - clampOffX));
+  const cropY = Math.round((excessY / 2) * (1 - clampOffY));
+
+  const horizontalPpi = Math.round((cropWidthPx / printableW) * 100) / 100;
+  const verticalPpi = Math.round((cropHeightPx / printableH) * 100) / 100;
+  const effectivePpi = Math.round(Math.min(horizontalPpi, verticalPpi) * 100) / 100;
+  const quality = classifyQuality(effectivePpi, config);
+
+  return {
+    ...base,
+    fitMode: 'fill',
+    horizontalPpi,
+    verticalPpi,
+    effectivePpi,
+    fillsCompleteArea: true,
+    fittedWidthIn: printableW,
+    fittedHeightIn: printableH,
+    unprintedMarginXIn: 0,
+    unprintedMarginYIn: 0,
+    unprintedMarginXMm: 0,
+    unprintedMarginYMm: 0,
+    topMarginIn: 0,
+    bottomMarginIn: 0,
+    leftMarginIn: 0,
+    rightMarginIn: 0,
+    topMarginMm: 0,
+    bottomMarginMm: 0,
+    leftMarginMm: 0,
+    rightMarginMm: 0,
+    cropRect: {
+      x: cropX,
+      y: cropY,
+      width: cropWidthPx,
+      height: cropHeightPx,
+      sourceWidthPx,
+      sourceHeightPx
+    },
+    qualityStatus: quality.status,
+    qualityLabel: quality.label,
+    qualityColor: quality.color,
+    qualityMessage: quality.message
+  };
+}
+
+/**
  * Recommend a smaller size ONLY if calculation confirms it strictly improves effective PPI.
  */
 export function recommendBetterSize({

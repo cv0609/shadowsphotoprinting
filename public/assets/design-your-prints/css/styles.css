@@ -500,6 +500,130 @@
   color: #f3f4f6;
 }
 
+/* Adjust Print Bar (Fit Entire Photo / Fill Print Area) */
+.adjust-print-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 6px 10px;
+  background: var(--dyp-surface-alt);
+  border: 1px solid var(--dyp-border);
+  border-radius: 6px;
+}
+
+.adjust-mode-group {
+  display: inline-flex;
+  border: 1px solid var(--dyp-border);
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.adjust-mode-btn {
+  border: none;
+  background: transparent;
+  color: var(--dyp-muted);
+  padding: 5px 11px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.adjust-mode-btn.active {
+  background: var(--dyp-primary);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.adjust-reset-btn {
+  border: 1px dashed #64748b;
+  background: transparent;
+  color: #cbd5e1;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.adjust-reset-btn:hover:not(:disabled) {
+  border-color: var(--dyp-gold);
+  color: #ffffff;
+}
+
+.adjust-reset-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.fit-crop-ghost-img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform-origin: center center;
+  opacity: 0.28;
+  filter: brightness(0.65);
+  pointer-events: none;
+  z-index: 1;
+  max-width: none;
+  max-height: none;
+}
+
+.fit-crop-ghost-img.hidden {
+  display: none;
+}
+
+.fit-frame-outer .fit-printable-area {
+  position: relative;
+  z-index: 2;
+}
+
+.adjust-drag-hint {
+  font-size: 11.5px;
+  color: var(--dyp-gold);
+  font-weight: 600;
+}
+
+.fit-printable-area.is-fill-mode {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.fit-printable-area.is-fill-mode .fit-preview-img {
+  max-width: none;
+  max-height: none;
+  flex-shrink: 0;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.fit-printable-area.is-fill-mode .fit-preview-img:active {
+  cursor: grabbing;
+}
+
+.dyp-ready-pill {
+  margin-bottom: 8px;
+  padding: 6px 10px;
+  border-radius: 5px;
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.dyp-ready-pill.hidden {
+  display: none;
+}
+
 .dyp-page-shell .thumb-img {
   width: 48px;
   height: 48px;
@@ -869,6 +993,7 @@
   border-radius: 8px;
   padding: 18px 18px 14px;
   min-height: 390px;
+  overflow: hidden;
 }
 
 .crop-stage-viewport {

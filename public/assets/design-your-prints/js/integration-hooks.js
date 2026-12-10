@@ -23,6 +23,10 @@ export function buildOrderLinePayload(item, metrics) {
     size: item.sizeId,
     sizeLabel: item.sizeObj?.label || item.sizeId,
     printOrientation: item.printOrientation,
+    fitMode: item.fitMode || 'fit',
+    fillOffsetX: Number(item.fillOffsetX || 0),
+    fillOffsetY: Number(item.fillOffsetY || 0),
+    cropRect: metrics.cropRect || null,
     quantity: item.quantity,
     borderMm: metrics.borderMm,
     borderOption: item.categoryObj?.isCanvas
@@ -81,7 +85,14 @@ export async function addToCart(items, rawItems = []) {
         quantity: line.quantity,
         category: line.category,
         sizeLabel: line.sizeLabel,
-        effectivePpi: line.effectivePpi
+        effectivePpi: line.effectivePpi,
+        fitMode: line.fitMode || 'fit',
+        fillOffsetX: Number(line.fillOffsetX || 0),
+        fillOffsetY: Number(line.fillOffsetY || 0),
+        cropRect: line.cropRect || null,
+        printableWidthIn: line.printableWidthIn,
+        printableHeightIn: line.printableHeightIn,
+        borderMm: line.borderMm ?? 0
       });
 
       if (!line.imageUrl && !attachedKeys.has(line.fileKey)) {

@@ -9,6 +9,7 @@ import {
   getPrintConfig,
   inspectUploadedImage,
   calculatePrintMetrics,
+  calculateFillPrintMetrics,
   recommendBetterSize,
   findBestAspectFitSize,
   formatFileSize
@@ -50,6 +51,13 @@ const el = {
   btnToggleOrientation: document.getElementById('btnToggleOrientation'),
   orientationLabel: document.getElementById('orientationLabel'),
   photoShapeBadge: document.getElementById('photoShapeBadge'),
+  btnAdjustPrint: document.getElementById('btnAdjustPrint'),
+  adjustPrintBar: document.getElementById('adjustPrintBar'),
+  btnModeFit: document.getElementById('btnModeFit'),
+  btnModeFill: document.getElementById('btnModeFill'),
+  btnCenterFill: document.getElementById('btnCenterFill'),
+  adjustDragHint: document.getElementById('adjustDragHint'),
+  readyToCartPill: document.getElementById('readyToCartPill'),
   qualityBanner: document.getElementById('qualityBanner'),
   qualityBadge: document.getElementById('qualityBadge'),
   qualityMessage: document.getElementById('qualityMessage'),
@@ -69,6 +77,7 @@ const el = {
   tab3dCanvas: document.getElementById('tab3dCanvas'),
   fitStageWrapper: document.getElementById('fitStageWrapper'),
   fitFrameOuter: document.getElementById('fitFrameOuter'),
+  fitCropGhostImg: document.getElementById('fitCropGhostImg'),
   fitPrintableArea: document.getElementById('fitPrintableArea'),
   fitPreviewImg: document.getElementById('fitPreviewImg'),
   fitFrameLabel: document.getElementById('fitFrameLabel'),
@@ -208,6 +217,9 @@ async function hydrateFromSessionImages() {
         selectedForOrder: false,
         border4mm: false,
         canvasEdge: 'gallery_wrap',
+        fitMode: 'fit',
+        fillOffsetX: 0,
+        fillOffsetY: 0,
         metrics: null
       };
       item.metrics = computeItemMetrics(item);
@@ -318,14 +330,24 @@ function getBorderMmForItem(item, sizeObj = getActiveSizeObj(), catObj = getActi
 }
 
 function computeItemMetrics(item, sizeObj = getActiveSizeObj(), catObj = getActiveCategoryObj()) {
-  return calculatePrintMetrics({
+  const params = {
     sourceWidthPx: item.naturalWidth,
     sourceHeightPx: item.naturalHeight,
     printWidthIn: sizeObj.widthIn,
     printHeightIn: sizeObj.heightIn,
     borderMm: getBorderMmForItem(item, sizeObj, catObj),
     printOrientation: item.printOrientation
-  });
+  };
+
+  if (item.fitMode === 'fill') {
+    return calculateFillPrintMetrics({
+      ...params,
+      fillOffsetX: item.fillOffsetX || 0,
+      fillOffsetY: item.fillOffsetY || 0
+    });
+  }
+
+  return calculatePrintMetrics(params);
 }
 
 function bindEvents() {
@@ -398,6 +420,96 @@ function bindEvents() {
     item.printOrientation = item.printOrientation === 'landscape' ? 'portrait' : 'landscape';
     refreshActiveItemDisplay();
   });
+
+  el.btnAdjustPrint?.addEventListener('click', () => {
+    el.adjustPrintBar?.classList.toggle('hidden');
+  });
+
+  el.btnModeFit?.addEventListener('click', () => {
+    const item = getActiveItem();
+    if (!item) return;
+    item.fitMode = 'fit';
+    refreshActiveItemDisplay();
+  });
+
+  el.btnModeFill?.addEventListener('click', () => {
+    const item = getActiveItem();
+    if (!item) return;
+    item.fitMode = 'fill';
+    refreshActiveItemDisplay();
+  });
+
+  const applyFillTransform = (item, maxShiftX, maxShiftY) => {
+    const pxX = Math.round((item.fillOffsetX || 0) * maxShiftX);
+    const pxY = Math.round((item.fillOffsetY || 0) * maxShiftY);
+    el.fitPreviewImg.style.transform = `translate(${pxX}px, ${pxY}px)`;
+    if (el.fitCropGhostImg) {
+      el.fitCropGhostImg.style.transform = `translate(calc(-50% + ${pxX}px), calc(-50% + ${pxY}px))`;
+    }
+    if (item.metrics?.cropRect) {
+      const cr = item.metrics.cropRect;
+      const exX = Math.max(0, cr.sourceWidthPx - cr.width);
+      const exY = Math.max(0, cr.sourceHeightPx - cr.height);
+      cr.x = Math.round((exX / 2) * (1 - (item.fillOffsetX || 0)));
+      cr.y = Math.round((exY / 2) * (1 - (item.fillOffsetY || 0)));
+    }
+    if (el.btnCenterFill) {
+      el.btnCenterFill.disabled = Math.abs(item.fillOffsetX || 0) < 0.01 && Math.abs(item.fillOffsetY || 0) < 0.01;
+    }
+  };
+
+  el.btnCenterFill?.addEventListener('click', () => {
+    const item = getActiveItem();
+    if (!item) return;
+    item.fillOffsetX = 0;
+    item.fillOffsetY = 0;
+    const maxShiftX = parseFloat(el.fitPreviewImg.dataset.maxShiftX || '0');
+    const maxShiftY = parseFloat(el.fitPreviewImg.dataset.maxShiftY || '0');
+    applyFillTransform(item, maxShiftX, maxShiftY);
+  });
+
+  // Drag to reposition inside Fill Print Area mode (no resolution recalculation)
+  let dragState = null;
+  el.fitPrintableArea?.addEventListener('dragstart', (e) => e.preventDefault());
+  el.fitPreviewImg?.addEventListener('dragstart', (e) => e.preventDefault());
+
+  el.fitPrintableArea?.addEventListener('pointerdown', (e) => {
+    const item = getActiveItem();
+    if (!item || item.fitMode !== 'fill') return;
+    e.preventDefault();
+    const maxShiftX = parseFloat(el.fitPreviewImg.dataset.maxShiftX || '0');
+    const maxShiftY = parseFloat(el.fitPreviewImg.dataset.maxShiftY || '0');
+    if (maxShiftX <= 0 && maxShiftY <= 0) return;
+    dragState = {
+      startX: e.clientX,
+      startY: e.clientY,
+      origOffX: item.fillOffsetX || 0,
+      origOffY: item.fillOffsetY || 0,
+      maxShiftX,
+      maxShiftY
+    };
+    try { el.fitPrintableArea.setPointerCapture(e.pointerId); } catch {}
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    if (!dragState) return;
+    e.preventDefault();
+    const item = getActiveItem();
+    if (!item) return;
+    const dx = e.clientX - dragState.startX;
+    const dy = e.clientY - dragState.startY;
+    if (dragState.maxShiftX > 0) {
+      item.fillOffsetX = Math.max(-1, Math.min(1, dragState.origOffX + dx / dragState.maxShiftX));
+    }
+    if (dragState.maxShiftY > 0) {
+      item.fillOffsetY = Math.max(-1, Math.min(1, dragState.origOffY + dy / dragState.maxShiftY));
+    }
+    applyFillTransform(item, dragState.maxShiftX, dragState.maxShiftY);
+  });
+
+  const endFillDrag = () => { dragState = null; };
+  window.addEventListener('pointerup', endFillDrag);
+  window.addEventListener('pointercancel', endFillDrag);
 
   el.btnUseRecommendedSize.addEventListener('click', () => {
     const item = getActiveItem();
@@ -490,7 +602,7 @@ function bindEvents() {
           },
           body: JSON.stringify({ url: removed.serverUrl })
         });
-      } catch {}
+      } catch { }
     }
 
     if (state.items.length === 0) {
@@ -611,6 +723,9 @@ async function handleFiles(fileList) {
         selectedForOrder: false,
         border4mm: false,
         canvasEdge: 'gallery_wrap',
+        fitMode: 'fit',
+        fillOffsetX: 0,
+        fillOffsetY: 0,
         metrics: null
       };
 
@@ -871,8 +986,14 @@ function refreshActiveItemDisplay() {
     el.qualityActionRow.classList.add('hidden');
   }
 
-  // White Space Notice (shown only when extra margins appear)
-  if (metrics.aspectCompatible) {
+  const isFill = item.fitMode === 'fill';
+  el.btnModeFit?.classList.toggle('active', !isFill);
+  el.btnModeFill?.classList.toggle('active', isFill);
+  el.btnCenterFill?.classList.toggle('hidden', !isFill);
+  el.adjustDragHint?.classList.toggle('hidden', !isFill);
+
+  // White Space Notice (shown only in Fit mode when extra margins appear)
+  if (metrics.aspectCompatible || isFill) {
     el.aspectBanner.className = 'aspect-banner aspect-match hidden';
   } else {
     const sideText = metrics.unprintedMarginYMm > 0.1 ? 'top and bottom' : 'left and right';
@@ -885,13 +1006,13 @@ function refreshActiveItemDisplay() {
     const ratioDiff = Math.abs(metrics.imageAspectRatio - metrics.printAspectRatio) / metrics.printAspectRatio;
     const bestAspect = ratioDiff > 0.15
       ? findBestAspectFitSize({
-          sourceWidthPx: item.naturalWidth,
-          sourceHeightPx: item.naturalHeight,
-          availableSizes: activeCat.sizes,
-          currentSizeId: activeSize.id,
-          borderMm: getBorderMmForItem(item, activeSize, activeCat),
-          printOrientation: item.printOrientation
-        })
+        sourceWidthPx: item.naturalWidth,
+        sourceHeightPx: item.naturalHeight,
+        availableSizes: activeCat.sizes,
+        currentSizeId: activeSize.id,
+        borderMm: getBorderMmForItem(item, activeSize, activeCat),
+        printOrientation: item.printOrientation
+      })
       : null;
 
     if (bestAspect && el.bestAspectRecBox && el.bestAspectDetails) {
@@ -979,13 +1100,52 @@ function renderFitPreview(item, metrics, activeSize = getActiveSizeObj()) {
     el.fitFrameLabel.textContent = `Finished ${activeSize.label}`;
   }
 
-  // Explicitly size and center the fitted image inside the printable area so top/bottom/left/right margins are exact & equal
   const innerW = Math.max(10, frameW - borderPx * 2);
   const innerH = Math.max(10, frameH - borderPx * 2);
-  const imgWpx = Math.round((metrics.fittedWidthIn / metrics.printableWidthIn) * innerW);
-  const imgHpx = Math.round((metrics.fittedHeightIn / metrics.printableHeightIn) * innerH);
-  el.fitPreviewImg.style.width = `${imgWpx}px`;
-  el.fitPreviewImg.style.height = `${imgHpx}px`;
+  const isFill = item.fitMode === 'fill';
+
+  if (isFill) {
+    el.fitPrintableArea.classList.add('is-fill-mode');
+    const imgRatio = item.naturalWidth / item.naturalHeight;
+    const printRatio = innerW / innerH;
+    let imgWpx, imgHpx;
+    if (imgRatio >= printRatio) {
+      imgHpx = innerH;
+      imgWpx = Math.round(innerH * imgRatio);
+    } else {
+      imgWpx = innerW;
+      imgHpx = Math.round(innerW / imgRatio);
+    }
+    const maxShiftX = Math.max(0, (imgWpx - innerW) / 2);
+    const maxShiftY = Math.max(0, (imgHpx - innerH) / 2);
+    el.fitPreviewImg.dataset.maxShiftX = String(maxShiftX);
+    el.fitPreviewImg.dataset.maxShiftY = String(maxShiftY);
+    el.fitPreviewImg.style.width = `${imgWpx}px`;
+    el.fitPreviewImg.style.height = `${imgHpx}px`;
+    const pxX = Math.round((item.fillOffsetX || 0) * maxShiftX);
+    const pxY = Math.round((item.fillOffsetY || 0) * maxShiftY);
+    el.fitPreviewImg.style.transform = `translate(${pxX}px, ${pxY}px)`;
+    if (el.fitCropGhostImg) {
+      if (el.fitCropGhostImg.src !== item.objectUrl) el.fitCropGhostImg.src = item.objectUrl;
+      el.fitCropGhostImg.style.width = `${imgWpx}px`;
+      el.fitCropGhostImg.style.height = `${imgHpx}px`;
+      el.fitCropGhostImg.style.transform = `translate(calc(-50% + ${pxX}px), calc(-50% + ${pxY}px))`;
+      el.fitCropGhostImg.classList.remove('hidden');
+    }
+    if (el.btnCenterFill) {
+      el.btnCenterFill.disabled = Math.abs(item.fillOffsetX || 0) < 0.01 && Math.abs(item.fillOffsetY || 0) < 0.01;
+    }
+  } else {
+    el.fitPrintableArea.classList.remove('is-fill-mode');
+    el.fitCropGhostImg?.classList.add('hidden');
+    el.fitPreviewImg.dataset.maxShiftX = '0';
+    el.fitPreviewImg.dataset.maxShiftY = '0';
+    el.fitPreviewImg.style.transform = '';
+    const imgWpx = Math.round((metrics.fittedWidthIn / metrics.printableWidthIn) * innerW);
+    const imgHpx = Math.round((metrics.fittedHeightIn / metrics.printableHeightIn) * innerH);
+    el.fitPreviewImg.style.width = `${imgWpx}px`;
+    el.fitPreviewImg.style.height = `${imgHpx}px`;
+  }
 
   const fmtIn2 = (v) => (Math.round((Number(v) + 1e-9) * 100) / 100).toFixed(2);
   if (el.fitDimensionsReadout) {
@@ -994,13 +1154,18 @@ function renderFitPreview(item, metrics, activeSize = getActiveSizeObj()) {
       ...(metrics.borderMm > 0
         ? [`4 mm White Border: ${metrics.borderMm} mm on all 4 sides (Printable area: ${fmtIn2(metrics.printableWidthIn)}" × ${fmtIn2(metrics.printableHeightIn)}")`]
         : []),
-      `Image Fits: ${fmtIn2(metrics.fittedWidthIn)}" × ${fmtIn2(metrics.fittedHeightIn)}"`
+      isFill
+        ? `Mode: Fill Print Area — Printed Area: ${fmtIn2(metrics.fittedWidthIn)}" × ${fmtIn2(metrics.fittedHeightIn)}"`
+        : `Image Fits: ${fmtIn2(metrics.fittedWidthIn)}" × ${fmtIn2(metrics.fittedHeightIn)}"`,
+      ...(isFill && metrics.cropRect
+        ? [`Source Crop Region: ${metrics.cropRect.width} × ${metrics.cropRect.height} px (origin x:${metrics.cropRect.x}, y:${metrics.cropRect.y})`]
+        : [])
     ];
-    if (metrics.unprintedMarginYMm > 0.1) {
+    if (!isFill && metrics.unprintedMarginYMm > 0.1) {
       parts.push(
         `Additional Aspect-Ratio Margin — Top: ${metrics.topMarginIn.toFixed(2)}" (${metrics.topMarginMm.toFixed(1)} mm) • Bottom: ${metrics.bottomMarginIn.toFixed(2)}" (${metrics.bottomMarginMm.toFixed(1)} mm) • Total extra: ${metrics.unprintedMarginYIn.toFixed(2)}" (${metrics.unprintedMarginYMm.toFixed(1)} mm)`
       );
-    } else if (metrics.unprintedMarginXMm > 0.1) {
+    } else if (!isFill && metrics.unprintedMarginXMm > 0.1) {
       parts.push(
         `Additional Aspect-Ratio Margin — Left: ${metrics.leftMarginIn.toFixed(2)}" (${metrics.leftMarginMm.toFixed(1)} mm) • Right: ${metrics.rightMarginIn.toFixed(2)}" (${metrics.rightMarginMm.toFixed(1)} mm) • Total extra: ${metrics.unprintedMarginXIn.toFixed(2)}" (${metrics.unprintedMarginXMm.toFixed(1)} mm)`
       );
@@ -1008,7 +1173,12 @@ function renderFitPreview(item, metrics, activeSize = getActiveSizeObj()) {
     el.fitDimensionsReadout.innerHTML = parts.join('<br>');
   }
 
-  if (metrics.borderMm > 0 && !metrics.aspectCompatible) {
+  if (isFill && !metrics.aspectCompatible) {
+    const cropSides = (item.naturalWidth / item.naturalHeight) >= (metrics.printableWidthIn / metrics.printableHeightIn)
+      ? 'Left and right edges'
+      : 'Top and bottom edges';
+    el.fitStageTip.textContent = `Print area filled — ${cropSides} may be cropped. Drag the photo to choose which part stays visible.`;
+  } else if (metrics.borderMm > 0 && !metrics.aspectCompatible) {
     el.fitStageTip.textContent = 'Includes a 4 mm white border on all 4 sides, plus extra white space so none of your photo is cropped.';
   } else if (metrics.borderMm > 0) {
     el.fitStageTip.textContent = 'Includes a 4 mm white border on all 4 sides — full photo fits cleanly.';
@@ -1147,6 +1317,10 @@ function updateSummaryAndTotals() {
   }
   if (el.stickySummaryText) {
     el.stickySummaryText.textContent = `${state.items.length} photo(s) • ${orderLines.length} print line(s) • Total qty: ${totalQty} • ${priceDisplay}`;
+  }
+  if (el.readyToCartPill) {
+    const isReady = hasAnyQty && getSelectedPhotosCount() > 0;
+    el.readyToCartPill.classList.toggle('hidden', !isReady);
   }
 }
 

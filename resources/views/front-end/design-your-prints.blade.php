@@ -85,6 +85,9 @@
             <button id="btnToggleOrientation" class="dyp-btn dyp-btn-small dyp-btn-secondary" type="button" title="Switch print shape">
               Print Shape: <strong id="orientationLabel">Landscape</strong>
             </button>
+            <button id="btnAdjustPrint" class="dyp-btn dyp-btn-small dyp-btn-secondary" type="button" title="Choose Fit or Fill & reposition">
+              Adjust Print
+            </button>
             <button id="btnRemoveActive" class="dyp-btn dyp-btn-small dyp-btn-danger-outline" type="button" title="Remove this photo">
               Remove Photo
             </button>
@@ -120,12 +123,21 @@
           </div>
         </div>
 
-        <!-- Automatic Fit-Within-Print-Area Viewport (NO manual crop handles) -->
+        <!-- Automatic Fit-Within-Print-Area Viewport (Default Fit; Fill + Drag via Adjust Print) -->
         <div id="fitStageWrapper" class="crop-stage-wrapper">
+          <div id="adjustPrintBar" class="adjust-print-bar hidden">
+            <div class="adjust-mode-group" role="group" aria-label="Print fit mode">
+              <button id="btnModeFit" class="adjust-mode-btn active" type="button">Fit Entire Photo</button>
+              <button id="btnModeFill" class="adjust-mode-btn" type="button">Fill Print Area</button>
+            </div>
+            <button id="btnCenterFill" class="adjust-reset-btn hidden" type="button">Center Photo</button>
+            <span id="adjustDragHint" class="adjust-drag-hint hidden">Drag photo to reposition</span>
+          </div>
           <div id="fitFrameLabel" class="fit-frame-top-label">Finished Print Area</div>
           <div class="fit-frame-outer" id="fitFrameOuter">
+            <img id="fitCropGhostImg" class="fit-crop-ghost-img hidden" alt="" aria-hidden="true" draggable="false" />
             <div id="fitPrintableArea" class="fit-printable-area">
-              <img id="fitPreviewImg" class="fit-preview-img" alt="Full original image fit preview" />
+              <img id="fitPreviewImg" class="fit-preview-img" alt="Full original image fit preview" draggable="false" />
             </div>
           </div>
           <p class="stage-tip" id="fitStageTip">Print preview · Full image preserved without cropping or stretching.</p>
@@ -248,6 +260,7 @@
         </div>
 
         <div class="dyp-sidebar-footer">
+          <div id="readyToCartPill" class="dyp-ready-pill hidden">&#10003; Ready to Add to Cart</div>
           <div class="form-group" style="margin-bottom: 8px;">
             <button id="btnPanelAddToCart" class="dyp-btn dyp-btn-primary dyp-btn-full" type="button">
               ADD TO CART

@@ -806,6 +806,15 @@ Route::post('/design-your-prints/add-to-cart', function (\Illuminate\Http\Reques
             'product_id' => $productId,
             'quantity' => $qty,
             'is_package' => 0,
+            'dyp_meta' => [
+                'fit_mode' => (string) ($line['fitMode'] ?? 'fit'),
+                'fill_offset_x' => (float) ($line['fillOffsetX'] ?? 0),
+                'fill_offset_y' => (float) ($line['fillOffsetY'] ?? 0),
+                'crop_rect' => $line['cropRect'] ?? null,
+                'printable_width_in' => isset($line['printableWidthIn']) ? (float) $line['printableWidthIn'] : null,
+                'printable_height_in' => isset($line['printableHeightIn']) ? (float) $line['printableHeightIn'] : null,
+                'border_mm' => (float) ($line['borderMm'] ?? 0),
+            ],
         ];
     }
 
@@ -830,6 +839,20 @@ Route::post('/design-your-prints/add-to-cart', function (\Illuminate\Http\Reques
         if (!empty($data['error'])) {
             return response()->json($data, 200);
         }
+
+        // Persist fit/fill mode & crop positioning on matching CartData items
+        $cart = \Illuminate\Support\Facades\Auth::check()
+            ? \App\Models\Cart::where('user_id', \Illuminate\Support\Facades\Auth::id())->first()
+            : \App\Models\Cart::where('session_id', \Illuminate\Support\Facades\Session::getId())->first();
+        if ($cart) {
+            foreach ($cartItems as $ci) {
+                \App\Models\CartData::where('cart_id', $cart->id)
+                    ->where('product_id', $ci['product_id'])
+                    ->where('selected_images', $imageUrl)
+                    ->update(['product_desc' => json_encode($ci['dyp_meta'])]);
+            }
+        }
+
         $lastResponse = $data;
     }
 
