@@ -1322,7 +1322,7 @@
   margin: 0;
   font-size: 1.25rem;
   font-weight: 500;
-  color: #1c2430;
+  color: #000000;
 }
 
 .dyp-cart-totals {
@@ -1330,7 +1330,7 @@
   align-items: center;
   justify-content: space-between;
   font-size: 0.92rem;
-  color: #1c2430;
+  color: #000000;
   margin-bottom: 10px;
 }
 
@@ -1379,12 +1379,12 @@
 }
 
 .dyp-filter-row select {
-  padding: 7px 8px;
-  border: 1px solid #cbd5e1;
+  padding: 8px 10px;
+  border: 1px solid #ddd;
   border-radius: 4px;
-  font-size: 0.85rem;
+  font-size: 14px;
   background: #ffffff;
-  color: #1c2430;
+  color: #333333;
 }
 
 .dyp-light-divider {
@@ -1395,10 +1395,10 @@
 
 .dyp-page-shell .options-panel-light h2.dyp-products-heading {
   margin: 0 0 12px;
-  font-size: 1.15rem;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  color: #1c2430;
+  font-size: 24px;
+  font-weight: 400;
+  letter-spacing: 1.2px;
+  color: #000000;
 }
 
 .dyp-page-shell .options-panel-light .form-group label {
@@ -1453,24 +1453,24 @@
 
 .dyp-products-table thead th {
   background: #ffffff;
-  color: #111827;
+  color: #000000;
   font-weight: 700;
   text-align: left;
-  padding: 8px 6px;
-  border-bottom: 1px solid #e5e7eb;
-  font-size: 0.74rem;
-  letter-spacing: 0.04em;
+  padding: 10px 6px;
+  border-bottom: 0;
+  font-size: 14px;
+  letter-spacing: -0.2px;
 }
 
 .dyp-products-table tbody tr {
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 0;
   background: #ffffff;
   cursor: pointer;
   transition: background-color 0.12s;
 }
 
 .dyp-products-table tbody tr:hover {
-  background: #f8fafc;
+  background: #f8f9fa;
 }
 
 .dyp-products-table tbody tr.active-size-row {
@@ -1482,20 +1482,21 @@
 }
 
 .dyp-products-table td {
-  padding: 8px 6px;
+  padding: 10px 6px;
   vertical-align: middle;
-  color: #1c2430;
+  color: #000000;
+  font-size: 14px;
 }
 
 .dyp-prod-qty-input {
-  width: 54px !important;
-  padding: 5px 6px !important;
+  width: 52px !important;
+  padding: 4px 6px !important;
   text-align: left;
-  font-size: 0.84rem !important;
-  background: #ededed !important;
-  color: #1c2430 !important;
-  border: 1px solid #d1d5db !important;
-  border-radius: 2px !important;
+  font-size: 14px !important;
+  background-color: rgba(0, 0, 0, 0.07) !important;
+  color: #000000 !important;
+  border: 1px solid transparent !important;
+  border-radius: 0 !important;
 }
 
 .dyp-table-hint {

@@ -238,6 +238,21 @@
             <select id="categorySelect" aria-label="Product Category" style="flex: 1; min-width: 0;"></select>
           </div>
 
+          <!-- Print Bundles for Every Occasion Dropdown (Hidden by default) -->
+          <div id="wedding-package-dropdown" style="display: none; margin-bottom: 8px;">
+            <select id="weddingPackageSelect" aria-label="Select Bundle Package" style="width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 13px; background: #fff; color: #1c2430;">
+              <option value="">Select Bundle Package</option>
+            </select>
+          </div>
+
+          <!-- Package Restrictions Info (Hidden by default) -->
+          <div id="package-restrictions-info" style="display: none; border: 1px solid #e6e4df; border-radius: 4px; padding: 6px 10px; margin: 6px 0 8px; background: #f6f6f6; text-align: center;">
+            <span style="color: #f12626; font-size: 11px; font-weight: 600;">
+              <i class="fas fa-info-circle"></i>
+              <span id="restrictions-content">Package Restrictions</span>
+            </span>
+          </div>
+
           <div class="dyp-products-box">
             <table class="dyp-products-table">
               <thead>
@@ -294,6 +309,48 @@
       </div>
     </div>
   </div>
+  <div id="countryConflictModal" role="dialog" aria-modal="true" aria-labelledby="countryConflictModalLabel"
+    style="display: none; position: fixed; inset: 0; z-index: 99999; background: rgba(0, 0, 0, 0.65);">
+    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 92%; max-width: 540px; background: #fff; color: #222; border-radius: 6px; overflow: hidden; box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);">
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; background: #f8f9fa; border-bottom: 1px solid #ddd;">
+        <h5 id="countryConflictModalLabel" style="margin: 0; color: #222; font-size: 18px; font-weight: 600;">
+          <i class="fas fa-exclamation-triangle" style="color: #d39e00;"></i> Different Shipping Country
+        </h5>
+        <button type="button" class="country-conflict-cancel" aria-label="Close"
+          style="border: 0; background: transparent; color: #333; font-size: 28px; line-height: 1; cursor: pointer;">&times;</button>
+      </div>
+      <div style="padding: 24px; background: #fff;">
+        <p id="country-conflict-message" style="color: #222; font-size: 15px; line-height: 1.6; margin: 0;"></p>
+      </div>
+      <div style="display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; padding: 15px 20px; background: #f8f9fa; border-top: 1px solid #ddd;">
+        <button type="button" class="btn btn-secondary country-conflict-cancel">Cancel</button>
+        <button type="button" class="btn btn-danger" id="clear-country-conflict-cart">Replace Cart</button>
+      </div>
+    </div>
+  </div>
+  <div id="packageRestrictionModal" role="dialog" aria-modal="true"
+    style="display: none; position: fixed; inset: 0; z-index: 99999; background: rgba(0, 0, 0, 0.65);">
+    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 92%; max-width: 720px; background: #fff; color: #222; border-radius: 0; overflow: hidden; box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);">
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; background: #f8f9fa; border-bottom: 1px solid #ddd;">
+        <h5 style="margin: 0; color: #222; font-size: 18px; font-weight: 600;">
+          <i class="fas fa-exclamation-triangle text-danger"></i> Package Restriction Violation
+        </h5>
+        <button type="button" class="pkg-modal-close" aria-label="Close"
+          style="border: 0; background: transparent; color: #0891b2; font-size: 26px; line-height: 1; cursor: pointer;">&times;</button>
+      </div>
+      <div style="padding: 20px; background: #fff;">
+        <div class="alert alert-info" style="border-radius: 0; border-left: 4px solid #69794E; margin-bottom: 14px;">
+          <i class="fas fa-info-circle"></i> You cannot add these items to your cart because they exceed the package restrictions.
+        </div>
+        <div id="pkg-restriction-message"></div>
+      </div>
+      <div style="display: flex; justify-content: flex-end; padding: 14px 20px; background: #f8f9fa; border-top: 1px solid #ddd;">
+        <button type="button" class="btn btn-danger pkg-modal-close" style="border-radius: 0; padding: 8px 20px;">
+          <i class="fas fa-times"></i> Close
+        </button>
+      </div>
+    </div>
+  </div>
   <div id="dypToast" class="dyp-toast hidden" role="status" aria-live="polite">
     <span id="dypToastMessage">Items added to cart successfully!</span>
     <button id="dypToastClose" type="button" class="dyp-toast-close" aria-label="Close">&times;</button>
@@ -306,6 +363,7 @@
   window.DYP_QUALITY_CONFIG = @json($qualityConfig ?? config('print_quality'));
   window.DYP_DB_CATALOG = @json($dbCatalog ?? null);
   window.DYP_SESSION_IMAGES = @json($sessionImages ?? []);
+  window.DYP_CURRENT_CART_ITEMS = @json($currentCartItems ?? []);
   window.DYP_CSRF_TOKEN = @json(csrf_token());
 </script>
 <script type="module" src="{{ asset('assets/design-your-prints/js/app.js') }}"></script>

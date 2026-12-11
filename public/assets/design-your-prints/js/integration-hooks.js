@@ -27,6 +27,10 @@ export function buildOrderLinePayload(item, metrics) {
     fillOffsetX: Number(item.fillOffsetX || 0),
     fillOffsetY: Number(item.fillOffsetY || 0),
     cropRect: metrics.cropRect || null,
+    isPackage: Boolean(item.sizeObj?.isPackage),
+    packageProductId: item.sizeObj?.packageProductId ?? null,
+    packagePrice: item.sizeObj?.packagePrice ?? null,
+    dbCategoryId: item.sizeObj?.dbCategoryId ?? null,
     quantity: item.quantity,
     borderMm: metrics.borderMm,
     borderOption: item.categoryObj?.isCanvas
@@ -90,6 +94,10 @@ export async function addToCart(items, rawItems = []) {
         fillOffsetX: Number(line.fillOffsetX || 0),
         fillOffsetY: Number(line.fillOffsetY || 0),
         cropRect: line.cropRect || null,
+        isPackage: Boolean(line.isPackage),
+        packageProductId: line.packageProductId ?? null,
+        packagePrice: line.packagePrice ?? null,
+        dbCategoryId: line.dbCategoryId ?? null,
         printableWidthIn: line.printableWidthIn,
         printableHeightIn: line.printableHeightIn,
         borderMm: line.borderMm ?? 0
@@ -119,6 +127,7 @@ export async function addToCart(items, rawItems = []) {
     if (!res.ok || data.error) {
       return {
         ok: false,
+        countryConflict: Boolean(data.country_conflict),
         message: data.message || 'Unable to add items to cart. Please try again.'
       };
     }

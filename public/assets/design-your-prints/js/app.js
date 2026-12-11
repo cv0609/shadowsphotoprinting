@@ -28,7 +28,11 @@ const state = {
   filterCategory: 'all',
   activeCategoryId: null,
   activeSizeId: null,
-  sharedSizesQty: {}
+  sharedSizesQty: {},
+  selectedPackageSlug: '',
+  packageFrames: [],
+  packageJson: null,
+  packageQtys: {}
 };
 
 const el = {
@@ -104,6 +108,10 @@ const el = {
   metricAspectRatio: document.getElementById('metricAspectRatio'),
   categorySelect: document.getElementById('categorySelect'),
   shopShippingCountrySelect: document.getElementById('shopShippingCountrySelect'),
+  weddingPackageDropdown: document.getElementById('wedding-package-dropdown'),
+  weddingPackageSelect: document.getElementById('weddingPackageSelect'),
+  packageRestrictionsInfo: document.getElementById('package-restrictions-info'),
+  restrictionsContent: document.getElementById('restrictions-content'),
   productsTableBody: document.getElementById('productsTableBody'),
   borderGroup: document.getElementById('borderGroup'),
   borderCheckbox: document.getElementById('borderCheckbox'),
@@ -183,13 +191,22 @@ async function hydrateFromSessionImages() {
   for (const entry of sessionList) {
     if (!entry?.url) continue;
     try {
-      const img = new Image();
+      let img = new Image();
       img.crossOrigin = 'anonymous';
-      await new Promise((resolve, reject) => {
-        img.onload = resolve;
-        img.onerror = reject;
-        img.src = entry.url;
-      });
+      try {
+        await new Promise((resolve, reject) => {
+          img.onload = resolve;
+          img.onerror = reject;
+          img.src = entry.url;
+        });
+      } catch {
+        img = new Image();
+        await new Promise((resolve, reject) => {
+          img.onload = resolve;
+          img.onerror = reject;
+          img.src = entry.url;
+        });
+      }
       if (!img.naturalWidth || !img.naturalHeight) continue;
 
       const ori = img.naturalHeight > img.naturalWidth ? 'portrait' : (img.naturalWidth > img.naturalHeight ? 'landscape' : 'square');
@@ -269,10 +286,39 @@ function populateCanvasEdges() {
   }
 }
 
+function parseDimensionsFromTitle(title) {
+  const t = String(title || '').toLowerCase().trim();
+  if (/\ba0\b/i.test(t)) return [46.81, 33.11];
+  if (/\ba1\b/i.test(t)) return [33.11, 23.39];
+  if (/\ba2\b/i.test(t)) return [23.39, 16.54];
+  if (/\ba3\b/i.test(t)) return [16.54, 11.69];
+  if (/\ba4\b/i.test(t)) return [11.69, 8.27];
+  const m = t.match(/(\d+(?:\.\d+)?)\s*(cm)?\s*[x×]\s*(\d+(?:\.\d+)?)\s*(cm)?/i);
+  if (m) {
+    let a = parseFloat(m[1]);
+    let b = parseFloat(m[3]);
+    if (m[2] || m[4]) {
+      a = Math.round((a / 2.54) * 100) / 100;
+      b = Math.round((b / 2.54) * 100) / 100;
+    }
+    return [Math.max(a, b), minVal(a, b)];
+  }
+  return [6.0, 4.0];
+}
+function minVal(a, b) { return a < b ? a : b; }
+
 function findSizeAcrossCatalog(sizeId) {
   for (const cat of state.catalog.categories) {
     const found = cat.sizes.find((s) => s.id === sizeId);
     if (found) return { cat, size: found };
+  }
+  const pkgFrame = (state.packageFrames || []).find((s) => s.id === sizeId);
+  if (pkgFrame) {
+    const isCanvas = String(pkgFrame.label || '').toLowerCase().includes('canvas');
+    return {
+      cat: { id: 'wedding-package', name: 'Print Bundles for Every Occasion', supportsBorder: !isCanvas, isCanvas, sizes: state.packageFrames },
+      size: pkgFrame
+    };
   }
   return null;
 }
@@ -297,16 +343,23 @@ function getSelectedPhotosCount() {
 }
 
 function getSharedTotalQty() {
-  return Object.values(state.sharedSizesQty || {}).reduce((sum, q) => sum + Math.max(0, parseInt(q || 0, 10)), 0);
+  const map = (state.filterCategory === 'wedding-package' && state.selectedPackageSlug)
+    ? (state.packageQtys || {})
+    : (state.sharedSizesQty || {});
+  return Object.values(map).reduce((sum, q) => sum + Math.max(0, parseInt(q || 0, 10)), 0);
 }
 
 function getActiveCategoryObj() {
+  if (state.activeCategoryId === 'wedding-package') {
+    const found = findSizeAcrossCatalog(state.activeSizeId);
+    if (found?.cat) return found.cat;
+  }
   return getCategory(state.activeCategoryId || state.catalog.categories[0].id);
 }
 
 function getActiveSizeObj() {
   const cat = getActiveCategoryObj();
-  return getSize(cat, state.activeSizeId || cat.sizes[0].id);
+  return getSize(cat, state.activeSizeId || cat?.sizes?.[0]?.id);
 }
 
 function getCategory(categoryId) {
@@ -318,7 +371,10 @@ function getSize(categoryObj, sizeId) {
   if (!categoryObj) {
     return findSizeAcrossCatalog(sizeId)?.size || state.catalog.categories[0].sizes[0];
   }
-  return categoryObj.sizes.find((s) => s.id === sizeId) || categoryObj.sizes[0];
+  return categoryObj.sizes?.find((s) => s.id === sizeId)
+    || findSizeAcrossCatalog(sizeId)?.size
+    || categoryObj.sizes?.[0]
+    || state.catalog.categories[0].sizes[0];
 }
 
 function getBorderMmForItem(item, sizeObj = getActiveSizeObj(), catObj = getActiveCategoryObj()) {
@@ -523,33 +579,231 @@ function bindEvents() {
     switchActiveSize(state.bestAspectSizeId);
   });
 
+  const showCountryConflictModal = (message, onReplace, onCancel) => {
+    const modal = document.getElementById('countryConflictModal');
+    const msgEl = document.getElementById('country-conflict-message');
+    const replaceBtn = document.getElementById('clear-country-conflict-cart');
+    if (!modal || !msgEl || !replaceBtn) {
+      if (window.confirm(message)) onReplace?.();
+      else onCancel?.();
+      return;
+    }
+    msgEl.textContent = message;
+    modal.style.display = 'block';
+
+    const close = (cancelled) => {
+      modal.style.display = 'none';
+      if (cancelled) onCancel?.();
+    };
+
+    modal.querySelectorAll('.country-conflict-cancel').forEach((btn) => {
+      btn.onclick = () => close(true);
+    });
+    modal.onclick = (e) => {
+      if (e.target === modal) close(true);
+    };
+    replaceBtn.disabled = false;
+    replaceBtn.textContent = 'Replace Cart';
+    replaceBtn.onclick = async () => {
+      replaceBtn.disabled = true;
+      replaceBtn.textContent = 'Replacing Cart...';
+      try {
+        await onReplace?.();
+        modal.style.display = 'none';
+      } catch {
+        msgEl.textContent = 'Unable to replace the cart. Please try again.';
+      } finally {
+        replaceBtn.disabled = false;
+        replaceBtn.textContent = 'Replace Cart';
+      }
+    };
+  };
+
+  let prevShippingCountry = el.shopShippingCountrySelect?.value || 'AU';
   el.shopShippingCountrySelect?.addEventListener('change', async () => {
     const code = el.shopShippingCountrySelect.value;
     try {
-      await fetch('/shop-shipping-country', {
+      const res = await fetch('/shop-shipping-country', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
           'X-CSRF-TOKEN': window.DYP_CSRF_TOKEN || ''
         },
-        body: JSON.stringify({ country_code: code })
+        body: JSON.stringify({ country_code: code, force_clear: 0 })
       });
+      const data = await res.json();
+
+      if (data?.country_conflict) {
+        el.shopShippingCountrySelect.value = prevShippingCountry;
+        showCountryConflictModal(
+          data.message,
+          async () => {
+            const clearRes = await fetch('/shop-shipping-country', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': window.DYP_CSRF_TOKEN || ''
+              },
+              body: JSON.stringify({ country_code: code, force_clear: 1 })
+            });
+            if (!clearRes.ok) throw new Error('Clear failed');
+            document.querySelectorAll('.kt-cart-total').forEach((b) => { b.textContent = '0'; });
+            window.location.reload();
+          },
+          () => {
+            el.shopShippingCountrySelect.value = prevShippingCountry;
+          }
+        );
+        return;
+      }
+
+      if (data?.error) {
+        alert(data.message || 'Unable to switch shipping country.');
+        el.shopShippingCountrySelect.value = prevShippingCountry;
+        return;
+      }
+
+      prevShippingCountry = code;
+      const nameEl = document.getElementById('shopping-country-name');
+      if (nameEl) nameEl.textContent = code === 'NZ' ? 'New Zealand' : 'Australia';
+      window.location.reload();
     } catch (err) {
-      console.warn('Country update fallback:', err);
+      console.warn('Country update failed:', err);
+      el.shopShippingCountrySelect.value = prevShippingCountry;
     }
-    const nameEl = document.getElementById('shopping-country-name');
-    if (nameEl) nameEl.textContent = code === 'NZ' ? 'New Zealand' : 'Australia';
+  });
+
+  const setPackageColumnsVisible = (visible) => {
+    const ths = document.querySelectorAll('.dyp-products-table thead th');
+    if (ths[2]) ths[2].style.display = visible ? '' : 'none';
+    if (ths[3]) ths[3].style.display = visible ? '' : 'none';
+    const totalsBox = document.querySelector('.dyp-cart-totals');
+    if (totalsBox) totalsBox.style.display = visible ? '' : 'none';
+  };
+
+  const loadWeddingPackages = async () => {
+    try {
+      const [listRes, jsonRes] = await Promise.all([
+        fetch('/wedding-packages-list'),
+        fetch('/wedding-packages-json')
+      ]);
+      const list = await listRes.json();
+      state.packageJson = await jsonRes.json();
+      if (el.weddingPackageSelect) {
+        let html = '<option value="">Select Bundle Package</option>';
+        for (const pkg of (list || [])) {
+          html += `<option value="${pkg.slug}">${pkg.name} - $${pkg.price}</option>`;
+        }
+        el.weddingPackageSelect.innerHTML = html;
+      }
+    } catch (e) {
+      console.warn('Failed to load packages:', e);
+    }
+  };
+
+  el.weddingPackageSelect?.addEventListener('change', async () => {
+    const slug = el.weddingPackageSelect.value;
+    state.selectedPackageSlug = slug;
+    state.packageQtys = {};
+    state.packageFrames = [];
+
+    if (!slug) {
+      if (el.packageRestrictionsInfo) el.packageRestrictionsInfo.style.display = 'none';
+      setPackageColumnsVisible(true);
+      if (el.productsTableBody) {
+        el.productsTableBody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:18px;">Please select a bundle package</td></tr>';
+      }
+      return;
+    }
+
+    // Show package restrictions
+    const pkg = state.packageJson?.packages?.find((p) => p.slug === slug);
+    if (pkg?.restrictions && el.packageRestrictionsInfo && el.restrictionsContent) {
+      const parts = [];
+      for (const [k, r] of Object.entries(pkg.restrictions)) {
+        const label = k.replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
+        parts.push(`${r.total_limit} ${label}`);
+      }
+      el.restrictionsContent.textContent = `Package Includes: ${parts.join(' & ')}`;
+      el.packageRestrictionsInfo.style.display = 'block';
+    } else if (el.packageRestrictionsInfo) {
+      el.packageRestrictionsInfo.style.display = 'none';
+    }
+
+    // Load package frames HTML from existing endpoint and map to state.packageFrames
+    try {
+      const fd = new FormData();
+      fd.append('package_slug', slug);
+      fd.append('_token', window.DYP_CSRF_TOKEN || '');
+      const res = await fetch('/wedding-package-frames', { method: 'POST', body: fd });
+      const html = await res.text();
+      const tmp = document.createElement('tbody');
+      tmp.innerHTML = html;
+      const frames = [];
+      for (const tr of tmp.querySelectorAll('tr')) {
+        const inp = tr.querySelector('input[name="quantity"]');
+        const tds = tr.querySelectorAll('td');
+        if (!inp || !tds[1]) continue;
+        const label = tds[1].textContent.replace(/\s+/g, ' ').trim();
+        const [wIn, hIn] = parseDimensionsFromTitle(label);
+        const prodId = parseInt(inp.dataset.productid || '0', 10);
+        frames.push({
+          id: `pkg_${prodId}`,
+          productId: prodId,
+          categoryId: 'wedding-package',
+          dbCategoryId: parseInt(inp.dataset.category_id || '0', 10),
+          packageProductId: parseInt(inp.dataset.package_product_id || '0', 10),
+          packageSlug: inp.dataset.package_slug || slug,
+          packagePrice: pkg?.price ? parseFloat(pkg.price) : null,
+          isPackage: true,
+          label,
+          widthIn: wIn,
+          heightIn: hIn,
+          unitPrice: null,
+          hasBorder: label.toLowerCase().includes('4mm') || label.toLowerCase().includes('white border')
+        });
+      }
+      state.packageFrames = frames;
+      setPackageColumnsVisible(false);
+      renderPackageFramesTable();
+      if (frames.length) {
+        switchActiveSize(frames[0].id);
+      }
+    } catch (e) {
+      console.warn('Failed to load package frames:', e);
+    }
   });
 
   el.categorySelect.addEventListener('change', () => {
     const val = el.categorySelect.value;
     state.filterCategory = val;
 
+    if (val === 'wedding-package') {
+      if (el.weddingPackageDropdown) el.weddingPackageDropdown.style.display = 'block';
+      if (el.packageRestrictionsInfo) el.packageRestrictionsInfo.style.display = 'none';
+      state.selectedPackageSlug = '';
+      state.packageFrames = [];
+      state.packageQtys = {};
+      setPackageColumnsVisible(false);
+      loadWeddingPackages();
+      if (el.productsTableBody) {
+        el.productsTableBody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:18px;">Please select a bundle package</td></tr>';
+      }
+      return;
+    }
+
+    if (el.weddingPackageDropdown) el.weddingPackageDropdown.style.display = 'none';
+    if (el.packageRestrictionsInfo) el.packageRestrictionsInfo.style.display = 'none';
+    state.selectedPackageSlug = '';
+    state.packageFrames = [];
+    setPackageColumnsVisible(true);
+
     if (val !== 'all') {
       const cat = getCategory(val);
       state.activeCategoryId = cat.id;
-      state.activeSizeId = cat.sizes[0].id;
+      if (cat.sizes?.length) state.activeSizeId = cat.sizes[0].id;
       if (!cat.isCanvas && state.viewMode === '3d') setViewMode('2d');
     }
     renderProductsTable();
@@ -649,6 +903,82 @@ function bindEvents() {
     }
   };
 
+  const showPackageRestrictionModal = (pkgName, violations) => {
+    const modal = document.getElementById('packageRestrictionModal');
+    const msgEl = document.getElementById('pkg-restriction-message');
+    if (!modal || !msgEl) {
+      alert(violations.join('\n'));
+      return;
+    }
+    msgEl.innerHTML = `
+      <div class="package-violation" style="background-color: #f8f9fa; padding: 15px; border-radius: 0;">
+        <h6 class="text-danger mb-3" style="font-weight: bold; margin: 0 0 12px;">
+          <i class="fas fa-gift"></i> ${pkgName}
+        </h6>
+        <ul style="list-style:none; padding:0; margin:0;">
+          ${violations.map((v) => `<li style="color:#6c757d; font-size:14px; margin-bottom:8px;"><i class="fas fa-times-circle text-danger"></i> ${v}</li>`).join('')}
+        </ul>
+      </div>
+    `;
+    modal.style.display = 'block';
+    modal.querySelectorAll('.pkg-modal-close').forEach((b) => {
+      b.onclick = () => { modal.style.display = 'none'; };
+    });
+    modal.onclick = (e) => { if (e.target === modal) modal.style.display = 'none'; };
+  };
+
+  const validatePackageRestrictions = () => {
+    if (state.filterCategory !== 'wedding-package' || !state.selectedPackageSlug) return true;
+    const pkg = state.packageJson?.packages?.find((p) => p.slug === state.selectedPackageSlug);
+    if (!pkg?.restrictions) return true;
+
+    const selectedCount = getSelectedPhotosCount();
+    const existingTypeCounts = {};
+    const newTypeCounts = {};
+    let packageProductId = null;
+
+    for (const frame of state.packageFrames) {
+      if (!packageProductId && frame.packageProductId) packageProductId = frame.packageProductId;
+      const qty = Math.max(0, parseInt(state.packageQtys?.[frame.id] ?? 0, 10));
+      if (qty <= 0) continue;
+      const def = pkg.frames?.find((f) => Number(f.category_id) === Number(frame.dbCategoryId));
+      if (def?.type) {
+        const key = def.type.toLowerCase().replace(/\s+/g, '_');
+        newTypeCounts[key] = (newTypeCounts[key] || 0) + qty * selectedCount;
+      }
+    }
+
+    const existingCartItems = Array.isArray(window.DYP_CURRENT_CART_ITEMS) ? window.DYP_CURRENT_CART_ITEMS : [];
+    if (existingCartItems.length > 0 && packageProductId) {
+      for (const item of existingCartItems) {
+        if (Number(item.is_package) === 1 && Number(item.package_product_id) === Number(packageProductId)) {
+          const def = pkg.frames?.find((f) => Number(f.category_id) === Number(item.category_id));
+          if (def?.type) {
+            const key = def.type.toLowerCase().replace(/\s+/g, '_');
+            existingTypeCounts[key] = (existingTypeCounts[key] || 0) + parseInt(item.quantity || 0, 10);
+          }
+        }
+      }
+    }
+
+    const violations = [];
+    for (const [key, r] of Object.entries(pkg.restrictions)) {
+      const existingCount = existingTypeCounts[key] || 0;
+      const newCount = newTypeCounts[key] || 0;
+      const totalCount = existingCount + newCount;
+      if (totalCount > r.total_limit) {
+        const label = key.replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
+        violations.push(`${label} limit exceeded. You have ${existingCount} in cart and trying to add ${newCount} more, but the limit is ${r.total_limit}.`);
+      }
+    }
+
+    if (violations.length > 0) {
+      showPackageRestrictionModal(pkg.name, violations);
+      return false;
+    }
+    return true;
+  };
+
   const handleAddAllToCart = async () => {
     if (getSelectedPhotosCount() === 0) {
       showToast('Please select an image', true);
@@ -661,6 +991,7 @@ function bindEvents() {
       alert('Please set a quantity of at least 1 on one or more print sizes.');
       return;
     }
+    if (!validatePackageRestrictions()) return;
     const result = await addToCart(payload, state.items);
     if (result?.ok) {
       state.sharedSizesQty = {};
@@ -670,6 +1001,20 @@ function bindEvents() {
       showToast(result.message || 'Items added to cart successfully!');
       alert(result.message || 'Items added to cart successfully!');
       window.location.reload();
+    } else if (result?.countryConflict) {
+      showCountryConflictModal(result.message, async () => {
+        const clearRes = await fetch('/clear-cart', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': window.DYP_CSRF_TOKEN || ''
+          },
+          body: JSON.stringify({})
+        });
+        if (!clearRes.ok) throw new Error('Clear failed');
+        await handleAddAllToCart();
+      });
     } else {
       showToast(result?.message || 'Unable to add items to cart.', true);
       alert(result?.message || 'Unable to add items to cart.');
@@ -1189,6 +1534,52 @@ function renderFitPreview(item, metrics, activeSize = getActiveSizeObj()) {
   }
 }
 
+function renderPackageFramesTable() {
+  if (!el.productsTableBody) return;
+  el.productsTableBody.innerHTML = '';
+
+  for (const frame of state.packageFrames || []) {
+    const qty = Math.max(0, parseInt(state.packageQtys?.[frame.id] ?? 0, 10));
+    const tr = document.createElement('tr');
+    tr.dataset.sizeId = frame.id;
+    if (frame.id === state.activeSizeId) tr.classList.add('active-size-row');
+
+    tr.addEventListener('click', (e) => {
+      if (e.target.closest('.dyp-prod-qty-cell, .dyp-prod-qty-input')) return;
+      switchActiveSize(frame.id);
+    });
+
+    const tdQty = document.createElement('td');
+    tdQty.className = 'dyp-prod-qty-cell';
+    tdQty.addEventListener('click', (e) => e.stopPropagation());
+
+    const qtyInput = document.createElement('input');
+    qtyInput.type = 'number';
+    qtyInput.min = '0';
+    qtyInput.max = '99999';
+    qtyInput.className = 'dyp-prod-qty-input';
+    qtyInput.value = String(qty);
+    qtyInput.addEventListener('click', (e) => e.stopPropagation());
+    qtyInput.addEventListener('mousedown', (e) => e.stopPropagation());
+
+    const onPkgQty = () => {
+      const nextQty = Math.max(0, Math.min(99999, parseInt(qtyInput.value || '0', 10)));
+      state.packageQtys[frame.id] = nextQty;
+      renderThumbnails();
+    };
+    qtyInput.addEventListener('input', onPkgQty);
+    qtyInput.addEventListener('change', (e) => { e.stopPropagation(); onPkgQty(); });
+    tdQty.appendChild(qtyInput);
+
+    const tdDesc = document.createElement('td');
+    tdDesc.textContent = frame.label;
+
+    tr.appendChild(tdQty);
+    tr.appendChild(tdDesc);
+    el.productsTableBody.appendChild(tr);
+  }
+}
+
 function refreshProductsTableTotals() {
   if (!el.productsTableBody) return;
   const selectedCount = Math.max(1, getSelectedPhotosCount());
@@ -1408,6 +1799,21 @@ function buildAllOrderPayloads() {
   const lines = [];
   const selectedItems = getSelectedItems();
   if (!selectedItems.length) return lines;
+
+  if (state.filterCategory === 'wedding-package' && state.selectedPackageSlug) {
+    const pkgCat = { id: 'wedding-package', name: 'Print Bundles for Every Occasion', supportsBorder: true, isCanvas: false };
+    for (const item of selectedItems) {
+      for (const frame of state.packageFrames || []) {
+        const qty = Math.max(0, parseInt(state.packageQtys?.[frame.id] ?? 0, 10));
+        if (qty <= 0) continue;
+        const scopedItem = { ...item, categoryId: 'wedding-package', categoryObj: pkgCat, sizeId: frame.id, sizeObj: frame, quantity: qty };
+        if (typeof frame.hasBorder === 'boolean') scopedItem.border4mm = frame.hasBorder;
+        const metrics = computeItemMetrics(scopedItem, frame, pkgCat);
+        lines.push(buildOrderLinePayload(scopedItem, metrics));
+      }
+    }
+    return lines;
+  }
 
   for (const item of selectedItems) {
     for (const cat of state.catalog.categories) {

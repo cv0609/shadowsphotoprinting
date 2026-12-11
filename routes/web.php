@@ -578,7 +578,7 @@ Route::get('/design-your-prints', function () {
 
     try {
         $cartService = app(\App\Services\CartService::class);
-        $categories = \App\Models\ProductCategory::whereNotIn('slug', ['photos-for-sale', 'gift-card', 'hand-craft', 'wedding-package'])
+        $categories = \App\Models\ProductCategory::whereNotIn('slug', ['photos-for-sale', 'gift-card', 'hand-craft'])
             ->get(['id', 'name', 'slug']);
 
         if ($shippingCountry === 'NZ' && config('nz_catalog.allowed_category_ids')) {
@@ -611,9 +611,10 @@ Route::get('/design-your-prints', function () {
 
         $catList = [];
         foreach ($categories as $cat) {
+            $isPackageCat = ($cat->slug === 'wedding-package');
             $isCanvas = str_contains(strtolower($cat->slug), 'canvas');
             $catProducts = $allProducts->where('category_id', $cat->id);
-            if ($catProducts->isEmpty()) continue;
+            if ($catProducts->isEmpty() && !$isPackageCat) continue;
 
             $sizes = [];
             foreach ($catProducts as $p) {
@@ -641,6 +642,7 @@ Route::get('/design-your-prints', function () {
                 'name' => ucfirst($cat->name),
                 'supportsBorder' => !$isCanvas,
                 'isCanvas' => $isCanvas,
+                'isPackageCategory' => $isPackageCat,
                 'sizes' => $sizes,
             ];
         }
@@ -678,6 +680,26 @@ Route::get('/design-your-prints', function () {
         return redirect('/shop');
     }
 
+    $currentCartItems = [];
+    try {
+        $activeCart = \Illuminate\Support\Facades\Auth::check()
+            ? \App\Models\Cart::where('user_id', \Illuminate\Support\Facades\Auth::id())->with('items.product')->first()
+            : \App\Models\Cart::where('session_id', \Illuminate\Support\Facades\Session::getId())->with('items.product')->first();
+        if ($activeCart) {
+            foreach ($activeCart->items as $ci) {
+                $currentCartItems[] = [
+                    'product_id' => $ci->product_id,
+                    'quantity' => (int) $ci->quantity,
+                    'is_package' => (int) ($ci->is_package ?? 0),
+                    'package_product_id' => $ci->package_product_id,
+                    'category_id' => $ci->product ? $ci->product->category_id : null,
+                ];
+            }
+        }
+    } catch (\Throwable $e) {
+        $currentCartItems = [];
+    }
+
     return view('front-end.design-your-prints', compact(
         'page_content',
         'qualityConfig',
@@ -686,7 +708,8 @@ Route::get('/design-your-prints', function () {
         'shippingCountries',
         'cartItemCount',
         'cartTotalPrice',
-        'sessionImages'
+        'sessionImages',
+        'currentCartItems'
     ));
 })->name('design-your-prints');
 
@@ -805,7 +828,10 @@ Route::post('/design-your-prints/add-to-cart', function (\Illuminate\Http\Reques
         $grouped[$imageUrl][] = [
             'product_id' => $productId,
             'quantity' => $qty,
-            'is_package' => 0,
+            'is_package' => !empty($line['isPackage']) ? 1 : 0,
+            'package_product_id' => $line['packageProductId'] ?? null,
+            'package_price' => $line['packagePrice'] ?? null,
+            'category_id' => $line['dbCategoryId'] ?? null,
             'dyp_meta' => [
                 'fit_mode' => (string) ($line['fitMode'] ?? 'fit'),
                 'fill_offset_x' => (float) ($line['fillOffsetX'] ?? 0),

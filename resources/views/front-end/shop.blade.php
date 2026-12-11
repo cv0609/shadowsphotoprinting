@@ -110,11 +110,10 @@ $signature = hash_hmac('sha256', base64_encode($policy), $ksigning);
 
                 <div class="shop-design-prints-card" id="designPrintsCard">
                     <div class="uploading">
-                        <div class="uploading-img">
+                        <div class="uploading-img" id="dyp-img-upload-container">
                             <h3 class="order-option-title">Design Your Prints</h3>
                             <p class="order-option-subtitle">Need help sizing your images? Preview and adjust them before you order.</p>
                             <p class="order-option-legacy-note">Please select images for uploading:</p>
-                            <input type="file" id="dypFileInput" accept="image/jpeg,image/png,image/webp,image/gif" multiple style="display: none;" />
                             <div id="dypSelectedFiles"></div>
                             <p class="order-option-steps-hint">Step 1: Select images &rarr; Step 2: Upload images</p>
                             <div class="order-option-actions">
@@ -126,7 +125,9 @@ $signature = hash_hmac('sha256', base64_encode($policy), $ksigning);
                                     </a>
                                 @endif
                             </div>
-                            <div id="dypUploadProcessing" class="mt-2" style="display: none; color: #F5F5F2">Processing images...</div>
+                            <div class="fupload-loading" style="visibility: hidden;">
+                                <div class="dyp-fupload-processing" style="display: none; color: #F5F5F2">Processing images...</div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -311,18 +312,13 @@ $signature = hash_hmac('sha256', base64_encode($policy), $ksigning);
                     var backWrap = document.getElementById('shopOrderOptionsBack');
                     var backBtn = document.getElementById('btnChooseDifferentOption');
 
-                    // Design Your Prints upload elements
-                    var dypFileInput = document.getElementById('dypFileInput');
+                    // Design Your Prints upload elements (handled by Plupload S3 uploader below)
                     var dypSelectedFiles = document.getElementById('dypSelectedFiles');
-                    var dypSelectBtn = document.getElementById('dypSelectFilesBtn');
-                    var dypUploadBtn = document.getElementById('dypUploadFilesBtn');
-                    var dypProcessing = document.getElementById('dypUploadProcessing');
-                    var dypPendingFiles = [];
 
                     if (!grid || !selectCard || !designCard || !selectedFiles || !backWrap || !backBtn) return;
 
                     function hasFiles() {
-                        return selectedFiles.children.length > 0 || dypPendingFiles.length > 0;
+                        return selectedFiles.children.length > 0 || (dypSelectedFiles && dypSelectedFiles.children.length > 0);
                     }
 
                     function showMode(mode) {
@@ -377,72 +373,6 @@ $signature = hash_hmac('sha256', base64_encode($policy), $ksigning);
                         });
                     }
 
-                    // Design Your Prints: Select images -> Upload images -> Redirect to /design-your-prints
-                    if (dypSelectBtn && dypFileInput) {
-                        dypSelectBtn.addEventListener('click', function() {
-                            dypFileInput.click();
-                        });
-
-                        dypFileInput.addEventListener('change', function() {
-                            var files = Array.prototype.slice.call(dypFileInput.files || []);
-                            if (!files.length) return;
-                            dypPendingFiles = dypPendingFiles.concat(files);
-                            dypFileInput.value = '';
-
-                            if (dypSelectedFiles) {
-                                dypSelectedFiles.innerHTML = dypPendingFiles.map(function(f) {
-                                    var kb = Math.max(1, Math.round(f.size / 1024));
-                                    var label = kb >= 1024 ? (f.size / (1024 * 1024)).toFixed(1) + ' mb' : kb + ' kb';
-                                    return '<div>' + f.name.replace(/</g, '&lt;') + ' (' + label + ')</div>';
-                                }).join('');
-                            }
-                            if (dypUploadBtn) dypUploadBtn.style.display = 'inline-block';
-                            setMode('design');
-                        });
-                    }
-
-                    if (dypUploadBtn) {
-                        dypUploadBtn.addEventListener('click', function() {
-                            if (!dypPendingFiles.length) return;
-                            dypUploadBtn.style.pointerEvents = 'none';
-                            dypSelectBtn.style.pointerEvents = 'none';
-                            if (dypProcessing) dypProcessing.style.display = 'block';
-
-                            var fd = new FormData();
-                            dypPendingFiles.forEach(function(f) {
-                                fd.append('files[]', f, f.name);
-                            });
-
-                            var csrfMeta = document.querySelector('meta[name="csrf-token"]');
-                            fetch("{{ route('design-your-prints.upload-temp') }}", {
-                                method: 'POST',
-                                headers: {
-                                    'Accept': 'application/json',
-                                    'X-CSRF-TOKEN': csrfMeta ? csrfMeta.getAttribute('content') : ''
-                                },
-                                body: fd
-                            })
-                            .then(function(r) { return r.json(); })
-                            .then(function(data) {
-                                if (!data.error) {
-                                    try { sessionStorage.removeItem(STORAGE_KEY); } catch (e) {}
-                                    window.location.href = "{{ route('design-your-prints') }}";
-                                } else {
-                                    alert(data.message || 'Upload failed.');
-                                    dypUploadBtn.style.pointerEvents = '';
-                                    dypSelectBtn.style.pointerEvents = '';
-                                    if (dypProcessing) dypProcessing.style.display = 'none';
-                                }
-                            })
-                            .catch(function() {
-                                alert('Network error while uploading images.');
-                                dypUploadBtn.style.pointerEvents = '';
-                                dypSelectBtn.style.pointerEvents = '';
-                                if (dypProcessing) dypProcessing.style.display = 'none';
-                            });
-                        });
-                    }
-
                     // Keep focus mode active whenever files are present or added via Plupload
                     var observer = new MutationObserver(function() {
                         if (selectedFiles.children.length > 0) {
@@ -452,6 +382,17 @@ $signature = hash_hmac('sha256', base64_encode($policy), $ksigning);
                     observer.observe(selectedFiles, {
                         childList: true
                     });
+
+                    if (dypSelectedFiles) {
+                        var dypObserver = new MutationObserver(function() {
+                            if (dypSelectedFiles.children.length > 0) {
+                                setMode('design');
+                            }
+                        });
+                        dypObserver.observe(dypSelectedFiles, {
+                            childList: true
+                        });
+                    }
 
                     backBtn.addEventListener('click', function() {
                         var hadFiles = hasFiles();
@@ -715,5 +656,129 @@ $signature = hash_hmac('sha256', base64_encode($policy), $ksigning);
         }
     });
     uploader.init();
+
+    // Design Your Prints: Exact same Plupload S3 Uploader with per-file % progress bar
+    var dyp_fupload_nmb = 1;
+    var dyp_fuploaded_files = [];
+    var dyp_fuploading = false;
+    var dypUploader = new plupload.Uploader({
+        runtimes: 'html5,flash,silverlight,html4',
+        file_data_name: 'file',
+        browse_button: 'dypSelectFilesBtn',
+        container: document.getElementById('dyp-img-upload-container'),
+        drop_element: document.getElementById('dyp-img-upload-container'),
+        url: 'https://shadowsphotoprintinguploads.s3.ap-southeast-2.amazonaws.com/',
+        flash_swf_url: '{{ asset("assets/js/Moxie.swf") }}',
+        silverlight_xap_url: '{{ asset("assets/js/Moxie.xap") }}',
+        dragdrop: true,
+        max_retries: 3,
+
+        filters: {
+            max_file_size: '100mb',
+            mime_types: [{
+                title: "Image files",
+                extensions: "jpg,jpeg,gif,png,webp"
+            }]
+        },
+
+        multipart: true,
+        multipart_params: {
+            'acl': 'private',
+            'X-Amz-Credential': '{{ $s3_access_key }}/{{ $short_date }}/{{ $s3_region }}/s3/aws4_request',
+            'X-Amz-Algorithm': 'AWS4-HMAC-SHA256',
+            'X-Amz-Date': '{{ $iso_date }}',
+            'policy': '{{ base64_encode($policy) }}',
+            'X-Amz-Signature': '{{ $signature }}'
+        },
+
+        init: {
+            PostInit: function() {
+                jQuery('#dypSelectedFiles').html('').hide();
+                jQuery('#dypUploadFilesBtn').hide();
+                jQuery('.dyp-fupload-processing').hide();
+
+                document.getElementById('dypUploadFilesBtn').onclick = function() {
+                    if (!dyp_fuploading) {
+                        dyp_fuploading = true;
+                        dyp_fuploaded_files = [];
+                        jQuery('#dypSelectFilesBtn').hide();
+                        jQuery('#dypUploadFilesBtn').hide();
+                        jQuery('#designPrintsCard .fupload-loading').css('visibility', 'visible');
+                        dypUploader.start();
+                    }
+                    return false;
+                };
+            },
+
+            FilesAdded: function(up, files) {
+                jQuery('#dypSelectedFiles').show();
+                jQuery('.dyp-fupload-processing').hide();
+                jQuery('#dypUploadFilesBtn').show();
+                plupload.each(files, function(file) {
+                    if (dyp_fupload_nmb <= fupload_allowed_nmb) {
+                        document.getElementById('dypSelectedFiles').innerHTML += '<p id="dyp_' + file.id + '">' + file.name + ' (' + plupload.formatSize(file.size) + ') <b></b> <i></i></p>';
+                    }
+                    dyp_fupload_nmb++;
+                });
+                if (dyp_fupload_nmb > fupload_allowed_nmb) {
+                    up.splice(fupload_allowed_nmb);
+                    jQuery('#dypSelectFilesBtn').addClass('disabled');
+                }
+            },
+
+            UploadProgress: function(up, file) {
+                var row = document.getElementById('dyp_' + file.id);
+                if (row && row.getElementsByTagName('b')[0]) {
+                    row.getElementsByTagName('b')[0].innerHTML = '<span>' + file.percent + '%</span>';
+                }
+            },
+
+            BeforeUpload: function(up, file) {
+                var now = new Date();
+                var year = now.getFullYear();
+                var month = ('0' + (now.getMonth() + 1)).slice(-2);
+                var day = ('0' + now.getDate()).slice(-2);
+                var hours = ('0' + now.getHours()).slice(-2);
+                var minutes = ('0' + now.getMinutes()).slice(-2);
+                var seconds = ('0' + now.getSeconds()).slice(-2);
+                var milliseconds = ('000' + now.getMilliseconds()).slice(-3);
+                var unixTimestamp = Date.now();
+                var timestamp = year + '-' + month + '-' + day + '-' + hours + '-' + minutes + '-' + seconds + '-' + milliseconds + '-' + unixTimestamp;
+                var sanitizedName = fupload_sanitize(file.name);
+                file.name = timestamp + '-' + sanitizedName;
+                up.settings.multipart_params['key'] = fupload_folder + '/' + file.name;
+                up.settings.multipart_params['Content-Type'] = file.type;
+            },
+
+            FileUploaded: function(uploader, file, result) {
+                var ufileurl = 'https://shadowsphotoprintinguploads.s3.ap-southeast-2.amazonaws.com/' + fupload_folder + '/' + file.name;
+                dyp_fuploaded_files.push(ufileurl);
+            },
+
+            UploadComplete: function(files) {
+                jQuery('.dyp-fupload-processing').show();
+                $.ajax({
+                    method: "POST",
+                    url: "{{ route('shop-upload-image') }}",
+                    data: {
+                        "images": dyp_fuploaded_files,
+                        "_token": document.querySelector('#uploadForm [name="_token"]').getAttribute('value')
+                    },
+                    success: function(resp) {
+                        setTimeout(function() {
+                            jQuery('.dyp-fupload-processing').hide();
+                            try { sessionStorage.removeItem('shadowsShopOrderMode'); } catch (e) {}
+                            window.location.replace("{{ route('design-your-prints') }}");
+                        }, 1500);
+                    }
+                });
+            },
+
+            Error: function(up, err) {
+                alert('Upload interrupted. Retrying...');
+            }
+        }
+    });
+    dypUploader.init();
 </script>
 @endsection
