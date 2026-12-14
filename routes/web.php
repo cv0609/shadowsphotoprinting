@@ -719,7 +719,7 @@ Route::post('/design-your-prints/upload-temp', function (\Illuminate\Http\Reques
         return response()->json(['error' => true, 'message' => 'No images received.'], 422);
     }
 
-    $destDir = public_path('temp_images/design-your-prints');
+    $destDir = public_path('temp_images');
     if (!\Illuminate\Support\Facades\File::exists($destDir)) {
         \Illuminate\Support\Facades\File::makeDirectory($destDir, 0755, true);
     }
@@ -734,7 +734,7 @@ Route::post('/design-your-prints/upload-temp', function (\Illuminate\Http\Reques
         $safeName = preg_replace('/[^A-Za-z0-9._-]/', '_', $origClientName);
         $fileName = $timePrefix . '-' . $idx . '-' . $safeName;
         $file->move($destDir, $fileName);
-        $url = asset('temp_images/design-your-prints/' . $fileName);
+        $url = asset('temp_images/' . $fileName);
 
         $temImagesStore[] = $url;
         $saved[] = [
@@ -798,7 +798,7 @@ Route::post('/design-your-prints/add-to-cart', function (\Illuminate\Http\Reques
         return response()->json(['error' => true, 'message' => 'Please select at least 1 product quantity to add to cart.'], 422);
     }
 
-    $destDir = public_path('temp_images/design-your-prints');
+    $destDir = public_path('temp_images');
     if (!\Illuminate\Support\Facades\File::exists($destDir)) {
         \Illuminate\Support\Facades\File::makeDirectory($destDir, 0755, true);
     }
@@ -812,7 +812,7 @@ Route::post('/design-your-prints/add-to-cart', function (\Illuminate\Http\Reques
         $origName = preg_replace('/[^A-Za-z0-9._-]/', '_', $file->getClientOriginalName());
         $fileName = $timePrefix . '-' . $fileKey . '-' . $origName;
         $file->move($destDir, $fileName);
-        $savedUrls[$fileKey] = asset('temp_images/design-your-prints/' . $fileName);
+        $savedUrls[$fileKey] = asset('temp_images/' . $fileName);
     }
 
     // Group cart_items by uploaded image (preferring already-saved temp image URL)
@@ -834,8 +834,10 @@ Route::post('/design-your-prints/add-to-cart', function (\Illuminate\Http\Reques
             'category_id' => $line['dbCategoryId'] ?? null,
             'dyp_meta' => [
                 'fit_mode' => (string) ($line['fitMode'] ?? 'fit'),
+                'is_cropped' => !empty($line['isCropped']),
                 'fill_offset_x' => (float) ($line['fillOffsetX'] ?? 0),
                 'fill_offset_y' => (float) ($line['fillOffsetY'] ?? 0),
+                'fill_zoom' => (float) ($line['fillZoom'] ?? 1),
                 'crop_rect' => $line['cropRect'] ?? null,
                 'printable_width_in' => isset($line['printableWidthIn']) ? (float) $line['printableWidthIn'] : null,
                 'printable_height_in' => isset($line['printableHeightIn']) ? (float) $line['printableHeightIn'] : null,

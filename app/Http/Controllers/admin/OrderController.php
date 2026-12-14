@@ -164,8 +164,8 @@ class OrderController extends Controller
         $zipFileName = "{$order->order_number}.zip";
         $zipFilePath = "{$zipDirectory}/{$zipFileName}";
 
-        // If zip file already exists and is non-empty, immediately return for download
-        if (file_exists($zipFilePath) && filesize($zipFilePath) > 0) {
+        // If zip file already exists and is non-empty (> 1 KB so empty folder-only zips are regenerated)
+        if (file_exists($zipFilePath) && filesize($zipFilePath) > 1024) {
             return response()->download($zipFilePath, $zipFileName, [
                 'Content-Type' => 'application/zip',
             ]);
@@ -263,6 +263,10 @@ class OrderController extends Controller
 
         foreach ($urls as $url) {
             $urlPath = parse_url($url, PHP_URL_PATH);
+            $directPublicPath = $urlPath ? public_path(ltrim($urlPath, '/')) : '';
+            if ($directPublicPath && file_exists($directPublicPath) && filesize($directPublicPath) > 0) {
+                continue;
+            }
             $fileName = basename($urlPath);
             if (empty($fileName)) {
                 $fileName = md5($url) . '.jpg';
@@ -339,40 +343,45 @@ class OrderController extends Controller
 
         // Handle remote URL (e.g. AWS S3, Cloudfront, HTTP/HTTPS)
         if (preg_match('/^https?:\/\//i', $imagePath)) {
-            $downloadFolder = public_path('temp_images/');
-            if (!file_exists($downloadFolder)) {
-                @mkdir($downloadFolder, 0777, true);
-            }
-
             $urlPath = parse_url($imagePath, PHP_URL_PATH);
-            $fileName = basename($urlPath);
-            if (empty($fileName)) {
-                $fileName = md5($imagePath) . '.jpg';
-            }
-
-            $localFilePath = $downloadFolder . $fileName;
-
-            // Only download if it does not already exist locally
-            if (!file_exists($localFilePath) || filesize($localFilePath) === 0) {
-                $ctx = stream_context_create([
-                    'http' => [
-                        'timeout' => 60,
-                        'follow_location' => 1,
-                    ],
-                    'ssl' => [
-                        'verify_peer' => false,
-                        'verify_peer_name' => false,
-                    ],
-                ]);
-
-                $content = @file_get_contents($imagePath, false, $ctx);
-                if ($content !== false && strlen($content) > 0) {
-                    file_put_contents($localFilePath, $content);
+            $directPublicPath = $urlPath ? public_path(ltrim($urlPath, '/')) : '';
+            if ($directPublicPath && file_exists($directPublicPath) && filesize($directPublicPath) > 0) {
+                $imagePath = $directPublicPath;
+            } else {
+                $downloadFolder = public_path('temp_images/');
+                if (!file_exists($downloadFolder)) {
+                    @mkdir($downloadFolder, 0777, true);
                 }
-            }
 
-            if (file_exists($localFilePath) && filesize($localFilePath) > 0) {
-                $imagePath = $localFilePath;
+                $fileName = basename($urlPath);
+                if (empty($fileName)) {
+                    $fileName = md5($imagePath) . '.jpg';
+                }
+
+                $localFilePath = $downloadFolder . $fileName;
+
+                // Only download if it does not already exist locally
+                if (!file_exists($localFilePath) || filesize($localFilePath) === 0) {
+                    $ctx = stream_context_create([
+                        'http' => [
+                            'timeout' => 60,
+                            'follow_location' => 1,
+                        ],
+                        'ssl' => [
+                            'verify_peer' => false,
+                            'verify_peer_name' => false,
+                        ],
+                    ]);
+
+                    $content = @file_get_contents($imagePath, false, $ctx);
+                    if ($content !== false && strlen($content) > 0) {
+                        file_put_contents($localFilePath, $content);
+                    }
+                }
+
+                if (file_exists($localFilePath) && filesize($localFilePath) > 0) {
+                    $imagePath = $localFilePath;
+                }
             }
         } elseif (!file_exists($imagePath)) {
             if (file_exists(public_path($imagePath))) {

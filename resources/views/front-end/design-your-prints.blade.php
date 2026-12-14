@@ -32,6 +32,13 @@
   </div>
 
   <div class="dyp-main">
+    <!-- Initial Loader (visible until session images finish loading) -->
+    <div id="dypInitialLoader" class="dyp-initial-loader" role="status" aria-live="polite">
+      <div class="dyp-loader-spinner" aria-hidden="true"></div>
+      <div class="dyp-loader-title">Loading your photos...</div>
+      <div id="dypInitialLoaderSub" class="dyp-loader-sub">Preparing print preview and quality check</div>
+    </div>
+
     <!-- Hidden file input container for + Add button inside workspace -->
     <section id="uploadSection" class="dyp-upload-bar hidden">
       <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Upload photos by dragging and dropping or clicking">
@@ -85,8 +92,8 @@
             <button id="btnToggleOrientation" class="dyp-btn dyp-btn-small dyp-btn-secondary" type="button" title="Switch print shape">
               Print Shape: <strong id="orientationLabel">Landscape</strong>
             </button>
-            <button id="btnAdjustPrint" class="dyp-btn dyp-btn-small dyp-btn-secondary" type="button" title="Choose Fit or Fill & reposition">
-              Adjust Print
+            <button id="btnAdjustPrint" class="dyp-btn dyp-btn-small dyp-btn-secondary" type="button" title="Crop or adjust how your photo fits the print area">
+              Crop / Adjust
             </button>
             <button id="btnRemoveActive" class="dyp-btn dyp-btn-small dyp-btn-danger-outline" type="button" title="Remove this photo">
               Remove Photo
@@ -128,10 +135,17 @@
           <div id="adjustPrintBar" class="adjust-print-bar hidden">
             <div class="adjust-mode-group" role="group" aria-label="Print fit mode">
               <button id="btnModeFit" class="adjust-mode-btn active" type="button">Fit Entire Photo</button>
-              <button id="btnModeFill" class="adjust-mode-btn" type="button">Fill Print Area</button>
+              <button id="btnModeFill" class="adjust-mode-btn" type="button">Crop &amp; Fill Area</button>
             </div>
             <button id="btnCenterFill" class="adjust-reset-btn hidden" type="button">Center Photo</button>
-            <span id="adjustDragHint" class="adjust-drag-hint hidden">Drag photo to reposition</span>
+            <label id="adjustZoomGroup" class="adjust-zoom-group hidden">
+              <span>Crop Zoom</span>
+              <input id="fillZoomRange" type="range" min="100" max="300" step="5" value="100" />
+              <span id="fillZoomVal" class="mono">100%</span>
+            </label>
+            <button id="btnApplyCrop" class="adjust-apply-btn hidden" type="button">Apply Crop</button>
+            <button id="btnResetCrop" class="adjust-reset-crop-btn hidden" type="button">Reset Crop</button>
+            <span id="adjustDragHint" class="adjust-drag-hint hidden">Drag photo to position</span>
           </div>
           <div id="fitFrameLabel" class="fit-frame-top-label">Finished Print Area</div>
           <div class="fit-frame-outer" id="fitFrameOuter">

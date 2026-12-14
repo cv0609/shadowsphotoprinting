@@ -400,6 +400,7 @@ export function calculateFillPrintMetrics({
   printOrientation = null,
   fillOffsetX = 0,
   fillOffsetY = 0,
+  fillZoom = 1,
   config = getPrintConfig()
 }) {
   const base = calculatePrintMetrics({
@@ -416,15 +417,19 @@ export function calculateFillPrintMetrics({
   const printableH = base.printableHeightIn;
   const imgRatio = sourceWidthPx / sourceHeightPx;
   const printRatio = printableW / printableH;
+  const zoom = Math.max(1, Math.min(3, Number(fillZoom) || 1));
 
-  let cropWidthPx, cropHeightPx;
+  let baseCropWidthPx, baseCropHeightPx;
   if (imgRatio >= printRatio) {
-    cropHeightPx = sourceHeightPx;
-    cropWidthPx = Math.min(sourceWidthPx, Math.max(1, Math.round(sourceHeightPx * printRatio)));
+    baseCropHeightPx = sourceHeightPx;
+    baseCropWidthPx = Math.min(sourceWidthPx, Math.max(1, Math.round(sourceHeightPx * printRatio)));
   } else {
-    cropWidthPx = sourceWidthPx;
-    cropHeightPx = Math.min(sourceHeightPx, Math.max(1, Math.round(sourceWidthPx / printRatio)));
+    baseCropWidthPx = sourceWidthPx;
+    baseCropHeightPx = Math.min(sourceHeightPx, Math.max(1, Math.round(sourceWidthPx / printRatio)));
   }
+
+  const cropWidthPx = Math.min(sourceWidthPx, Math.max(1, Math.round(baseCropWidthPx / zoom)));
+  const cropHeightPx = Math.min(sourceHeightPx, Math.max(1, Math.round(baseCropHeightPx / zoom)));
 
   const clampOffX = Math.max(-1, Math.min(1, Number(fillOffsetX) || 0));
   const clampOffY = Math.max(-1, Math.min(1, Number(fillOffsetY) || 0));

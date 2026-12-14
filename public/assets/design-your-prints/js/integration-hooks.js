@@ -24,8 +24,10 @@ export function buildOrderLinePayload(item, metrics) {
     sizeLabel: item.sizeObj?.label || item.sizeId,
     printOrientation: item.printOrientation,
     fitMode: item.fitMode || 'fit',
+    isCropped: Boolean(item.isCropped),
     fillOffsetX: Number(item.fillOffsetX || 0),
     fillOffsetY: Number(item.fillOffsetY || 0),
+    fillZoom: Number(item.fillZoom || 1),
     cropRect: metrics.cropRect || null,
     isPackage: Boolean(item.sizeObj?.isPackage),
     packageProductId: item.sizeObj?.packageProductId ?? null,
@@ -91,8 +93,10 @@ export async function addToCart(items, rawItems = []) {
         sizeLabel: line.sizeLabel,
         effectivePpi: line.effectivePpi,
         fitMode: line.fitMode || 'fit',
+        isCropped: Boolean(line.isCropped),
         fillOffsetX: Number(line.fillOffsetX || 0),
         fillOffsetY: Number(line.fillOffsetY || 0),
+        fillZoom: Number(line.fillZoom || 1),
         cropRect: line.cropRect || null,
         isPackage: Boolean(line.isPackage),
         packageProductId: line.packageProductId ?? null,
@@ -105,7 +109,10 @@ export async function addToCart(items, rawItems = []) {
 
       if (!line.imageUrl && !attachedKeys.has(line.fileKey)) {
         const sourceItem = rawItems.find((r) => r.id === line.fileKey);
-        if (sourceItem?.file) {
+        if (sourceItem?.croppedBlob) {
+          formData.append(`files[${line.fileKey}]`, sourceItem.croppedBlob, sourceItem.croppedFilename || sourceItem.filename);
+          attachedKeys.add(line.fileKey);
+        } else if (sourceItem?.file) {
           formData.append(`files[${line.fileKey}]`, sourceItem.file, sourceItem.filename);
           attachedKeys.add(line.fileKey);
         }

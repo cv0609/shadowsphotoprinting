@@ -36,6 +36,8 @@ const state = {
 };
 
 const el = {
+  initialLoader: document.getElementById('dypInitialLoader'),
+  initialLoaderSub: document.getElementById('dypInitialLoaderSub'),
   uploadSection: document.getElementById('uploadSection'),
   dropZone: document.getElementById('dropZone'),
   fileInput: document.getElementById('fileInput'),
@@ -60,6 +62,11 @@ const el = {
   btnModeFit: document.getElementById('btnModeFit'),
   btnModeFill: document.getElementById('btnModeFill'),
   btnCenterFill: document.getElementById('btnCenterFill'),
+  adjustZoomGroup: document.getElementById('adjustZoomGroup'),
+  fillZoomRange: document.getElementById('fillZoomRange'),
+  fillZoomVal: document.getElementById('fillZoomVal'),
+  btnApplyCrop: document.getElementById('btnApplyCrop'),
+  btnResetCrop: document.getElementById('btnResetCrop'),
   adjustDragHint: document.getElementById('adjustDragHint'),
   readyToCartPill: document.getElementById('readyToCartPill'),
   qualityBanner: document.getElementById('qualityBanner'),
@@ -157,28 +164,32 @@ const canvas3d = new Canvas3DPreview({
 });
 
 async function init() {
-  const res = await fetch('/assets/design-your-prints/config/print-catalog.json');
-  const jsonCatalog = await res.json();
+  try {
+    const res = await fetch('/assets/design-your-prints/config/print-catalog.json');
+    const jsonCatalog = await res.json();
 
-  // Merge dynamic DB categories/sizes if provided by Laravel, otherwise use JSON catalog
-  if (window.DYP_DB_CATALOG && Array.isArray(window.DYP_DB_CATALOG.categories) && window.DYP_DB_CATALOG.categories.length) {
-    state.catalog = {
-      ...jsonCatalog,
-      categories: window.DYP_DB_CATALOG.categories
-    };
-  } else {
-    state.catalog = jsonCatalog;
+    // Merge dynamic DB categories/sizes if provided by Laravel, otherwise use JSON catalog
+    if (window.DYP_DB_CATALOG && Array.isArray(window.DYP_DB_CATALOG.categories) && window.DYP_DB_CATALOG.categories.length) {
+      state.catalog = {
+        ...jsonCatalog,
+        categories: window.DYP_DB_CATALOG.categories
+      };
+    } else {
+      state.catalog = jsonCatalog;
+    }
+
+    populateCategories();
+    populateCanvasEdges();
+    const firstCat = state.catalog.categories[0];
+    const firstGlobal = getAllCatalogSizes()[0];
+    state.activeCategoryId = firstGlobal?.categoryId || firstCat?.id || null;
+    state.activeSizeId = firstGlobal?.id || firstCat?.sizes?.[0]?.id || null;
+    bindEvents();
+    renderProductsTable();
+    await hydrateFromSessionImages();
+  } finally {
+    el.initialLoader?.classList.add('hidden');
   }
-
-  populateCategories();
-  populateCanvasEdges();
-  const firstCat = state.catalog.categories[0];
-  const firstGlobal = getAllCatalogSizes()[0];
-  state.activeCategoryId = firstGlobal?.categoryId || firstCat?.id || null;
-  state.activeSizeId = firstGlobal?.id || firstCat?.sizes?.[0]?.id || null;
-  bindEvents();
-  renderProductsTable();
-  await hydrateFromSessionImages();
 }
 
 async function hydrateFromSessionImages() {
@@ -187,8 +198,14 @@ async function hydrateFromSessionImages() {
 
   const defaultCat = state.catalog.categories[0];
   const defaultSize = defaultCat.sizes[0];
+  const totalCount = sessionList.length;
+  let loadedIdx = 0;
 
   for (const entry of sessionList) {
+    loadedIdx++;
+    if (el.initialLoaderSub) {
+      el.initialLoaderSub.textContent = `Loading photo ${loadedIdx} of ${totalCount}...`;
+    }
     if (!entry?.url) continue;
     try {
       let img = new Image();
@@ -399,7 +416,8 @@ function computeItemMetrics(item, sizeObj = getActiveSizeObj(), catObj = getActi
     return calculateFillPrintMetrics({
       ...params,
       fillOffsetX: item.fillOffsetX || 0,
-      fillOffsetY: item.fillOffsetY || 0
+      fillOffsetY: item.fillOffsetY || 0,
+      fillZoom: item.fillZoom || 1
     });
   }
 
@@ -498,7 +516,7 @@ function bindEvents() {
   const applyFillTransform = (item, maxShiftX, maxShiftY) => {
     const pxX = Math.round((item.fillOffsetX || 0) * maxShiftX);
     const pxY = Math.round((item.fillOffsetY || 0) * maxShiftY);
-    el.fitPreviewImg.style.transform = `translate(${pxX}px, ${pxY}px)`;
+    el.fitPreviewImg.style.transform = `translate(calc(-50% + ${pxX}px), calc(-50% + ${pxY}px))`;
     if (el.fitCropGhostImg) {
       el.fitCropGhostImg.style.transform = `translate(calc(-50% + ${pxX}px), calc(-50% + ${pxY}px))`;
     }
@@ -524,6 +542,121 @@ function bindEvents() {
     applyFillTransform(item, maxShiftX, maxShiftY);
   });
 
+  el.fillZoomRange?.addEventListener('input', (e) => {
+    const item = getActiveItem();
+    if (!item) return;
+    const pct = Math.max(100, Math.min(300, Number(e.target.value) || 100));
+    item.fillZoom = pct / 100;
+    if (el.fillZoomVal) el.fillZoomVal.textContent = `${Math.round(pct)}%`;
+    refreshActiveItemDisplay();
+  });
+
+  el.btnApplyCrop?.addEventListener('click', async () => {
+    const item = getActiveItem();
+    if (!item || item.fitMode !== 'fill') return;
+    const metrics = computeItemMetrics(item);
+    const cr = metrics?.cropRect;
+    const srcImg = item.hiResImgElement || item.imgElement;
+    if (!cr || !srcImg || !cr.width || !cr.height) return;
+
+    if (el.btnApplyCrop) el.btnApplyCrop.disabled = true;
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = cr.width;
+      canvas.height = cr.height;
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(srcImg, cr.x, cr.y, cr.width, cr.height, 0, 0, cr.width, cr.height);
+
+      const isPng = String(item.format || '').toUpperCase() === 'PNG';
+      const mime = isPng ? 'image/png' : 'image/jpeg';
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, mime, 0.95));
+      if (!blob) throw new Error('Unable to generate cropped image.');
+
+      const croppedUrl = URL.createObjectURL(blob);
+      const croppedImg = new Image();
+      await new Promise((resolve, reject) => {
+        croppedImg.onload = resolve;
+        croppedImg.onerror = reject;
+        croppedImg.src = croppedUrl;
+      });
+
+      if (!item.originalBackup) {
+        item.originalBackup = {
+          naturalWidth: item.naturalWidth,
+          naturalHeight: item.naturalHeight,
+          objectUrl: item.objectUrl,
+          hiResObjectUrl: item.hiResObjectUrl,
+          imgElement: item.imgElement,
+          hiResImgElement: item.hiResImgElement,
+          serverUrl: item.serverUrl,
+          file: item.file,
+          fileSizeBytes: item.fileSizeBytes
+        };
+      } else if (item.croppedObjectUrl) {
+        try { URL.revokeObjectURL(item.croppedObjectUrl); } catch { }
+      }
+
+      item.isCropped = true;
+      item.croppedObjectUrl = croppedUrl;
+      item.croppedBlob = blob;
+      item.croppedFilename = `cropped_${item.filename}`;
+      item.naturalWidth = cr.width;
+      item.naturalHeight = cr.height;
+      item.objectUrl = croppedUrl;
+      item.hiResObjectUrl = croppedUrl;
+      item.imgElement = croppedImg;
+      item.hiResImgElement = croppedImg;
+      item.serverUrl = null;
+      item.fileSizeBytes = blob.size;
+      item.fitMode = 'fit';
+      item.fillOffsetX = 0;
+      item.fillOffsetY = 0;
+      item.fillZoom = 1;
+      item.metrics = computeItemMetrics(item);
+
+      renderThumbnails();
+      refreshActiveItemDisplay();
+      showToast(`Image cropped to ${cr.width} × ${cr.height} px.`);
+    } catch (err) {
+      showToast(err?.message || 'Unable to crop this image.', true);
+    } finally {
+      if (el.btnApplyCrop) el.btnApplyCrop.disabled = false;
+    }
+  });
+
+  el.btnResetCrop?.addEventListener('click', () => {
+    const item = getActiveItem();
+    if (!item || !item.originalBackup) return;
+    const b = item.originalBackup;
+    if (item.croppedObjectUrl) {
+      try { URL.revokeObjectURL(item.croppedObjectUrl); } catch { }
+    }
+    item.naturalWidth = b.naturalWidth;
+    item.naturalHeight = b.naturalHeight;
+    item.objectUrl = b.objectUrl;
+    item.hiResObjectUrl = b.hiResObjectUrl;
+    item.imgElement = b.imgElement;
+    item.hiResImgElement = b.hiResImgElement;
+    item.serverUrl = b.serverUrl;
+    item.file = b.file;
+    item.fileSizeBytes = b.fileSizeBytes;
+    item.isCropped = false;
+    item.croppedObjectUrl = null;
+    item.croppedBlob = null;
+    item.croppedFilename = null;
+    item.fitMode = 'fit';
+    item.fillOffsetX = 0;
+    item.fillOffsetY = 0;
+    item.fillZoom = 1;
+    item.metrics = computeItemMetrics(item);
+
+    renderThumbnails();
+    refreshActiveItemDisplay();
+    showToast('Original uncropped image restored.');
+  });
+
   // Drag to reposition inside Fill Print Area mode (no resolution recalculation)
   let dragState = null;
   el.fitPrintableArea?.addEventListener('dragstart', (e) => e.preventDefault());
@@ -544,7 +677,7 @@ function bindEvents() {
       maxShiftX,
       maxShiftY
     };
-    try { el.fitPrintableArea.setPointerCapture(e.pointerId); } catch {}
+    try { el.fitPrintableArea.setPointerCapture(e.pointerId); } catch { }
   });
 
   window.addEventListener('pointermove', (e) => {
@@ -1335,7 +1468,15 @@ function refreshActiveItemDisplay() {
   el.btnModeFit?.classList.toggle('active', !isFill);
   el.btnModeFill?.classList.toggle('active', isFill);
   el.btnCenterFill?.classList.toggle('hidden', !isFill);
+  el.adjustZoomGroup?.classList.toggle('hidden', !isFill);
+  el.btnApplyCrop?.classList.toggle('hidden', !isFill);
+  el.btnResetCrop?.classList.toggle('hidden', !item.isCropped);
   el.adjustDragHint?.classList.toggle('hidden', !isFill);
+  if (isFill) {
+    const zoomPct = Math.round(Math.max(1, Math.min(3, Number(item.fillZoom) || 1)) * 100);
+    if (el.fillZoomRange) el.fillZoomRange.value = String(zoomPct);
+    if (el.fillZoomVal) el.fillZoomVal.textContent = `${zoomPct}%`;
+  }
 
   // White Space Notice (shown only in Fit mode when extra margins appear)
   if (metrics.aspectCompatible || isFill) {
@@ -1453,13 +1594,14 @@ function renderFitPreview(item, metrics, activeSize = getActiveSizeObj()) {
     el.fitPrintableArea.classList.add('is-fill-mode');
     const imgRatio = item.naturalWidth / item.naturalHeight;
     const printRatio = innerW / innerH;
+    const zoom = Math.max(1, Math.min(3, Number(item.fillZoom) || 1));
     let imgWpx, imgHpx;
     if (imgRatio >= printRatio) {
-      imgHpx = innerH;
-      imgWpx = Math.round(innerH * imgRatio);
+      imgHpx = Math.round(innerH * zoom);
+      imgWpx = Math.round(innerH * imgRatio * zoom);
     } else {
-      imgWpx = innerW;
-      imgHpx = Math.round(innerW / imgRatio);
+      imgWpx = Math.round(innerW * zoom);
+      imgHpx = Math.round((innerW / imgRatio) * zoom);
     }
     const maxShiftX = Math.max(0, (imgWpx - innerW) / 2);
     const maxShiftY = Math.max(0, (imgHpx - innerH) / 2);
@@ -1469,7 +1611,7 @@ function renderFitPreview(item, metrics, activeSize = getActiveSizeObj()) {
     el.fitPreviewImg.style.height = `${imgHpx}px`;
     const pxX = Math.round((item.fillOffsetX || 0) * maxShiftX);
     const pxY = Math.round((item.fillOffsetY || 0) * maxShiftY);
-    el.fitPreviewImg.style.transform = `translate(${pxX}px, ${pxY}px)`;
+    el.fitPreviewImg.style.transform = `translate(calc(-50% + ${pxX}px), calc(-50% + ${pxY}px))`;
     if (el.fitCropGhostImg) {
       if (el.fitCropGhostImg.src !== item.objectUrl) el.fitCropGhostImg.src = item.objectUrl;
       el.fitCropGhostImg.style.width = `${imgWpx}px`;
