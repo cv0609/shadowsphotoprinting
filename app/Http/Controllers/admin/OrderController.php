@@ -99,6 +99,7 @@ class OrderController extends Controller
             $ordersQuery->where(function ($query) use ($searchTerm) {
                 $query->where('order_number', 'LIKE', "%{$searchTerm}%")
                     ->orWhere('coupon_code', 'LIKE', "%{$searchTerm}%")
+                    ->orWhere('how_did_you_hear', 'LIKE', "%{$searchTerm}%")
                     ->orWhereHas('orderBillingShippingDetails', function ($billingQuery) use ($searchTerm) {
                         $billingQuery->where('fname', 'LIKE', "%{$searchTerm}%")
                             ->orWhere('lname', 'LIKE', "%{$searchTerm}%");

@@ -221,6 +221,7 @@ class PaymentController extends Controller
             'payment_method' => $request->payment_method,
             'shipping_charge' => $request->shipping_charge,
             'order_type' => $request->customer_order_type,
+            'how_did_you_hear' => $request->input('how_did_you_hear', ''),
         ];
 
          if (!Auth::check()) {
@@ -475,12 +476,14 @@ class PaymentController extends Controller
 
         $payment_method = $charge ? 'stripe' : ($afterPay ? 'afterPay' : '');
         $order_type = '';
+        $how_did_you_hear = null;
         if (Session::has('order_address')) {
             $order_address = Session::get('order_address');
             \Log::info($order_address);
             $payment_method = !empty($order_address['payment_method']) ? $order_address['payment_method'] : $payment_method;
             $shippingCharge = $order_address['shipping_charge'] ?? 0;
             $order_type = $order_address['order_type'] ?? '';
+            $how_did_you_hear = !empty($order_address['how_did_you_hear']) ? $order_address['how_did_you_hear'] : null;
         }
 
         // Get shipping breakdown from session
@@ -560,6 +563,7 @@ class PaymentController extends Controller
             'payment_method' => $payment_method,
             'order_status' => "0",
             'order_type' => $order_type,
+            'how_did_you_hear' => $how_did_you_hear,
             'shopping_country_id' => $cart->shipping_country_id ?? null
         ]);
 
@@ -846,6 +850,7 @@ class PaymentController extends Controller
         
         $payment_method = $formData['payment_method'] ?? '';
         $customer_order_type = $formData['customer_order_type'] ?? '';
+        $how_did_you_hear = $formData['how_did_you_hear'] ?? '';
         $shipping_charge = $formData['shipping_charge'] ?? 0;
         $fname = $formData['fname'] ?? '';
         $lname = $formData['lname'] ?? '';
@@ -915,6 +920,7 @@ class PaymentController extends Controller
             'payment_method' => $payment_method,
             'shipping_charge' => $shipping_charge,
             'order_type' => $customer_order_type,
+            'how_did_you_hear' => $how_did_you_hear,
         ];
 
         if ($isShippingAddress) {
@@ -1075,6 +1081,7 @@ class PaymentController extends Controller
         
         $payment_method = $formData['payment_method'] ?? '';
         $customer_order_type = $formData['customer_order_type'] ?? '';
+        $how_did_you_hear = $formData['how_did_you_hear'] ?? '';
         $shipping_charge = $formData['shipping_charge'] ?? 0;
         $fname = $formData['fname'] ?? '';
         $lname = $formData['lname'] ?? '';
@@ -1150,6 +1157,7 @@ class PaymentController extends Controller
             'payment_method' => $payment_method,
             'shipping_charge' => $shipping_charge,
             'order_type' => $customer_order_type,
+            'how_did_you_hear' => $how_did_you_hear,
         ];
 
         if ($isShippingAddress) {

@@ -195,7 +195,7 @@
                 </div>
 
                 <div class="serach-bar-range">
-                    <input type="text" name="search" id="order-search" placeholder="Search order, username, country, coupon"><span><i class="fa fa-search"></i></span>
+                    <input type="text" name="search" id="order-search" placeholder="Search order, username, country, coupon, referral"><span><i class="fa fa-search"></i></span>
                 </div>
             </div>
         </div>
@@ -236,6 +236,7 @@
                                     <th>Billing</th>
                                     <th>Ship to</th>
                                     <th>Total</th>
+                                    <th>Discovery Source</th>
                                     <th>Download zip</th>
                                 </tr>
                             </thead>
@@ -367,7 +368,7 @@
                                     
 
                                     <td data-title="total">{{ $order->total }}</td>
-                                    
+                                    <td data-title="discovery-source">{{ $order->how_did_you_hear ?: '-' }}</td>
                                     <td data-title="zip">
                                         <a href="{{ route('download-order-zip', ['order_id' => $order->id]) }}" data-id="{{$order->id}}" class="order-zip">order_{{$order->order_number}}.zip</a>
                                     </td>

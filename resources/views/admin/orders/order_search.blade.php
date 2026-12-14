@@ -125,7 +125,7 @@
   
 
   <td data-title="total">{{ $order->total }}</td>
-  
+  <td data-title="discovery-source">{{ $order->how_did_you_hear ?: '-' }}</td>
   <td data-title="zip">
       <a href="{{ route('download-order-zip', ['order_id' => $order->id]) }}" data-id="{{$order->id}}" class="order-zip">order_{{$order->order_number}}.zip</a>
   </td>
