@@ -181,7 +181,7 @@
         <!-- Single Collapsed Section: Advanced Print Details (Optional) -->
         <details class="dyp-accordion">
           <summary class="dyp-accordion-summary">
-            <span>Advanced Print Details (Optional)</span>
+            <span>Advanced Print Details</span>
             <small class="dyp-accordion-hint">Source dimensions · Effective PPI · Aspect ratio · Printable area · Margins · 300 PPI specs</small>
           </summary>
           <div class="dyp-accordion-body">
