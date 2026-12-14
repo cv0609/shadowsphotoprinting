@@ -523,23 +523,29 @@
 
 /* Progressive Disclosure Accordions (Print details / Advanced technical details) */
 .dyp-accordion {
-  margin-top: 10px;
-  border: 1px solid var(--dyp-border);
+  margin-top: 12px;
+  border: 1px solid rgba(255, 194, 5, 0.55);
   border-radius: 6px;
-  background: var(--dyp-surface-alt);
+  background: #22261e;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.dyp-accordion:hover {
+  border-color: var(--dyp-gold);
+  background: #282d23;
 }
 
 .dyp-accordion-summary {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 10px 14px;
+  padding: 12px 14px;
   cursor: pointer;
-  font-size: 13px;
-  font-weight: 600;
-  color: #f3f3f3;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--dyp-gold);
   list-style: none;
 }
 
@@ -548,20 +554,25 @@
 }
 
 .dyp-accordion-summary::after {
-  content: '▾';
+  content: 'View ▾';
   margin-left: auto;
   color: var(--dyp-gold);
-  font-size: 13px;
-  transition: transform 0.15s;
+  background: rgba(255, 194, 5, 0.12);
+  border: 1px solid rgba(255, 194, 5, 0.45);
+  border-radius: 4px;
+  padding: 2px 9px;
+  font-size: 12px;
+  font-weight: 700;
+  transition: transform 0.15s, background-color 0.15s;
 }
 
 .dyp-accordion[open] .dyp-accordion-summary::after {
-  transform: rotate(180deg);
+  content: 'Hide ▴';
 }
 
 .dyp-accordion-hint {
-  color: var(--dyp-muted);
-  font-size: 11px;
+  color: #e2e8f0;
+  font-size: 12px;
   font-weight: 400;
 }
 
