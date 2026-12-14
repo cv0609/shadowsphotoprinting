@@ -1,7 +1,7 @@
 @extends('front-end.layout.main')
 
 @section('styles')
-<link rel="stylesheet" href="{{ asset('assets/design-your-prints/css/styles.css') }}" />
+<link rel="stylesheet" href="{{ asset('assets/design-your-prints/css/styles.css') }}?v={{ filemtime(public_path('assets/design-your-prints/css/styles.css')) }}" />
 <style>
   /* Hide site-wide floating buttons and footer newsletter strip on this focused ordering page */
   .newsletter-popup-button-container,
@@ -380,5 +380,5 @@
   window.DYP_CURRENT_CART_ITEMS = @json($currentCartItems ?? []);
   window.DYP_CSRF_TOKEN = @json(csrf_token());
 </script>
-<script type="module" src="{{ asset('assets/design-your-prints/js/app.js') }}"></script>
+<script type="module" src="{{ asset('assets/design-your-prints/js/app.js') }}?v={{ filemtime(public_path('assets/design-your-prints/js/app.js')) }}"></script>
 @endsection
