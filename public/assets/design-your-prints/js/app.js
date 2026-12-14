@@ -14,7 +14,7 @@ import {
   findBestAspectFitSize,
   formatFileSize
 } from './print-engine.js?v=20261214';
-import { Canvas3DPreview } from './canvas3d.js?v=20261214';
+import { Canvas3DPreview } from './canvas3d.js?v=20261214b';
 import { buildOrderLinePayload, getPrice, addToCart } from './integration-hooks.js?v=20261214';
 
 const state = {

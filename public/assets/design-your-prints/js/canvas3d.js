@@ -138,11 +138,14 @@ export class Canvas3DPreview {
       baseH = Math.round(maxW / aspect);
     }
 
-    // Apply camera zoom directly to 3D geometry so the browser renders crisp native pixels
-    const w = Math.round(baseW * this.zoom);
-    const h = Math.round(baseH * this.zoom);
+    // Apply camera zoom directly to 3D geometry so the browser renders crisp native pixels (even integers prevent subpixel 3D seams)
+    let w = Math.round(baseW * this.zoom);
+    let h = Math.round(baseH * this.zoom);
     const baseDepth = Math.max(24, Math.min(44, Math.round((1.496 / printDims.widthIn) * baseW)));
-    const depth = Math.round(baseDepth * this.zoom);
+    let depth = Math.round(baseDepth * this.zoom);
+    if (w % 2 !== 0) w += 1;
+    if (h % 2 !== 0) h += 1;
+    if (depth % 2 !== 0) depth += 1;
     const halfD = depth / 2;
 
     this.boxEl.style.width = `${w}px`;
