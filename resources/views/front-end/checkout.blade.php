@@ -933,6 +933,9 @@
         // Send the token to the server    
         formData.stripeToken = result.token.id;
         formData.payment_method = 'stripe';
+        if (typeof window.dypPushCheckoutSteps === 'function') {
+            window.dypPushCheckoutSteps('Stripe', customer_order_type);
+        }
 
         var cent_total_amount = total_amount * 100; // Convert to cents
 
@@ -1004,6 +1007,9 @@
             }else{
 
                 formData.payment_method = 'afterPay';
+                if (typeof window.dypPushCheckoutSteps === 'function') {
+                    window.dypPushCheckoutSteps('Afterpay', customer_order_type);
+                }
 
                 $.ajax({
                     type: "POST",
@@ -1032,6 +1038,9 @@
             }
         }else{
             formData.payment_method = 'free';
+            if (typeof window.dypPushCheckoutSteps === 'function') {
+                window.dypPushCheckoutSteps('Free Order', customer_order_type);
+            }
 
             $.ajax({
                 type: "POST",
@@ -1117,6 +1126,31 @@
     $dlCheckoutValue = round((float) ($CartTotal['total'] ?? $CartTotal['subtotal'] ?? 0), 2);
 @endphp
 <script>
+    window.dypCheckoutItems = @json($dlCheckoutItems);
+    window.dypCheckoutValue = @json($dlCheckoutValue);
+    window.dypShippingTracked = false;
+    window.dypPaymentTracked = false;
+    window.dypPushCheckoutSteps = function(paymentType, orderType) {
+        if (typeof window.dypPushEcommerce !== 'function') return;
+        if (!window.dypShippingTracked) {
+            window.dypShippingTracked = true;
+            window.dypPushEcommerce('add_shipping_info', {
+                currency: 'AUD',
+                value: window.dypCheckoutValue || 0,
+                shipping_tier: String(orderType) === '1' ? 'In-Store Pickup' : 'Shipping',
+                items: window.dypCheckoutItems || []
+            });
+        }
+        if (!window.dypPaymentTracked) {
+            window.dypPaymentTracked = true;
+            window.dypPushEcommerce('add_payment_info', {
+                currency: 'AUD',
+                value: window.dypCheckoutValue || 0,
+                payment_type: paymentType || 'Unknown',
+                items: window.dypCheckoutItems || []
+            });
+        }
+    };
     if (typeof window.dypPushEcommerce === 'function') {
         window.dypPushEcommerce('begin_checkout', {
             currency: 'AUD',

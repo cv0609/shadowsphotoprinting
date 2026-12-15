@@ -1223,4 +1223,41 @@ function checkPackageValidationForCart(callback){
 
 <link rel="stylesheet" href="{{ asset('css/package-cart.css') }}?v=3">
 
+@if(isset($cart) && $cart && !$cart->items->isEmpty())
+@php
+    $dlCartItems = [];
+    foreach ($cart->items as $cItem) {
+        $cDetail = null;
+        if (in_array($cItem->product_type, ['gift_card', 'photo_for_sale', 'hand_craft'], true)) {
+            $cDetail = app(\App\Services\CartService::class)->getProductDetailsByType($cItem->product_id, $cItem->product_type);
+        }
+        $cTitle = $cDetail->product_title ?? ($cItem->product->product_title ?? ('Product #' . $cItem->product_id));
+        $cQty = max(1, (int) ($cItem->is_test_print == '1' ? ($cItem->test_print_qty ?? $cItem->quantity) : $cItem->quantity));
+        if (in_array($cItem->product_type, ['gift_card', 'photo_for_sale', 'hand_craft'], true)) {
+            $cPrice = (float) ($cItem->product_price ?? 0);
+        } elseif ($cItem->is_test_print == '1') {
+            $cPrice = (float) ($cItem->test_print_price ?? 0);
+        } else {
+            $cPrice = (float) ($cItem->product->product_sale_price ?: ($cItem->product->product_price ?? 0));
+        }
+        $dlCartItems[] = [
+            'item_id' => (string) $cItem->product_id,
+            'item_name' => (string) $cTitle,
+            'price' => round($cPrice, 2),
+            'quantity' => $cQty,
+        ];
+    }
+    $dlCartValue = round((float) ($CartTotal['total'] ?? $CartTotal['subtotal'] ?? 0), 2);
+@endphp
+<script>
+    if (typeof window.dypPushEcommerce === 'function') {
+        window.dypPushEcommerce('view_cart', {
+            currency: 'AUD',
+            value: @json($dlCartValue),
+            items: @json($dlCartItems)
+        });
+    }
+</script>
+@endif
+
 @endsection
