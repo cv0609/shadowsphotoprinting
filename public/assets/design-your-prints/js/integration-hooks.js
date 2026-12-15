@@ -145,6 +145,10 @@ export async function addToCart(items, rawItems = []) {
       });
     }
 
+    if (data.ecommerce && Array.isArray(data.ecommerce.items) && data.ecommerce.items.length > 0 && typeof window.dypPushEcommerce === 'function') {
+      window.dypPushEcommerce('add_to_cart', data.ecommerce);
+    }
+
     return {
       ok: true,
       count: data.count,

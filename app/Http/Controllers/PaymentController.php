@@ -844,9 +844,54 @@ class PaymentController extends Controller
     {
         $page_content = ["meta_title" => config('constant.order.thankyou.meta_title'), "meta_description" => config('constant.order.thankyou.meta_description')];
 
-        $order_number = Order::whereId($orderId)->select('order_number')->first();
+        $order = Order::with('orderDetails.product')->find($orderId);
+        $order_number = $order;
+        $purchaseData = null;
 
-        return view('front-end.order_thank_you', compact('order_number', 'page_content'));
+        if ($order) {
+            $pm = strtolower((string) $order->payment_method);
+            $ps = strtolower((string) $order->payment_status);
+            $isConfirmed = in_array($pm, ['stripe', 'afterpay'], true)
+                && !in_array($ps, ['failed', 'cancelled', 'canceled', 'declined'], true)
+                && (string) $order->order_status !== '2'
+                && (
+                    $order->is_paid == '1' || $order->is_paid === 1 || $order->is_paid === true
+                    || in_array($ps, ['succeeded', 'approved', 'completed', 'paid'], true)
+                );
+
+            if ($isConfirmed && !$order->gtm_purchase_tracked) {
+                $updated = Order::where('id', $order->id)
+                    ->where(function ($q) {
+                        $q->where('gtm_purchase_tracked', 0)->orWhereNull('gtm_purchase_tracked');
+                    })
+                    ->update(['gtm_purchase_tracked' => 1]);
+
+                if ($updated > 0) {
+                    $items = [];
+                    foreach ($order->orderDetails as $detail) {
+                        $detailProduct = $this->CartService->getProductDetailsByType($detail->product_id, $detail->product_type);
+                        $itemName = $detailProduct->product_title ?? ($detail->product->product_title ?? ('Product #' . $detail->product_id));
+                        $qty = max(1, (int) ($detail->quantity ?? 1));
+                        $unitPrice = (float) ($detail->product_price ?? 0);
+                        $items[] = [
+                            'item_id' => (string) $detail->product_id,
+                            'item_name' => (string) $itemName,
+                            'price' => round($unitPrice, 2),
+                            'quantity' => $qty,
+                        ];
+                    }
+                    $purchaseData = [
+                        'transaction_id' => (string) $order->order_number,
+                        'value' => round((float) $order->total, 2),
+                        'currency' => 'AUD',
+                        'shipping' => round((float) ($order->shipping_charge ?? 0), 2),
+                        'items' => $items,
+                    ];
+                }
+            }
+        }
+
+        return view('front-end.order_thank_you', compact('order_number', 'page_content', 'purchaseData'));
     }
 
     public function showPaymentMethods()

@@ -416,6 +416,9 @@ $(document).ready(function() {
                             alert(response.message);
                         }
                     }else{
+                        if (response && response.ecommerce && typeof window.dypPushEcommerce === 'function') {
+                            window.dypPushEcommerce('add_to_cart', response.ecommerce);
+                        }
                         var toastElement = new bootstrap.Toast(document.getElementById('add_to_cart_toast')); 
                         toastElement.show();
 

@@ -388,7 +388,46 @@ class CartController extends Controller
         // Recalculate shipping after adding items to cart
         $this->recalculateShippingAfterCartUpdate();
 
-        return response()->json(['error' => false, 'message' => 'Cart updated', 'count' => $cartCount]);
+        // Build GTM ecommerce payload for add_to_cart event
+        $ecommerceItems = [];
+        $ecommerceValue = 0.0;
+        $reqItemType = (string) ($request->item_type ?? 'shop');
+        $reqImagesCount = is_array($request->selectedImages) && count($request->selectedImages) > 0
+            ? count($request->selectedImages)
+            : 1;
+        foreach (($request->cart_items ?? []) as $ci) {
+            $pid = (int) ($ci['product_id'] ?? 0);
+            $qty = max(1, (int) ($ci['quantity'] ?? 1));
+            if ($pid <= 0) {
+                continue;
+            }
+            $detail = $this->CartService->getProductDetailsByType($pid, $reqItemType);
+            $itemName = $detail->product_title ?? ('Product #' . $pid);
+            $unitPrice = isset($ci['package_price']) && is_numeric($ci['package_price'])
+                ? (float) $ci['package_price']
+                : (isset($request->card_price) && is_numeric($request->card_price)
+                    ? (float) $request->card_price
+                    : (float) ($detail->product_sale_price ?? $detail->product_price ?? 0));
+            $totalQty = $reqItemType === 'shop' ? ($qty * $reqImagesCount) : $qty;
+            $ecommerceValue += $unitPrice * $totalQty;
+            $ecommerceItems[] = [
+                'item_id' => (string) $pid,
+                'item_name' => (string) $itemName,
+                'price' => round($unitPrice, 2),
+                'quantity' => $totalQty,
+            ];
+        }
+
+        return response()->json([
+            'error' => false,
+            'message' => 'Cart updated',
+            'count' => $cartCount,
+            'ecommerce' => [
+                'currency' => 'AUD',
+                'value' => round($ecommerceValue, 2),
+                'items' => $ecommerceItems,
+            ],
+        ]);
     }
 
     public function orderType(Request $request){

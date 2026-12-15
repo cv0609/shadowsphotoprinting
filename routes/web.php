@@ -853,6 +853,8 @@ Route::post('/design-your-prints/add-to-cart', function (\Illuminate\Http\Reques
 
     $cartController = app(\App\Http\Controllers\CartController::class);
     $lastResponse = null;
+    $allEcommerceItems = [];
+    $allEcommerceValue = 0.0;
 
     foreach ($grouped as $imageUrl => $cartItems) {
         $subRequest = \Illuminate\Http\Request::create('/add-to-cart', 'POST', [
@@ -867,6 +869,12 @@ Route::post('/design-your-prints/add-to-cart', function (\Illuminate\Http\Reques
         $data = method_exists($res, 'getData') ? $res->getData(true) : [];
         if (!empty($data['error'])) {
             return response()->json($data, 200);
+        }
+        if (!empty($data['ecommerce']['items'])) {
+            foreach ($data['ecommerce']['items'] as $ecItem) {
+                $allEcommerceItems[] = $ecItem;
+            }
+            $allEcommerceValue += (float) ($data['ecommerce']['value'] ?? 0);
         }
 
         // Persist fit/fill mode & crop positioning on matching CartData items
@@ -888,6 +896,11 @@ Route::post('/design-your-prints/add-to-cart', function (\Illuminate\Http\Reques
     return response()->json([
         'error' => false,
         'count' => $lastResponse['count'] ?? 0,
+        'ecommerce' => [
+            'currency' => 'AUD',
+            'value' => round($allEcommerceValue, 2),
+            'items' => $allEcommerceItems,
+        ],
         'redirect' => route('cart'),
         'message' => 'Items added to cart successfully!',
     ]);

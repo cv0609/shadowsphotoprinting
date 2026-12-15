@@ -43,3 +43,21 @@
     </div>
 </section>
 @endsection
+@section('scripts')
+@if(!empty($purchaseData))
+<script>
+    (function() {
+        var purchasePayload = @json($purchaseData);
+        if (!purchasePayload || !purchasePayload.transaction_id) return;
+        var storageKey = 'gtm_purchased_' + purchasePayload.transaction_id;
+        try {
+            if (localStorage.getItem(storageKey) === '1') return;
+            localStorage.setItem(storageKey, '1');
+        } catch (e) {}
+        if (typeof window.dypPushEcommerce === 'function') {
+            window.dypPushEcommerce('purchase', purchasePayload);
+        }
+    })();
+</script>
+@endif
+@endsection
