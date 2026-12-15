@@ -201,6 +201,7 @@ Route::prefix('admin')->group(function () {
         Route::get('/orders',[OrderController::class,'index'])->name('orders-list');
         Route::get('/order-detail/{order_number}',[OrderController::class,'orderDetail'])->name('order-detail');
         Route::get('/search-orders', [OrderController::class, 'search'])->name('orders.search');
+        Route::get('/export-orders', [OrderController::class, 'exportOrders'])->name('orders.export');
         Route::get('/download-order-zip/{order_id}', [OrderController::class, 'downloadOrderzip'])->name('download-order-zip');
         Route::post('/update-order',[OrderController::class,'updateOrder'])->name('update-order');
         Route::get('/refund-order/{order_id}',[OrderController::class,'refundOrder'])->name('refund-order');

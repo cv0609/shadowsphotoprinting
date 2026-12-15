@@ -1112,6 +1112,12 @@
                       <i class="fas fa-file-archive"></i> Download Zip
                     </a>
                   </div>
+                  @if(!empty($orderDetail->customer_type))
+                    <div style="font-size: 13px; color: #475569; background: #ffffff; padding: 6px 14px; border-radius: 6px; border: 1px solid #e2e8f0; max-width: 600px;">
+                      <strong style="color: #1e293b;"><i class="fas fa-user-check" style="margin-right: 5px; color: {{ $orderDetail->customer_type === 'Returning' ? '#0284c7' : '#16a34a' }};"></i>Customer Type:</strong>
+                      <span style="font-weight: 600; color: {{ $orderDetail->customer_type === 'Returning' ? '#0284c7' : '#16a34a' }};">{{ $orderDetail->customer_type }}</span>
+                    </div>
+                  @endif
                   @if(!empty($orderDetail->how_did_you_hear))
                     <div style="font-size: 13px; color: #475569; background: #ffffff; padding: 6px 14px; border-radius: 6px; border: 1px solid #e2e8f0; max-width: 600px;">
                       <strong style="color: #1e293b;"><i class="fas fa-bullhorn" style="margin-right: 5px; color: #16a34a;"></i>How did you hear about us:</strong>

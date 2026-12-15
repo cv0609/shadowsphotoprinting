@@ -125,6 +125,15 @@
   
 
   <td data-title="total">{{ $order->total }}</td>
+  <td data-title="customer-type">
+      @if($order->customer_type === 'Returning')
+          <span class="badge badge-info" style="background:#0ea5e9;color:#fff;padding:4px 8px;border-radius:4px;">Returning</span>
+      @elseif($order->customer_type === 'New')
+          <span class="badge badge-success" style="background:#16a34a;color:#fff;padding:4px 8px;border-radius:4px;">New</span>
+      @else
+          -
+      @endif
+  </td>
   <td data-title="discovery-source">{{ $order->how_did_you_hear ?: '-' }}</td>
   <td data-title="zip">
       <a href="{{ route('download-order-zip', ['order_id' => $order->id]) }}" data-id="{{$order->id}}" class="order-zip">order_{{$order->order_number}}.zip</a>

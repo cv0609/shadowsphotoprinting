@@ -533,6 +533,15 @@ class PaymentController extends Controller
         
 
 
+        $customerEmailForCheck = strtolower(trim((string) ($order_address['email'] ?? (Auth::user()->email ?? ''))));
+        $customerType = 'New';
+        if ($customerEmailForCheck !== '') {
+            $hasOrderedBefore = OrderBillingDetails::whereRaw('LOWER(TRIM(email)) = ?', [$customerEmailForCheck])->exists();
+            if ($hasOrderedBefore) {
+                $customerType = 'Returning';
+            }
+        }
+
         $order = Order::create([
             'user_id' => isset(Auth::user()->id) ? Auth::user()->id : null,
             'user_session_id' => isset(Auth::user()->id) ? null : $session_id,
@@ -564,6 +573,7 @@ class PaymentController extends Controller
             'order_status' => "0",
             'order_type' => $order_type,
             'how_did_you_hear' => $how_did_you_hear,
+            'customer_type' => $customerType,
             'shopping_country_id' => $cart->shipping_country_id ?? null
         ]);
 

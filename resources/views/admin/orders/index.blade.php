@@ -197,6 +197,11 @@
                 <div class="serach-bar-range">
                     <input type="text" name="search" id="order-search" placeholder="Search order, username, country, coupon, referral"><span><i class="fa fa-search"></i></span>
                 </div>
+                <div>
+                    <a href="{{ route('orders.export') }}" id="export-orders-btn" class="btn btn-success btn-sm" style="margin-left: 8px; padding: 7px 14px; font-weight: 600;">
+                        <i class="fa fa-download"></i> Export CSV
+                    </a>
+                </div>
             </div>
         </div>
 
@@ -236,6 +241,7 @@
                                     <th>Billing</th>
                                     <th>Ship to</th>
                                     <th>Total</th>
+                                    <th>Customer Type</th>
                                     <th>Discovery Source</th>
                                     <th>Download zip</th>
                                 </tr>
@@ -368,6 +374,15 @@
                                     
 
                                     <td data-title="total">{{ $order->total }}</td>
+                                    <td data-title="customer-type">
+                                        @if($order->customer_type === 'Returning')
+                                            <span class="badge badge-info" style="background:#0ea5e9;color:#fff;padding:4px 8px;border-radius:4px;">Returning</span>
+                                        @elseif($order->customer_type === 'New')
+                                            <span class="badge badge-success" style="background:#16a34a;color:#fff;padding:4px 8px;border-radius:4px;">New</span>
+                                        @else
+                                            -
+                                        @endif
+                                    </td>
                                     <td data-title="discovery-source">{{ $order->how_did_you_hear ?: '-' }}</td>
                                     <td data-title="zip">
                                         <a href="{{ route('download-order-zip', ['order_id' => $order->id]) }}" data-id="{{$order->id}}" class="order-zip">order_{{$order->order_number}}.zip</a>
@@ -481,11 +496,11 @@
                 if (data && String(data).trim() !== '') {
                     $("#main-tbody").html(data);
                 } else {
-                    $("#main-tbody").html("<tr><td colspan='9'><p class='text-center'>No any data found!</p></td></tr>");
+                    $("#main-tbody").html("<tr><td colspan='11'><p class='text-center'>No any data found!</p></td></tr>");
                 }
             },
             error: function () {
-                $("#main-tbody").html("<tr><td colspan='9'><p class='text-center'>Something went wrong. Please try again.</p></td></tr>");
+                $("#main-tbody").html("<tr><td colspan='11'><p class='text-center'>Something went wrong. Please try again.</p></td></tr>");
             }
         });
     }
@@ -526,10 +541,23 @@
                 if (data && String(data).trim() !== '') {
                     $("#main-tbody").html(data);
                 } else {
-                    $("#main-tbody").html("<tr><td colspan='9'><p class='text-center'>No any data found!</p></td></tr>");
+                    $("#main-tbody").html("<tr><td colspan='11'><p class='text-center'>No any data found!</p></td></tr>");
                 }
             }
         });
+    });
+
+    $('#export-orders-btn').on('click', function (e) {
+        e.preventDefault();
+        const params = new URLSearchParams();
+        const q = ($('#order-search').val() || '').trim();
+        if (q !== '') params.set('query', q);
+        const range = typeof getActiveDateRange === 'function' ? getActiveDateRange() : {};
+        if (range.start_date) params.set('start_date', range.start_date);
+        if (range.end_date) params.set('end_date', range.end_date);
+        const baseUrl = $(this).attr('href');
+        const qs = params.toString();
+        window.location.href = qs ? (baseUrl + '?' + qs) : baseUrl;
     });
 
 </script>

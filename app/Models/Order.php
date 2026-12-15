@@ -35,6 +35,7 @@ class Order extends Model
         'payment_method',
         'order_type',
         'how_did_you_hear',
+        'customer_type',
         'shopping_country_id'
     ];
 
