@@ -331,15 +331,16 @@ Route::get('/promotion-detail/{slug}', function ($slug) {
         str_contains($decoded, '{') ||
         str_contains($decoded, '}')
     ) {
-        return redirect('/', 301);
+        return redirect()->away(request()->getSchemeAndHttpHost() . '/', 301);
     }
     return app(BasePagesController::class)->promotionDetail($slug);
 })->where('slug', '.*')->name('promotion-detail');
 
 // Redirect legacy /index.php/... URLs
 Route::any('/index.php/{any?}', function ($any = null) {
+    $rootUrl = request()->getSchemeAndHttpHost() . '/';
     if (empty($any)) {
-        return redirect('/', 301);
+        return redirect()->away($rootUrl, 301);
     }
     $decoded = urldecode($any);
     if (
@@ -348,9 +349,9 @@ Route::any('/index.php/{any?}', function ($any = null) {
         str_contains($decoded, '{') ||
         str_contains($decoded, '}')
     ) {
-        return redirect('/', 301);
+        return redirect()->away($rootUrl, 301);
     }
-    return redirect('/' . $any, 301);
+    return redirect()->away($rootUrl . ltrim($any, '/'), 301);
 })->where('any', '.*');
 
 Route::middleware(['myAccount'])->group(function () {
