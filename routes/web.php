@@ -555,6 +555,20 @@ Route::get('/shop-upload-image', function () {
     return redirect('/shop', 301);
 });
 
+// GET-only 301 redirects for crawled POST endpoints & bot/legacy URLs (preserves POST routes)
+$redirectRoot = function () {
+    return redirect()->away(request()->getSchemeAndHttpHost() . '/', 301);
+};
+Route::get('/august-promotion/send-email', $redirectRoot);
+Route::get('/user-login', $redirectRoot);
+Route::get('/user-register', $redirectRoot);
+Route::get('/add-to-cart', $redirectRoot);
+Route::get('/check-gift-card-coupon', $redirectRoot);
+Route::get('/ProfessionalPhotoPrintingDeliveredAustralia-Wide', $redirectRoot);
+Route::get('/roverclk/{any?}', $redirectRoot)->where('any', '.*');
+Route::get('/roverimp/{any?}', $redirectRoot)->where('any', '.*');
+Route::get('/{gt}', $redirectRoot)->where('gt', '(>|%3E|%3e)');
+
 Route::get('/more-info', [BasePagesController::class, 'moreInfo'])->name('more-info');
 Route::get('/faqs', [BasePagesController::class, 'accordion'])->name('faqs');
 Route::permanentRedirect('/faq', '/faqs');
