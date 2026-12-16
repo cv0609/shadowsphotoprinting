@@ -124,6 +124,7 @@ const el = {
   borderCheckbox: document.getElementById('borderCheckbox'),
   canvasEdgeGroup: document.getElementById('canvasEdgeGroup'),
   canvasEdgeSelect: document.getElementById('canvasEdgeSelect'),
+  canvasEdgeButtons: document.getElementById('canvasEdgeButtons'),
   canvasEdgeDesc: document.getElementById('canvasEdgeDesc'),
   btnApplyAll: document.getElementById('btnApplyAll'),
   applyAllFeedback: document.getElementById('applyAllFeedback'),
@@ -294,12 +295,43 @@ function populateCategories() {
 }
 
 function populateCanvasEdges() {
-  el.canvasEdgeSelect.innerHTML = '';
+  if (el.canvasEdgeSelect) el.canvasEdgeSelect.innerHTML = '';
+  if (el.canvasEdgeButtons) el.canvasEdgeButtons.innerHTML = '';
+
+  const swatchMap = {
+    gallery_wrap: 'linear-gradient(135deg, #69794E, #FFC205)',
+    mirror_edge: 'linear-gradient(135deg, #64748b, #cbd5e1)',
+    white_edge: '#ffffff',
+    black_edge: '#111111'
+  };
+
   for (const edge of state.catalog.canvasSettings.edgeStyles) {
-    const opt = document.createElement('option');
-    opt.value = edge.id;
-    opt.textContent = edge.label;
-    el.canvasEdgeSelect.appendChild(opt);
+    if (el.canvasEdgeSelect) {
+      const opt = document.createElement('option');
+      opt.value = edge.id;
+      opt.textContent = edge.label;
+      el.canvasEdgeSelect.appendChild(opt);
+    }
+    if (el.canvasEdgeButtons) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'dyp-edge-btn';
+      btn.dataset.edgeId = edge.id;
+      const swatch = document.createElement('span');
+      swatch.className = 'dyp-edge-swatch';
+      swatch.style.background = swatchMap[edge.id] || '#94a3b8';
+      btn.appendChild(swatch);
+      btn.appendChild(document.createTextNode(edge.label));
+      btn.addEventListener('click', () => {
+        if (el.canvasEdgeSelect) el.canvasEdgeSelect.value = edge.id;
+        const item = getActiveItem();
+        if (!item) return;
+        item.canvasEdge = edge.id;
+        updateCanvasEdgeDescription();
+        if (state.viewMode === '3d') render3dIfActive();
+      });
+      el.canvasEdgeButtons.appendChild(btn);
+    }
   }
 }
 
@@ -1376,10 +1408,16 @@ function syncControlsFromActiveItem() {
 }
 
 function updateCanvasEdgeDescription() {
+  const activeId = el.canvasEdgeSelect?.value || 'gallery_wrap';
   const edge = state.catalog.canvasSettings.edgeStyles.find(
-    (e) => e.id === el.canvasEdgeSelect.value
+    (e) => e.id === activeId
   );
-  el.canvasEdgeDesc.textContent = edge?.description || '';
+  if (el.canvasEdgeDesc) el.canvasEdgeDesc.textContent = edge?.description || '';
+  if (el.canvasEdgeButtons) {
+    el.canvasEdgeButtons.querySelectorAll('.dyp-edge-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.edgeId === activeId);
+    });
+  }
 }
 
 function refreshActiveItemDisplay() {

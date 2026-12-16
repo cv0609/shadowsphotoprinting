@@ -159,6 +159,14 @@
 
         <!-- 3D Canvas Viewport (shown when Canvas category + 3D tab active) -->
         <div id="canvas3dWrapper" class="canvas3d-wrapper hidden">
+          <div id="canvasEdgeGroup" class="dyp-canvas-edge-bar hidden">
+            <div class="dyp-edge-bar-header">
+              <span class="dyp-edge-bar-title">Canvas Edge / Border Style (38 mm sides):</span>
+              <small id="canvasEdgeDesc" class="dyp-edge-bar-desc"></small>
+            </div>
+            <div id="canvasEdgeButtons" class="dyp-edge-btn-group" role="group" aria-label="Canvas edge style"></div>
+            <select id="canvasEdgeSelect" class="hidden" aria-hidden="true"></select>
+          </div>
           <div id="canvas3dScene" class="canvas3d-scene">
             <div id="canvas3dBox" class="canvas3d-box">
               <div class="c3d-face c3d-front"><img id="c3dFrontImg" alt="3D Canvas Front" draggable="false" /></div>
@@ -279,12 +287,6 @@
               </thead>
               <tbody id="productsTableBody"></tbody>
             </table>
-          </div>
-
-          <div id="canvasEdgeGroup" class="form-group hidden" style="margin-top: 10px;">
-            <label for="canvasEdgeSelect">Canvas Edge Style (38 mm sides)</label>
-            <select id="canvasEdgeSelect"></select>
-            <small id="canvasEdgeDesc" class="dyp-light-muted"></small>
           </div>
         </div>
 
