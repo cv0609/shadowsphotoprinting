@@ -119,11 +119,6 @@ $signature = hash_hmac('sha256', base64_encode($policy), $ksigning);
                             <div class="order-option-actions">
                                 <a id="dypSelectFilesBtn" href="javascript:;" class="button dyp-card-btn">Select images</a>
                                 <a id="dypUploadFilesBtn" href="javascript:;" class="button dyp-card-btn" style="display: none;">Upload images</a>
-                                @if(Session::has('temImages') && count(Session::get('temImages')) > 0)
-                                    <a href="{{ route('design-your-prints') }}" class="button dyp-card-btn" style="background-color: #FFC205; color: #111111;">
-                                        Continue ({{ count(Session::get('temImages')) }} uploaded)
-                                    </a>
-                                @endif
                             </div>
                             <div class="fupload-loading" style="visibility: hidden;">
                                 <div class="dyp-fupload-processing" style="display: none; color: #F5F5F2">Processing images...</div>

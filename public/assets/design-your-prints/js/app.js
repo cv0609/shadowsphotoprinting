@@ -1144,7 +1144,21 @@ function bindEvents() {
     return true;
   };
 
+  let isAddingToCart = false;
+  const setAddCartLoading = (loading) => {
+    const btns = [el.btnPanelAddToCart, el.btnAddToCart, el.btnStickyAddToCart].filter(Boolean);
+    btns.forEach((btn) => {
+      btn.disabled = loading;
+    });
+    if (el.btnPanelAddToCart) {
+      el.btnPanelAddToCart.innerHTML = loading
+        ? '<span class="dyp-btn-spinner" aria-hidden="true"></span> ADDING TO CART...'
+        : 'ADD TO CART';
+    }
+  };
+
   const handleAddAllToCart = async () => {
+    if (isAddingToCart) return;
     if (getSelectedPhotosCount() === 0) {
       showToast('Please select an image', true);
       alert('Please select an image');
@@ -1157,32 +1171,48 @@ function bindEvents() {
       return;
     }
     if (!validatePackageRestrictions()) return;
-    const result = await addToCart(payload, state.items);
-    if (result?.ok) {
-      state.sharedSizesQty = {};
-      renderProductsTable();
-      updateSummaryAndTotals();
-      renderThumbnails();
-      showToast(result.message || 'Items added to cart successfully!');
-      alert(result.message || 'Items added to cart successfully!');
-      window.location.reload();
-    } else if (result?.countryConflict) {
-      showCountryConflictModal(result.message, async () => {
-        const clearRes = await fetch('/clear-cart', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json',
-            'X-CSRF-TOKEN': window.DYP_CSRF_TOKEN || ''
-          },
-          body: JSON.stringify({})
+
+    isAddingToCart = true;
+    setAddCartLoading(true);
+    let succeeded = false;
+    try {
+      const result = await addToCart(payload, state.items);
+      if (result?.ok) {
+        succeeded = true;
+        state.sharedSizesQty = {};
+        renderProductsTable();
+        updateSummaryAndTotals();
+        renderThumbnails();
+        setAddCartLoading(false);
+        showToast(result.message || 'Items added to cart successfully!');
+        setTimeout(() => {
+          window.location.reload();
+        }, 1600);
+      } else if (result?.countryConflict) {
+        isAddingToCart = false;
+        setAddCartLoading(false);
+        showCountryConflictModal(result.message, async () => {
+          const clearRes = await fetch('/clear-cart', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+              'X-CSRF-TOKEN': window.DYP_CSRF_TOKEN || ''
+            },
+            body: JSON.stringify({})
+          });
+          if (!clearRes.ok) throw new Error('Clear failed');
+          await handleAddAllToCart();
         });
-        if (!clearRes.ok) throw new Error('Clear failed');
-        await handleAddAllToCart();
-      });
-    } else {
-      showToast(result?.message || 'Unable to add items to cart.', true);
-      alert(result?.message || 'Unable to add items to cart.');
+      } else {
+        showToast(result?.message || 'Unable to add items to cart.', true);
+        alert(result?.message || 'Unable to add items to cart.');
+      }
+    } finally {
+      if (!succeeded) {
+        isAddingToCart = false;
+        setAddCartLoading(false);
+      }
     }
   };
   el.btnAddToCart?.addEventListener('click', handleAddAllToCart);

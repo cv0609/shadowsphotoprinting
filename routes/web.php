@@ -735,22 +735,13 @@ Route::post('/design-your-prints/upload-temp', function (\Illuminate\Http\Reques
         return response()->json(['error' => true, 'message' => 'No images received.'], 422);
     }
 
-    $destDir = public_path('temp_images');
-    if (!\Illuminate\Support\Facades\File::exists($destDir)) {
-        \Illuminate\Support\Facades\File::makeDirectory($destDir, 0755, true);
-    }
-
     $temImagesStore = \Illuminate\Support\Facades\Session::get('temImages', []);
     $saved = [];
-    $timePrefix = date('Y-m-d-H-i-s') . '-' . substr((string) microtime(true), -4);
 
-    foreach ($uploadedFiles as $idx => $file) {
+    foreach ($uploadedFiles as $file) {
         if (!$file || !$file->isValid()) continue;
         $origClientName = $file->getClientOriginalName();
-        $safeName = preg_replace('/[^A-Za-z0-9._-]/', '_', $origClientName);
-        $fileName = $timePrefix . '-' . $idx . '-' . $safeName;
-        $file->move($destDir, $fileName);
-        $url = asset('temp_images/' . $fileName);
+        $url = \App\Services\S3UploadService::uploadUploadedFile($file, 'dyp-upload');
 
         $temImagesStore[] = $url;
         $saved[] = [
@@ -814,21 +805,12 @@ Route::post('/design-your-prints/add-to-cart', function (\Illuminate\Http\Reques
         return response()->json(['error' => true, 'message' => 'Please select at least 1 product quantity to add to cart.'], 422);
     }
 
-    $destDir = public_path('temp_images');
-    if (!\Illuminate\Support\Facades\File::exists($destDir)) {
-        \Illuminate\Support\Facades\File::makeDirectory($destDir, 0755, true);
-    }
-
     $savedUrls = [];
     $uploadedFiles = $request->file('files', []);
-    $timePrefix = date('Y-m-d-H-i-s') . '-' . substr((string) microtime(true), -4);
 
     foreach ($uploadedFiles as $fileKey => $file) {
         if (!$file || !$file->isValid()) continue;
-        $origName = preg_replace('/[^A-Za-z0-9._-]/', '_', $file->getClientOriginalName());
-        $fileName = $timePrefix . '-' . $fileKey . '-' . $origName;
-        $file->move($destDir, $fileName);
-        $savedUrls[$fileKey] = asset('temp_images/' . $fileName);
+        $savedUrls[$fileKey] = \App\Services\S3UploadService::uploadUploadedFile($file, 'dyp-cropped');
     }
 
     // Group cart_items by uploaded image (preferring already-saved temp image URL)
