@@ -1,6 +1,6 @@
 @php
-   $PageDataService = app(App\Services\PageDataService::class);
-   $index = $PageDataService->dashboard_index();
+$PageDataService = app(App\Services\PageDataService::class);
+$index = $PageDataService->dashboard_index();
 @endphp
 <meta charset="utf-8">
 <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -10,20 +10,34 @@
    window.dataLayer = window.dataLayer || [];
    window.dypPushEcommerce = function(eventName, ecommerceData) {
       window.dataLayer = window.dataLayer || [];
-      window.dataLayer.push({ ecommerce: null });
-      window.dataLayer.push({ event: eventName, ecommerce: ecommerceData });
+      window.dataLayer.push({
+         ecommerce: null
+      });
+      window.dataLayer.push({
+         event: eventName,
+         ecommerce: ecommerceData
+      });
    };
-   (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-   new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-   j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-   'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-   })(window,document,'script','dataLayer','GTM-TC2ZRBMT');
+   (function(w, d, s, l, i) {
+      w[l] = w[l] || [];
+      w[l].push({
+         'gtm.start': new Date().getTime(),
+         event: 'gtm.js'
+      });
+      var f = d.getElementsByTagName(s)[0],
+         j = d.createElement(s),
+         dl = l != 'dataLayer' ? '&l=' + l : '';
+      j.async = true;
+      j.src =
+         'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
+      f.parentNode.insertBefore(j, f);
+   })(window, document, 'script', 'dataLayer', 'GTM-TC2ZRBMT');
 </script>
 <!-- End Google Tag Manager -->
 <meta name='robots' content='{{$index=='1' ? config('constant.dashboard_index.on') : config('constant.dashboard_index.off')}}' />
 <meta name="google-site-verification" content="QscuU-oHKOGqK2i0FisB3Hzy7Teuqry8iBl2TaWjFyM" />
 <title>{!! html_entity_decode(ucfirst($page_content['meta_title'] ?? '') ?: 'Default Title', ENT_QUOTES, 'UTF-8') !!}</title>
-<meta name="description" content="{!! str_replace('"', '&quot;', html_entity_decode($page_content['meta_description'] ?? 'Default Description', ENT_QUOTES, 'UTF-8')) !!}">
+<meta name="description" content="{!! str_replace('"', ' &quot;', html_entity_decode($page_content['meta_description'] ?? 'Default Description' , ENT_QUOTES, 'UTF-8' )) !!}">
 <link rel="icon" href="{{asset('assets/images/favicon.jpg') }}" type="image/x-icon">
 
 <link rel="canonical" href="{{ request()->url() }}{{ request()->getQueryString() ? '?' . request()->getQueryString() : '' }}" />
@@ -55,7 +69,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <link rel="stylesheet" href="{{ asset('assets/css/aos.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/css/brand.css') }}?v=4">
-<link rel="stylesheet" href="{{ asset('assets/css/style.css') }}?v=32">
+<link rel="stylesheet" href="{{ asset('assets/css/style.css') }}?v=33">
 <link rel="stylesheet" href="{{ asset('assets/css/responsive.css') }}?v=6">
 <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.1.0-beta.1/css/select2.min.css" rel="stylesheet" />
 <script src="https://js.stripe.com/v3/"></script>
@@ -66,11 +80,7 @@
       width="1"
       style="display:none"
       alt="fbpx"
-      src="https://www.facebook.com/tr?id=3392352141053321&ev=PageView&noscript=1"
-   />
+      src="https://www.facebook.com/tr?id=3392352141053321&ev=PageView&noscript=1" />
 </noscript>
 
 @include('front-end.layout.schema')
-
-
-
