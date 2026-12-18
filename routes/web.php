@@ -570,6 +570,17 @@ Route::get('/roverimp/{any?}', $redirectRoot)->where('any', '.*');
 Route::get('/{gt}', $redirectRoot)->where('gt', '(>|%3E|%3e)');
 
 Route::get('/more-info', [BasePagesController::class, 'moreInfo'])->name('more-info');
+Route::get('/photo-printing-guide', function () {
+    $page_info = \App\Models\Page::where('slug', 'fun-facts')->with('pageSections')->first();
+    $page_content = ($page_info && !empty($page_info->pageSections))
+        ? json_decode($page_info->pageSections['content'], true)
+        : [];
+    $page_content['slug'] = 'fun-facts';
+    $page_content['meta_title'] = 'Photo Printing Guide | Shadows Affordable Memories';
+    $page_content['meta_description'] = $page_content['meta_description'] ?? 'Helpful advice on preparing your photographs for printing, colour profiles, resolution, cropping, white borders and scrapbook pages.';
+    return view('front-end.fun-facts', compact('page_content', 'page_info'));
+})->name('photo-printing-guide');
+Route::permanentRedirect('/fun-facts', '/photo-printing-guide');
 Route::get('/faqs', [BasePagesController::class, 'accordion'])->name('faqs');
 Route::permanentRedirect('/faq', '/faqs');
 

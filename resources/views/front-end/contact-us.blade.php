@@ -15,7 +15,7 @@
         <div class="shipping-wrapper">
 
          <div class="panel-grid-cell contact-page-panel">
-            <div class="panel-widget shipping-contact-info">
+            <div class="panel-widget shipping-contact-info" id="shipping-delivery">
                 <h2>🚚 Flat-Rate Shipping Across Australia</h2>
                 <p class="subtitle">Wherever you are, we’re here to get your prints to you safely and simply. <br>
                 Choose Standard or Express Post and let us do the rest.</p>
@@ -47,7 +47,7 @@
             </div>
 
             <div class="panel-grid-cell contact-page-panel">
-                <div class="panel-widget shipping-contact-info">
+                <div class="panel-widget shipping-contact-info" id="refunds-reprints">
                     <!-- <h2>{{ $page_content['policy_refund_title'] }} </h2> -->
                     <h2>🔄Refunds & Reprints</h2>
                     <!-- {!! $page_content['policy_refund_description'] !!} -->

@@ -38,16 +38,22 @@ $ProductCategoriesForBulk = $PageDataService->getProductCategoriesForBulk();
                 <div class="col-lg-6">
                     <div class="entry-text">
                         <div class="widget-title">
-                            <h1>{{ $page_content['title'] }}</h1>
+                            <h1>Welcome to Shadows Affordable Memories</h1>
+                            <p style="color:#FFC205; font-weight:700; font-size:18px; margin-bottom:10px;">A place for moments, memories, and makers</p>
                             <div class="textwidget">
-                                {!! $page_content['description'] !!}
+                                <p>Here at <strong>Shadows Affordable Memories</strong>, we’re a small family-owned and operated business based in the little country town of Glenreagh, NSW.</p>
+                                <p>We provide affordable, professional photo printing for families, photographers, scrapbookers and memory keepers throughout Australia and New Zealand.</p>
+                                <p>We personally check your images before printing, and if we notice anything that may affect the quality of your finished prints, we’ll get in touch with you.</p>
+                                <p>We respect the work you’ve created, which is why we don’t automatically edit, enhance or adjust your images.</p>
+                                <p>All our printing is completed in-house, including our canvas prints, which are individually printed, stretched and finished by hand.</p>
+                                <p><strong>Our standard processing time is 1–4 business days, with delivery times additional.</strong></p>
                             </div>
                         </div>
                         <div class="so-widget-sow-button">
-                            <a href="{{ url('shop') }}">{{ $page_content['shop_now'] }}</a>
+                            <a href="{{ url('shop') }}">{{ $page_content['shop_now'] ?? 'SHOP NOW' }}</a>
                         </div>
                         <div class="afterpay-4-payment">
-                            <span>Always interest-free, when you pay it in 4 installment.</span>
+                            <span>Afterpay &ndash; Always interest-free when you pay in four instalments.</span>
                             <div class="after-pay-modal afterpayButton">
                                 <svg xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" width="98" height="36" class="compact-badge-logo" viewBox="0 0 100 21">
                                     <path class="afterpay-logo-badge-background" fill="#e4ead8" d="M89.85 20.92h-78.9a10.42 10.42 0 110-20.82h78.89a10.42 10.42 0 010 20.83v-.01z"></path>
@@ -69,78 +75,128 @@ $ProductCategoriesForBulk = $PageDataService->getProductCategoriesForBulk();
                 </div>
             </div> <!-- End of row -->
             <div class="row textwidget" style="padding-top: 31px;">
-                <!-- Add row here -->
-                {!! $page_content['about_description'] !!}
-                <div class="col-lg-12" style="margin-top: 20px;">
-                    <h3 style="color:#FFC205;">{{ $page_content['photographers_camera_clubs_title'] ?? 'For Photographers & Camera Clubs' }}</h3>
-                    <p>{!! nl2br(e($page_content['photographers_camera_clubs_description'] ?? "Printed by photographers who understand photography.\n\nWhether you’re a professional photographer, part of a camera club, or building your portfolio, we’re here to support your work.\n\nWe know how important colour, detail, and consistency are — which is why every image is carefully checked and printed with precision.")) !!}</p>
-                    <div style="margin:14px 0; max-width:460px; border:1px solid rgba(255,194,5,.45); border-radius:10px; padding:12px 14px; background:rgba(255,194,5,.08);">
-                        <!-- <p style="margin:0; color:#F5F5F2; font-weight:600;">&#10003; No auto-corrections</p>
-                        <p style="margin:4px 0 0 0; color:#F5F5F2; font-weight:600;">&#10003; No unwanted adjustments</p>
-                        <p style="margin:4px 0 0 0; color:#F5F5F2; font-weight:600;">&#10003; Just your work, printed as you created it</p> -->
-
-                        <ul style="list-style: disc; color: #F5F5F2; padding-left: 10px;">
-                            <li><p style="margin:0; color:#F5F5F2; ">No auto-corrections</p></li>
-                            <li><p style="margin:4px 0 0 0; color:#F5F5F2; ">No unwanted adjustments</p></li>
-                            <li><p style="margin:4px 0 0 0; color:#F5F5F2; ">Just your work, printed as you created it</p></li>
-                        </ul>
+                <!-- Meet the Shadows Family -->
+                <div class="col-lg-12" style="margin-bottom: 20px;">
+                    <h3 style="color:#FFC205;">Meet the Shadows Family</h3>
+                    <p>Hello, we’re Terri and Alysha, the friendly faces behind <strong>Shadows Affordable Memories</strong>.</p>
+                    <p>Our journey began in 2022 with Shadows Photo Printing and a simple goal of making quality photo printing affordable for everyone.</p>
+                    <p>Since then, our little family business has grown to include our Community Art, History &amp; Creative Gallery in Glenreagh, NSW.</p>
+                    <p>And of course, there’s <strong>Joblin</strong>, our Australian Bulldog, who seems to think she’s running the business!</p>
+                    <p><strong>Terri, Alysha &amp; Joblin &mdash; The Shadows Family</strong></p>
+                    <div class="so-widget-sow-button" style="margin-top: 10px;">
+                        <a href="{{ url('more-info') }}">LEARN MORE ABOUT US</a>
                     </div>
-                    
-                    <p>
-                        {!! nl2br(str_replace(
-                            'Because your work deserves to be printed with care — and done properly.',
-                            '<strong>Because your work deserves to be printed with care — and done properly.</strong>',
-                            $page_content['photographers_camera_clubs_footer'] ?? "From single prints to bulk orders, you can trust that your images will be handled with care, respect, and understanding.\n\nBecause your work deserves to be printed with care — and done properly.\n\nAsk us about our <span style='color:#FFC205;'>Shadows Pro Circle</span> — a simple way to earn Shutter Bucks, receive exclusive offers, and be part of our growing photography community."
-                        )) !!}
-                    </p>
-                    <!-- <p style="font-weight:700; margin-top:8px;">Because your work deserves to be printed with care — and done properly.</p>
-                    <p style="font-weight:700;">Ask us about our Shadows Pro Circle — a simple way to earn Shutter Bucks, receive exclusive offers, and be part of our growing photography community.</p> -->
                 </div>
-                <div class="col-lg-12" style="margin-top: 20px;">
-                    <h3 style="color:#FFC205;">{{ $page_content['scrapbookers_memory_keepers_title'] ?? 'For Scrapbookers & Memory Keepers' }}</h3>
-                    <p>{!! nl2br(e($page_content['scrapbookers_memory_keepers_description'] ?? "Because the little details matter.\n\nWhether you’re creating albums for your family, preserving milestones, or documenting everyday life, we’re here to help you bring your pages together beautifully.\n\nWe understand how important it is that your prints:")) !!}</p>
-                    <div style="margin:14px 0; max-width:460px; border:1px solid rgba(255,194,5,.45); border-radius:10px; padding:12px 14px; background:rgba(255,194,5,.08);">
-                        <!-- <p style="margin:0; color:#F5F5F2; font-weight:600;">&#10003; Match your layouts</p>
-                        <p style="margin:4px 0 0 0; color:#F5F5F2; font-weight:600;">&#10003; Hold their colour</p>
-                        <p style="margin:4px 0 0 0; color:#F5F5F2; font-weight:600;">&#10003; Feel right when placed on the page</p> -->
 
-                        <ul style="list-style: disc; color: #F5F5F2; padding-left: 10px;">
-                            <li><p style="margin:0; color:#F5F5F2; ">Match your layouts</p></li>
-                            <li><p style="margin:4px 0 0 0; color:#F5F5F2; ">Hold their colour</p></li>
-                            <li><p style="margin:4px 0 0 0; color:#F5F5F2; ">Feel right when placed on the page</p></li>
+                <!-- Design Your Prints -->
+                <div class="col-lg-12" style="margin-top: 14px; border: 1px solid rgba(255, 194, 5, .45); border-radius: 10px; padding: 18px 20px; background: rgba(255, 194, 5, .06);">
+                    <h3 style="color:#FFC205;">Design Your Prints</h3>
+                    <p style="font-weight: 600;">Check your photographs before you order.</p>
+                    <p>Our Design Your Prints feature allows you to upload, crop and preview your photographs before placing your order.</p>
+                    <ul style="list-style: disc; color: #F5F5F2; padding-left: 20px; margin-bottom: 12px;">
+                        <li><p style="margin:0; color:#F5F5F2;">Automatic image resolution and aspect ratio checks</p></li>
+                        <li><p style="margin:4px 0 0; color:#F5F5F2;">Individual photograph quality ratings</p></li>
+                        <li><p style="margin:4px 0 0; color:#F5F5F2;">Low-resolution warnings</p></li>
+                        <li><p style="margin:4px 0 0; color:#F5F5F2;">Crop and adjust your photographs</p></li>
+                        <li><p style="margin:4px 0 0; color:#F5F5F2;">Interactive 3D canvas previews</p></li>
+                    </ul>
+                    <p>For helpful advice on preparing your photographs, visit our <a href="{{ url('photo-printing-guide') }}" style="color:#FFC205; text-decoration:underline; font-weight:600;">Photo Printing Guide</a>.</p>
+                    <div class="so-widget-sow-button" style="margin-top: 10px;">
+                        <a href="{{ route('design-your-prints') }}">DESIGN YOUR PRINTS</a>
+                    </div>
+                </div>
+
+                <!-- For Photographers & Camera Clubs -->
+                <div class="col-lg-12" style="margin-top: 24px;">
+                    <h3 style="color:#FFC205;">For Photographers &amp; Camera Clubs</h3>
+                    <p style="font-weight:600;">Printed by photographers who understand photography.</p>
+                    <p>We understand the time, patience and effort that goes into capturing and editing your photographs.</p>
+                    <p>Our <strong>Epson SureLab D3000 and D860</strong> photographic printers have been professionally calibrated, and our printing software automatically applies the appropriate ICC colour profile to help achieve accurate and consistent colour reproduction.</p>
+                    <div style="margin:14px 0; max-width:460px; border:1px solid rgba(255,194,5,.45); border-radius:10px; padding:12px 14px; background:rgba(255,194,5,.08);">
+                        <ul style="list-style: disc; color: #F5F5F2; padding-left: 14px; margin:0;">
+                            <li><p style="margin:0; color:#F5F5F2;">Professional lustre photographic paper</p></li>
+                            <li><p style="margin:4px 0 0; color:#F5F5F2;">No automatic image corrections or enhancements</p></li>
+                            <li><p style="margin:4px 0 0; color:#F5F5F2;">No automatic image upscaling</p></li>
+                            <li><p style="margin:4px 0 0; color:#F5F5F2;">Automatic bulk discounts</p></li>
                         </ul>
                     </div>
-                    <p>{!! nl2br(e($page_content['scrapbookers_memory_keepers_footer'] ?? "That’s why every image is carefully checked and printed with care — so your scrapbook pages look just the way you imagined them.\n\nFrom single pages to full albums, your prints are handled with the same attention and respect as if they were our own.")) !!}</p>
+                    <p>For more information about our printing process, colour management and preparing your photographs, visit our <a href="{{ url('photo-printing-guide') }}" style="color:#FFC205; text-decoration:underline; font-weight:600;">Photo Printing Guide</a>.</p>
+                    <p>Ask us about our <a href="{{ route('shadows-pro-circle') }}" style="color:#FFC205; text-decoration:underline; font-weight:600;">Shadows Pro Circle</a> and how you can earn Shutter Bucks and receive exclusive offers.</p>
+                    <p><strong>Because your work deserves to be printed with care &mdash; and done properly.</strong></p>
+                </div>
+
+                <!-- For Scrapbookers & Memory Keepers -->
+                <div class="col-lg-12" style="margin-top: 22px;">
+                    <h3 style="color:#FFC205;">For Scrapbookers &amp; Memory Keepers</h3>
+                    <p style="font-weight:600;">Because the little details matter.</p>
+                    <p>From choosing your photographs and writing your stories to selecting backgrounds, colours and embellishments, we understand how much time and creativity goes into every scrapbook page.</p>
+                    <p>We print your completed digital scrapbook layouts on professional lustre photographic paper, with no automatic image adjustments or enhancements.</p>
+                    <div style="margin:14px 0; max-width:460px; border:1px solid rgba(255,194,5,.45); border-radius:10px; padding:12px 14px; background:rgba(255,194,5,.08);">
+                        <ul style="list-style: disc; color: #F5F5F2; padding-left: 14px; margin:0;">
+                            <li><p style="margin:0; color:#F5F5F2;">6×8-inch scrapbook prints</p></li>
+                            <li><p style="margin:4px 0 0; color:#F5F5F2;">8×8-inch scrapbook prints</p></li>
+                            <li><p style="margin:4px 0 0; color:#F5F5F2;">9×12-inch scrapbook prints</p></li>
+                            <li><p style="margin:4px 0 0; color:#F5F5F2;">10×10-inch scrapbook prints</p></li>
+                            <li><p style="margin:4px 0 0; color:#F5F5F2;">12×12-inch scrapbook prints</p></li>
+                        </ul>
+                    </div>
+                    <p>From individual pages to complete album collections, we offer affordable printing with automatic bulk discounts of up to 20% on eligible orders.</p>
+                    <p>For help preparing your layouts, including recommended pixel dimensions and Canva settings, visit our <a href="{{ url('photo-printing-guide') }}" style="color:#FFC205; text-decoration:underline; font-weight:600;">Photo Printing Guide</a>.</p>
                     <p style="font-weight:700; margin-top:8px;">Because the stories you’re creating are worth keeping.</p>
                 </div>
-                <div class="col-lg-12 community-class" style="margin-top: 20px; border: 1px solid rgba(255, 194, 5, .45); border-radius: 10px; padding: 12px 14px; margin: 20px 20px 0 !important; max-width: 1090px;">
-                    <h3 style="color:#FFC205;">Professional Photo Printing with a Community Art, History &amp; Creative Gallery</h3>
-                    <p>At <strong>Shadows Affordable Memories</strong>, professional photo printing has always been at the heart of what we do. Helping preserve your memories with high-quality prints is, and always will be, our passion.</p>
-                    <p>Alongside our printing services, our welcoming Community Art, History &amp; Creative Gallery offers a place to browse and purchase local art, photography, handcrafted gifts and unique products.</p>
 
-                    <h3 style="color:#FFC205;">Celebrating the Memories, Creativity and History of Glenreagh</h3>
-                    <p>As you arrive, you’ll be welcomed by a mural that celebrates the history, heritage and heart of Glenreagh.</p>
-                    <p>Inspired and designed by the Shadows family, the mural was beautifully brought to life by talented local artist Honi Reifler, who is also part of the Glenreagh Memorial Museum. We worked alongside Honi and the museum to create this celebration of Glenreagh’s history.</p>
-                    <p>The artwork reflects our town’s rich timber heritage and honours the days when steam trains travelled through Glenreagh. Featuring our local steam train, affectionately known as Betty, and the Dorrigo tunnel, it captures a much-loved part of our local history.</p>
-                    <p>The mural also pays tribute to the inspiration behind our business—Shadow, our much-loved Staffy, whose name proudly lives on in Shadows Affordable Memories. Her love, loyalty and gentle spirit continue to inspire us every day and remind us why preserving life’s special moments is so important.</p>
-                    <p>For us, the mural is far more than artwork on the front of our shop. It connects our family’s story with the town we proudly call home.</p>
-                    <p>We hope you’ll take a moment to enjoy it, reflect on the stories it tells and create a few new memories of your own.</p>
+                <!-- Community Art, History & Creative Gallery -->
+                <div class="col-lg-12 community-class" style="margin-top: 20px; border: 1px solid rgba(255, 194, 5, .45); border-radius: 10px; padding: 16px 18px; margin: 20px 0 0 !important;">
+                    <h3 style="color:#FFC205;">Community Art, History &amp; Creative Gallery</h3>
+                    <p>Our little corner of Glenreagh is also home to our <strong>Community Art, History &amp; Creative Gallery</strong>.</p>
+                    <p>Discover original artwork, photography, handmade clothing, woodwork, leatherwork, handcrafted gifts and locally made creations from talented artists and makers.</p>
+                    <p>Every purchase supports the artists, creators and small businesses behind the items you find in our gallery.</p>
+                    <p>Whether you’re collecting your photographs, searching for a special gift or simply passing through, we’d love you to pop in and have a look around.</p>
 
-                    <h3 style="color:#FFC205;">Supporting Local Creativity</h3>
-                    <p>Our community is home to so many talented people, and we’re proud to provide a place where their work can be displayed, appreciated and purchased by locals and visitors.</p>
-                    <p>From original art and photography to handcrafted gifts and locally made creations, every piece tells its own story. Each purchase supports the artists, creators and small businesses behind the items you find here.</p>
-                    <p>Whether you’re collecting your latest photo prints, searching for a special gift, choosing a piece of local art to take home or simply browsing, we’d love you to pop in and have a look around.</p>
-
-                    <h3 style="color:#FFC205;">Are You a Local Artist or Creator?</h3>
-                    <p>If you’re a local artist, photographer, creator or maker looking for a place to display and sell your work, we’d love to hear from you. Please contact us to discuss displaying your work in our gallery.</p>
-                    <p>Shadows Affordable Memories is a welcoming community space where memories are preserved, creativity is celebrated and local history is honoured.</p>
+                    <h3 style="color:#FFC205; margin-top:16px;">Are You a Local Artist or Creator?</h3>
+                    <p>If you’re interested in displaying and selling your work in our gallery, we’d love to hear from you.</p>
+                    <div class="so-widget-sow-button" style="margin-top: 10px;">
+                        <a href="{{ url('contact-us') }}">CONTACT US</a>
+                    </div>
                 </div>
-                <div class="col-lg-12" style="margin-top: 22px;">
+
+                <!-- Helpful Tips, Real Advice & Inspiration -->
+                <div class="col-lg-12" style="margin-top: 24px;">
                     <h3 style="color:#FFC205;">Helpful Tips, Real Advice &amp; Inspiration</h3>
-                    <p>In addition to our printing services, we share helpful tips and simple advice to help you get the best results from your images.</p>
-                    <p>Visit our blog for articles like:<br><strong>“What is Bulk Printing and How Does it Benefit Photographers?”</strong></p>
-                    <p>Whether you’re printing for your family, your scrapbook, or your photography work, we’re here to help.</p>
-                    <p>Join our community of photographers, scrapbookers, and creatives by following us on social media — share your projects, get inspired, and stay updated on our latest offerings and promotions.</p>
+                    <p>Need help preparing your photographs for printing?</p>
+                    <p>Our <strong>Photo Printing Guide</strong> provides helpful information about image quality, print sizes, colour management, cropping, white borders and preparing your scrapbook pages.</p>
+                    <p>You can also visit our <strong>Photography Blog</strong> for helpful articles and printing advice.</p>
+                    <div class="d-flex flex-wrap gap-2" style="margin-top: 10px;">
+                        <div class="so-widget-sow-button">
+                            <a href="{{ url('photo-printing-guide') }}">PHOTO PRINTING GUIDE</a>
+                        </div>
+                        <div class="so-widget-sow-button">
+                            <a href="{{ url('blogs') }}">PHOTOGRAPHY BLOG</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Discover Shadows Monthly & Stay Connected -->
+                <div class="col-lg-12" style="margin-top: 24px;">
+                    <h3 style="color:#FFC205;">Discover Shadows Monthly</h3>
+                    <p style="font-weight:600;">A little inspiration to get your memories printed.</p>
+                    <p>How many photographs do you have tucked away on your mobile phone, computer or hard drive? Each month, we share ideas and inspiration to help you turn those digital photographs into printed memories you can hold, share and enjoy.</p>
+                    <ul style="list-style: disc; color: #F5F5F2; padding-left: 20px; margin-bottom: 12px;">
+                        <li><p style="margin:0; color:#F5F5F2;">Creative ways to print and display your photographs</p></li>
+                        <li><p style="margin:4px 0 0; color:#F5F5F2;">Digital scrapbooking inspiration</p></li>
+                        <li><p style="margin:4px 0 0; color:#F5F5F2;">Helpful photography and printing tips</p></li>
+                        <li><p style="margin:4px 0 0; color:#F5F5F2;">Behind the scenes at Shadows</p></li>
+                        <li><p style="margin:4px 0 0; color:#F5F5F2;">Gallery and community news</p></li>
+                        <li><p style="margin:4px 0 0; color:#F5F5F2;">Joblin’s Corner &mdash; with Joblin, Mr Bojangles and Mack</p></li>
+                    </ul>
+                    <div class="so-widget-sow-button" style="margin-top: 10px;">
+                        <a href="{{ route('shadows-monthly') }}">READ SHADOWS MONTHLY</a>
+                    </div>
+                </div>
+
+                <div class="col-lg-12" style="margin-top: 24px;">
+                    <h3 style="color:#FFC205;">Stay Connected with the Shadows Family</h3>
+                    <p>Follow us on <a href="https://www.facebook.com/PhotoPrintingShadowsCommunityHub" target="_blank" rel="noopener noreferrer" style="color:#FFC205;text-decoration:underline;">Facebook</a> and <a href="https://www.instagram.com/shadowsphotoprinting/" target="_blank" rel="noopener noreferrer" style="color:#FFC205;text-decoration:underline;">Instagram</a> to discover what’s happening at Shadows, meet our local artists and creators and follow The Adventures of Joblin, Mr Bojangles &amp; Mack.</p>
                 </div>
             </div>
         </div>
@@ -186,8 +242,38 @@ $ProductCategoriesForBulk = $PageDataService->getProductCategoriesForBulk();
                         <div class="widget-title" data-aos="fade-up" data-aos-once="true">
                             <h3>Our Promise</h3>
                             <div class="textwidget">
-                                <p>At <strong style="color: #FFC205;">Shadows Affordable Memories</strong>, your <strong>memories and your work</strong> are our priority.</p>
-                                <p>Let us help you turn your <strong>moments into memories</strong> - and your <strong>photography into something you can hold, share, and be proud of for years to come.</strong></p>
+                                <p>We know how much your photographs mean to you because we feel the same way about our own.</p>
+                                <p>Whether you’re trusting us with a single photograph, years of family memories or your professional photography, we’ll treat your work with the same care and respect as we would our own.</p>
+                                <p>We don’t outsource our printing. Everything is printed, checked and carefully packed right here in Glenreagh, NSW.</p>
+                                <p><strong>Affordable, quality printing with genuine personal service from our family to yours. &mdash; The Shadows Family</strong></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- What Our Customers Say -->
+<section class="entry-content" style="padding-top: 0;">
+    <div class="container">
+        <div class="entry-content-wrapper">
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="entry-text" data-aos="fade-up" data-aos-once="true">
+                        <div class="widget-title">
+                            <h3>What Our Customers Say</h3>
+                            <div class="textwidget">
+                                <p>We love hearing from our customers and appreciate everyone who takes the time to share their experience with the Shadows Family.</p>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2" style="margin-top: 12px;">
+                                <div class="so-widget-sow-button">
+                                    <a href="https://www.google.com/search?q=Shadows+Affordable+Memories+Glenreagh+Reviews" target="_blank" rel="noopener noreferrer">READ OUR GOOGLE REVIEWS</a>
+                                </div>
+                                <div class="so-widget-sow-button">
+                                    <a href="https://www.google.com/search?q=Shadows+Affordable+Memories+Glenreagh+Review" target="_blank" rel="noopener noreferrer">LEAVE US A REVIEW</a>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -204,9 +290,10 @@ $ProductCategoriesForBulk = $PageDataService->getProductCategoriesForBulk();
         <div class="custom-wrapper">
             <div class="custom-size-content">
                 <h3 style="margin: 0 auto 14px; display:table; padding:8px 18px; border-radius:999px; background:#111; color:#FFC205; font-weight:700; letter-spacing:.3px;">Need a Custom Size?</h3>
-                <h2 style="max-width:820px; margin:0 auto 20px; line-height:1.35;">{!! $page_content['quote_description'] !!}</h2>
+                <h2 style="max-width:820px; margin:0 auto 12px; line-height:1.35;">Can’t find the print size you’re looking for?</h2>
+                <p style="max-width:760px; margin:0 auto 20px; color:#F5F5F2;">Simply complete our online quote form with your requirements, and we’ll get back to you with availability and pricing.</p>
                 <div class="ow-button-base">
-                    <a href="{{ url('get-a-quote') }}"> {{ $page_content['get_a_quote'] }} </a>
+                    <a href="{{ url('get-a-quote') }}">{{ $page_content['get_a_quote'] ?? 'GET A QUOTE' }}</a>
                 </div>
             </div>
         </div>
@@ -220,19 +307,19 @@ $ProductCategoriesForBulk = $PageDataService->getProductCategoriesForBulk();
         <div class="mural-features-row" data-aos="fade-up" data-aos-once="true">
             <div class="mural-feature-item">
                 <i class="fa fa-camera-retro feature-icon"></i>
-                <p>High quality prints for all your special moments</p>
+                <p>Affordable, professional photo printing</p>
             </div>
             <div class="mural-feature-item">
                 <i class="fa fa-paint-brush feature-icon"></i>
-                <p>Turn your photos into beautiful canvas art</p>
+                <p>Canvas prints handmade in Glenreagh</p>
             </div>
             <div class="mural-feature-item">
                 <i class="fa fa-gift feature-icon"></i>
-                <p>Personalised gifts for every occasion</p>
+                <p>Handcrafted gifts and local creations</p>
             </div>
             <div class="mural-feature-item">
                 <i class="fa fa-heart feature-icon"></i>
-                <p>Proudly supporting the Glenreagh community</p>
+                <p>Proudly supporting our Glenreagh community</p>
             </div>
         </div>
 
@@ -241,15 +328,12 @@ $ProductCategoriesForBulk = $PageDataService->getProductCategoriesForBulk();
             <div class="row align-items-center">
                 <div class="col-lg-6 col-md-12">
                     <div class="mural-story-content" data-aos="fade-right" data-aos-once="true">
-                        <span class="mural-subtitle">{{ !empty($page_content['our_story_subtitle']) ? $page_content['our_story_subtitle'] : 'OUR STORY' }}</span>
-                        <h2 class="mural-title">{{ !empty($page_content['our_story_title']) ? $page_content['our_story_title'] : 'A Mural That Tells Our Story' }}</h2>
+                        <span class="mural-subtitle">OUR STORY</span>
+                        <h2 class="mural-title">A Mural That Tells Our Story</h2>
                         <div class="mural-description">
-                            @if(!empty($page_content['our_story_description']))
-                                {!! nl2br(e($page_content['our_story_description'])) !!}
-                            @else
-                                <p>The mural on our shop-front celebrates Glenreagh's rich history, including its timber heritage, steam trains, the train tunnel and the community that makes this place so special.</p>
-                                <p>It also features Shadow, the much-loved dog who inspired our business name &mdash; a symbol of loyalty, friendship and the memories we help you preserve.</p>
-                            @endif
+                            <p>Our shopfront mural celebrates Glenreagh’s timber heritage, steam trains and the history of the community we proudly call home.</p>
+                            <p>It also pays tribute to Shadow, our much-loved Staffy, whose name lives on through Shadows Affordable Memories.</p>
+                            <p>Discover the story behind our mural, the people who helped create it and the inspiration behind our business.</p>
                         </div>
                         <div class="mural-script-tagline">
                             {{ !empty($page_content['our_story_tagline']) ? $page_content['our_story_tagline'] : 'Local History • Our Community • Lasting Memories' }}
@@ -302,8 +386,8 @@ $ProductCategoriesForBulk = $PageDataService->getProductCategoriesForBulk();
 <section class="categories">
     <div class="container">
         <div class="categories-heading">
-            <h3>{{ $page_content['shop_by_categories_title'] }}</h3>
-            <p style="color:#F5F5F2;">Not sure where to start? Here are some of our most popular options .</p>
+            <h3>Shop by Category</h3>
+            <p style="color:#F5F5F2;">Explore our range of professional photo printing, digital scrapbook pages, handmade canvas prints, gifts and local creations.</p>
         </div>
         <div class="categories-wrapper">
             <div class="row">
@@ -378,9 +462,11 @@ $sale_popup = getSalePopup();
                 <div class="row">
                     <div class="col-lg-6">
                         <div class="restoration-content">
-                            <h2>{{ $page_content['photo_restoration_service_description'] }}</h2>
+                            <h2>Photo Restoration Service</h2>
+                            <p>Do you have treasured family photographs that have faded, become damaged or deteriorated over the years?</p>
+                            <p>Our photo restoration service can help preserve these precious memories for future generations. Contact us to discuss your photographs and obtain a quote.</p>
                             <div class="restoration-btn">
-                                <a href="{{ url('contact-us') }}">{{ $page_content['contact_us'] }}</a>
+                                <a href="{{ url('contact-us') }}">{{ $page_content['contact_us'] ?? 'CONTACT US' }}</a>
                             </div>
                         </div>
                     </div>
@@ -406,27 +492,33 @@ $sale_popup = getSalePopup();
                     </div>
                     <div class="col-lg-6">
                         <div class="restoration-content">
-                            <h2>{{ ucwords($page_content['accept_bulk_order_description']) }}</h2>
-                            <p>We proudly support photographers, scrapbookers, and creatives across Australia.</p>
-                            <p><strong>Bulk orders available for:</strong></p>
-                            {{-- <h2>We accept bulk orders for</h2> --}}
-                            <p>
-                                @foreach ($ProductCategoriesForBulk as $ProductCategory)
-                                @php
-                                    $displayBulkCategoryName = strtolower(trim($ProductCategory->name)) === 'hand craft'
-                                        ? 'Handcrafted'
-                                        : ucwords($ProductCategory->name);
-                                @endphp
-                                <a href="{{ url('our-products/'.str_replace(' ', '-', strtolower($ProductCategory->name)))}}">{{ $displayBulkCategoryName }} {{ (!$loop->last) ? ',' : '' }} </a>
-                                @endforeach
-                            </p>
-                            <div class="restoration-btn">
-                                <a href="{{ url('shop') }}">{{ $page_content['order_now'] }}</a>
-                                {{-- <a href="shop">Order Now</a> --}}
+                            <h2>Bulk Orders Welcome</h2>
+                            <p><strong>The more you print, the more you save!</strong> Whether you’re updating your family photo albums, catching up on your scrapbooking or printing photographs for a special event, our automatic bulk discounts help make printing more affordable.</p>
+                            <div style="margin: 12px 0; overflow-x: auto;">
+                                <p style="margin: 0 0 6px; color:#FFC205; font-weight:700;">Photo Prints &amp; Digital Scrapbook Printing</p>
+                                <table class="table table-sm table-dark table-bordered" style="margin-bottom: 12px; font-size: 14px;">
+                                    <thead><tr><th>Quantity</th><th>Automatic Discount</th></tr></thead>
+                                    <tbody>
+                                        <tr><td>50–79 prints</td><td>5% off</td></tr>
+                                        <tr><td>80–139 prints</td><td>10% off</td></tr>
+                                        <tr><td>140–179 prints</td><td>15% off</td></tr>
+                                        <tr><td>180+ prints</td><td>20% off</td></tr>
+                                    </tbody>
+                                </table>
+                                <p style="margin: 0 0 6px; color:#FFC205; font-weight:700;">Canvas Prints, Photo Enlargements &amp; Posters</p>
+                                <table class="table table-sm table-dark table-bordered" style="margin-bottom: 10px; font-size: 14px;">
+                                    <thead><tr><th>Quantity</th><th>Automatic Discount</th></tr></thead>
+                                    <tbody>
+                                        <tr><td>3–5 prints</td><td>5% off</td></tr>
+                                        <tr><td>6–11 prints</td><td>10% off</td></tr>
+                                        <tr><td>12+ prints</td><td>15% off</td></tr>
+                                    </tbody>
+                                </table>
                             </div>
-                            <p style="margin-top:12px;">
-                                Because your moments deserve to be kept... and your work deserves to be printed with care - and done properly.
-                            </p>
+                            <p style="font-size: 14px;">You can include different print sizes and products within the same order. Eligible bulk discounts are automatically applied at checkout. No coupon code required.</p>
+                            <div class="restoration-btn">
+                                <a href="{{ url('shop') }}">{{ $page_content['order_now'] ?? 'ORDER NOW' }}</a>
+                            </div>
                         </div>
                     </div>
                 </div>

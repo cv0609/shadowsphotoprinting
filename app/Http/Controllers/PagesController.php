@@ -518,82 +518,124 @@ class PagesController extends Controller
     }
     public function accordion()
     {
-    $items = [
-    [
-        'main_heading' => 'Printing Process & Quality',
-        'faqs' => [
+        $photoGuideUrl = url('photo-printing-guide');
+        $quoteUrl = url('get-a-quote');
+        $shippingUrl = url('contact-us#shipping-delivery');
+        $refundsUrl = url('contact-us#refunds-reprints');
+        $googleReviewsUrl = 'https://www.google.com/search?q=Shadows+Affordable+Memories+Glenreagh+Reviews';
+        $facebookUrl = 'https://www.facebook.com/PhotoPrintingShadowsCommunityHub';
+
+        $items = [
             [
-                'title' => 'Do you get your printing done from other companies?',
-                'content' => 'No, never. All of our photo and canvas prints at Shadows Photo Printing are printed in-house in Australia. We never outsource any stage of the printing process. This guarantees consistent quality, professional handling, and quick turnaround times.'
+                'main_heading' => 'Printing Process & Quality',
+                'faqs' => [
+                    [
+                        'title' => 'Where are your photographs printed?',
+                        'content' => 'All our photographs, scrapbook pages and canvas prints are proudly printed in-house at our small family-owned business in Glenreagh, NSW, Australia.<br><br>From printing and checking through to carefully packing your order, everything is handled by the Shadows Family.<br><br>We do not outsource our printing.'
+                    ],
+                    [
+                        'title' => 'Do you offer professional photo printing?',
+                        'content' => 'Yes! As professional photographers ourselves, we understand the importance of colour, detail and consistency.<br><br>We use professional photographic printing equipment and high-quality materials to provide affordable, quality printing for families, photographers, camera clubs and scrapbookers throughout Australia and New Zealand.'
+                    ],
+                    [
+                        'title' => 'Do you use ICC colour profiles?',
+                        'content' => 'Yes. Our professional photographic printers have been calibrated and use ICC colour profiles to help maintain colour accuracy and consistency.<br><br>Our printing software automatically applies the appropriate printer colour profile during the printing process.'
+                    ],
+                    [
+                        'title' => 'Do you make adjustments to my photographs?',
+                        'content' => 'We do not automatically adjust the brightness, contrast, saturation or sharpness of your photographs.<br><br>We respect the time and effort you have put into creating and editing your images.<br><br>Any requested editing or file corrections are available as a separate paid service.'
+                    ],
+                    [
+                        'title' => 'How should I prepare my photographs for printing?',
+                        'content' => 'We recommend supplying high-quality JPEG files saved in sRGB, with the correct dimensions, resolution and aspect ratio for your selected print size.<br><br>For detailed information about colour profiles, greyscale files, image resolution, cropping and borders, please visit our <a href="' . e($photoGuideUrl) . '" style="color:#FFC205;text-decoration:underline;font-weight:600;">Photo Printing Guide</a>.'
+                    ],
+                    [
+                        'title' => 'Can you resize, edit or correct my photographs for me?',
+                        'content' => 'Yes, we offer a paid image resizing, editing and file correction service.<br><br>We will discuss the costs with you before proceeding and provide a proof for your approval.<br><br>Printing will only proceed once your proof has been approved and payment has been received.'
+                    ],
+                ]
             ],
             [
-                'title' => 'Are your photo prints printed in Australia?',
-                'content' => 'Yes, all of our prints are proudly made in Australia at our small family-run printing & gift shop in Glenreagh, NSW. Each order is printed and packed by our local family with love and care.'
+                'main_heading' => 'Products & Custom Orders',
+                'faqs' => [
+                    [
+                        'title' => 'What products can I order online?',
+                        'content' => 'You can order photo prints, digital scrapbook pages, handmade canvas prints, photo enlargements, posters, print bundles, handcrafted gifts and digital gift cards.'
+                    ],
+                    [
+                        'title' => 'Do you print digital scrapbook pages?',
+                        'content' => 'Yes! We print digital scrapbook pages in-house using high-quality lustre photographic paper.<br><br>We proudly support scrapbookers and memory keepers throughout Australia and New Zealand.'
+                    ],
+                    [
+                        'title' => 'Do you offer bulk printing discounts?',
+                        'content' => 'Yes! We offer bulk discounts on selected printing products, including photo prints, scrapbook pages, canvas prints, photo enlargements and posters.<br><br>You can also combine eligible print sizes within your order.'
+                    ],
+                    [
+                        'title' => 'Can I order a custom print size?',
+                        'content' => 'Yes! If you require a print size that isn\'t listed on our website, please complete our <a href="' . e($quoteUrl) . '" style="color:#FFC205;text-decoration:underline;font-weight:600;">Get a Quote</a> form and we will get back to you with pricing.'
+                    ],
+                ]
             ],
             [
-                'title' => 'Do you have professional photo printing services available?',
-                'content' => 'Yes, we have professional photo printing with high-quality materials, high colour accuracy, and various sizing options—sent throughout Australia.'
-            ],
-        ]
-        ],
-       [
-        'main_heading' => 'Products & Custom Orders',
-        'faqs' => [
-            [
-                'title' => 'Do you print scrapbook pages in Glenreagh NSW?',
-                'content' => 'Yes! We provide premium scrapbook page printing in Glenreagh NSW in a range of sizes and finishes ideal for memory keeping.'
-            ],
-            [
-                'title' => 'What do I get to order online?',
-                'content' => "You can order online photo prints, canvas prints, and wall art from our website. Select your size, upload your photo, and we'll do the rest."
-            ],
-            [
-                'title' => 'Can I have a bulk or custom-sized order?',
-                'content' => 'Yes. We do accept bulk orders and the best part is the more you order the better the discount. Yes, we accept print custom sizes. Contact us directly via our website for further information or a custom quote.'
-            ]
-        ]
-    ],
-    [
-        'main_heading' => 'Shipping & Delivery',
-        'faqs' => [
-            [
-                'title' => 'How long will it take to get my order?',
-                'content' => 'We normally print and send orders within 2–5 business days. Delivery times can vary based on your location within Australia.'
-            ],
-            [
-                'title' => 'Do you ship photo prints throughout Australia?',
-                'content' => 'Yes, we do ship Australia-wide. Regardless of where you are, your prints will be properly packaged and shipped straight to your doorstep.'
-            ],
-            [
-                'title' => 'Is shipping free?',
-                'content' => 'We don’t offer free shipping, but we do have a simple flat-rate shipping fee Australia-wide.
-                             If you’d prefer, in-house pick-up is completely free for all online orders.'
-            ]
-        ]
-    ],
-    [
-        'main_heading' => 'Customer Reviews & Trust',
-        'faqs' => [
-            [
-                'title' => 'Where do I find customer reviews?',
-                'content' => "You can also read genuine customer feedback on our social media and Google Business Profile. We adore hearing about how our prints brighten up people's living spaces!"
+                'main_heading' => 'Shipping & Delivery',
+                'faqs' => [
+                    [
+                        'title' => 'How long will it take to receive my order?',
+                        'content' => 'Printing and preparation typically take 1–4 business days, depending on the size and complexity of your order.<br><br>Delivery time is additional and depends on your location and selected shipping service.'
+                    ],
+                    [
+                        'title' => 'Do you ship throughout Australia and New Zealand?',
+                        'content' => 'Yes! We proudly print, pack and dispatch orders from our family business in Glenreagh, NSW, to customers throughout Australia and New Zealand.'
+                    ],
+                    [
+                        'title' => 'How much does shipping cost?',
+                        'content' => 'We offer flat-rate shipping throughout Australia, with Standard and Express Post options available.<br><br>For New Zealand orders, please check the available shipping options at checkout.<br><br>Please visit our <a href="' . e($shippingUrl) . '" style="color:#FFC205;text-decoration:underline;font-weight:600;">Shipping &amp; Delivery information</a> for current postage rates.'
+                    ],
+                    [
+                        'title' => 'Does Express Post mean my order will be printed sooner?',
+                        'content' => 'Express Post applies to the delivery of your order. Our usual printing and processing times still apply.<br><br>If you require your order by a particular date, please <a href="' . e(url('contact-us')) . '" style="color:#FFC205;text-decoration:underline;font-weight:600;">contact us</a> before placing your order.'
+                    ],
+                    [
+                        'title' => 'Can I collect my order in person?',
+                        'content' => 'Yes! We offer free in-store collection for all online orders from our shop at 21 Boundary Street, Glenreagh NSW 2450.<br><br>We will let you know when your order is ready for collection.'
+                    ],
+                    [
+                        'title' => 'Will I receive tracking information?',
+                        'content' => 'Yes. Once your order has been dispatched, we will email you your tracking details.'
+                    ],
+                    [
+                        'title' => 'What happens if my order is damaged or lost in the mail?',
+                        'content' => 'Please contact us with your order number so we can assist you.<br><br>If your order arrives damaged, please include photographs of the damage where possible.<br><br>For further information, please visit our <a href="' . e($refundsUrl) . '" style="color:#FFC205;text-decoration:underline;font-weight:600;">Refunds &amp; Reprints Policy</a>.'
+                    ],
+                ]
             ],
             [
-                'title' => 'How do I know your service is reliable?',
-                'content' => "We have many of satisfied customers and 5-star ratings, so we're dedicated to providing great products and service each and every time as if we stuff up – we pay for it!"
+                'main_heading' => 'Customer Reviews & Trust',
+                'faqs' => [
+                    [
+                        'title' => 'Where can I read customer reviews?',
+                        'content' => 'We understand that ordering from a business for the first time can feel a little uncertain.<br><br>You are welcome to read genuine feedback from our customers on Google and Facebook:<br><br><a href="' . e($googleReviewsUrl) . '" target="_blank" rel="noopener noreferrer" style="color:#FFC205;text-decoration:underline;font-weight:600;">Read Our Google Reviews</a> &nbsp;|&nbsp; <a href="' . e($facebookUrl) . '" target="_blank" rel="noopener noreferrer" style="color:#FFC205;text-decoration:underline;font-weight:600;">Visit Our Facebook Page</a>'
+                    ],
+                    [
+                        'title' => 'Why choose Shadows Affordable Memories?',
+                        'content' => 'We\'re a small family-owned business based in Glenreagh, NSW.<br><br>When you contact us, you\'re speaking directly with the people behind Shadows. We personally look after your printing, checking and packing, and we\'re always happy to help if you have any questions.<br><br>We take pride in providing affordable, quality printing and genuine personal service.<br><br><strong>If we stuff up – we pay for it!</strong>'
+                    ],
+                ]
             ],
-        ]
-    ],
-    [
-        'main_heading' => 'Care Instructions',
-        'faqs' => [
             [
-                'title' => 'How should I care for my canvas print?',
-                'content' => 'Place your canvas outside of direct sunlight and humid environments. You can lightly dust it with a dry cloth to maintain its freshness.'
+                'main_heading' => 'Care Instructions',
+                'faqs' => [
+                    [
+                        'title' => 'How should I care for my canvas print?',
+                        'content' => 'Keep your canvas away from direct sunlight, excessive heat and humid environments.<br><br>Gently remove dust using a soft, dry cloth. Avoid using water, cleaning products or abrasive materials.'
+                    ],
+                    [
+                        'title' => 'How should I care for my photographic prints and scrapbook pages?',
+                        'content' => 'Handle your prints with clean, dry hands and avoid touching the printed surface where possible.<br><br>Store your photographs and scrapbook pages away from direct sunlight, moisture and excessive heat.<br><br>We recommend using photo-safe albums and storage materials to help protect your memories.'
+                    ],
+                ]
             ],
-        ]
-    ]
-];
+        ];
 
         $page_content = [
             'meta_title' => config('constant.pages_meta.faqs.meta_title', 'Help & FAQs | Shadows Photo Printing'),

@@ -37,7 +37,7 @@
                         <i class="fa fa-envelope-open-o footer-newsletter-icon"></i>
                         <div>
                             <h4 class="footer-strip-title">Stay Connected &amp; Save</h4>
-                            <p class="footer-strip-desc">Subscribe to receive exclusive monthly discounts, photo tips, and community news.</p>
+                            <p class="footer-strip-desc">Subscribe to Shadows Monthly for printing inspiration, helpful tips, community news and an exclusive monthly subscriber offer.</p>
                         </div>
                     </div>
                 </div>
@@ -66,16 +66,20 @@
                             </a>
                         </div>
                         <p class="footer-about-text">
-                            Printed in-house in Glenreagh NSW with genuine care. Professional photo printing, digital scrapbook pages, handmade canvas art, and handcrafted community gifts &mdash; delivered Australia-wide.
+                            <strong>Shadows Affordable Memories</strong><br>
+                            Community Art, History &amp; Creative Gallery<br>
+                            Family-owned and operated in Glenreagh, NSW.<br>
+                            Professional photo printing, digital scrapbook pages, handmade canvas prints, photo enlargements and handcrafted gifts.<br>
+                            Proudly printing and delivering throughout Australia and New Zealand.
                         </p>
                         <div class="footer-trust-badge">
-                            <span class="badge-aus"><i class="fa fa-check-circle me-1" style="color: #FFC205;"></i> 100% Australian Printed In-House</span>
+                            <span class="badge-aus"><i class="fa fa-check-circle me-1" style="color: #FFC205;"></i> 100% Printed In-House in Australia</span>
                         </div>
                         <div class="footer-social-icons mt-3">
-                            <span class="social-label">Follow Our Community:</span>
+                            <span class="social-label">Follow the Shadows Family:</span>
                             <div class="social-links-wrap mt-2">
-                                <a href="https://www.facebook.com/PhotoPrintingShadowsCommunityHub" target="_blank" rel="noopener" aria-label="Facebook" class="footer-social-btn"><i class="fa-brands fa-facebook-f"></i></a>
-                                <a href="https://www.instagram.com/shadowsphotoprinting/" target="_blank" rel="noopener" aria-label="Instagram" class="footer-social-btn"><i class="fa-brands fa-instagram"></i></a>
+                                <a href="https://www.facebook.com/PhotoPrintingShadowsCommunityHub" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="footer-social-btn"><i class="fa-brands fa-facebook-f"></i></a>
+                                <a href="https://www.instagram.com/shadowsphotoprinting/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="footer-social-btn"><i class="fa-brands fa-instagram"></i></a>
                             </div>
                         </div>
                     </div>
@@ -87,13 +91,16 @@
                         <h4 class="footer-heading">Our Products</h4>
                         <ul class="footer-links-list">
                             <li><a href="{{ url('shop') }}"><i class="fa fa-angle-right me-2"></i>Order Photo Prints</a></li>
-                            <li><a href="{{ url('our-products/scrapbook-page-printing') }}"><i class="fa fa-angle-right me-2"></i>Scrapbook Page Printing</a></li>
+                            <li><a href="{{ url('our-products/scrapbook-page-printing') }}"><i class="fa fa-angle-right me-2"></i>Digital Scrapbook Printing</a></li>
                             <li><a href="{{ url('our-products/canvas-prints') }}"><i class="fa fa-angle-right me-2"></i>Handmade Canvas Prints</a></li>
                             <li><a href="{{ url('our-products/photo-enlargements') }}"><i class="fa fa-angle-right me-2"></i>Photo Enlargements</a></li>
                             <li><a href="{{ url('our-products/poster-prints') }}"><i class="fa fa-angle-right me-2"></i>Poster Prints</a></li>
-                            <li><a href="{{ url('our-products/hand-craft') }}"><i class="fa fa-angle-right me-2"></i>Handcrafted &amp; Gifts</a></li>
-                            <li><a href="{{ url('our-products/gift-card') }}"><i class="fa fa-angle-right me-2"></i>Digital Gift Cards</a></li>
-                            <li><a href="{{ url('our-products') }}"><i class="fa fa-angle-right me-2"></i>All Products &amp; Bundles</a></li>
+                            <li><a href="{{ url('our-products/photos-for-sale') }}"><i class="fa fa-angle-right me-2"></i>Photos for Sale</a></li>
+                            <li><a href="{{ url('our-products/hand-craft') }}"><i class="fa fa-angle-right me-2"></i>Handcrafted Gifts</a></li>
+                            <li><a href="{{ url('our-products/gift-card') }}"><i class="fa fa-angle-right me-2"></i>eGift Cards</a></li>
+                            <li><a href="{{ url('our-products/print-bundles-for-every-occasion') }}"><i class="fa fa-angle-right me-2"></i>Print Bundles</a></li>
+                            <li><a href="{{ route('design-your-prints') }}"><i class="fa fa-angle-right me-2"></i>Design Your Prints</a></li>
+                            <li><a href="{{ url('our-products') }}"><i class="fa fa-angle-right me-2"></i>All Products</a></li>
                         </ul>
                     </div>
                 </div>
@@ -103,14 +110,15 @@
                     <div class="footer-col-nav">
                         <h4 class="footer-heading">Customer Care</h4>
                         <ul class="footer-links-list">
-                            <li><a href="{{ url('more-info') }}"><i class="fa fa-angle-right me-2"></i>About Us &amp; Story</a></li>
+                            <li><a href="{{ url('more-info') }}"><i class="fa fa-angle-right me-2"></i>About Us &amp; Our Story</a></li>
                             <li><a href="{{ route('faqs') }}"><i class="fa fa-angle-right me-2"></i>Help &amp; FAQs</a></li>
-                            <li><a href="{{ url('more-info') }}"><i class="fa fa-angle-right me-2"></i>Shipping &amp; Delivery</a></li>
-                            <li><a href="{{ url('more-info') }}"><i class="fa fa-angle-right me-2"></i>Returns &amp; Quality</a></li>
+                            <li><a href="{{ url('contact-us#shipping-delivery') }}"><i class="fa fa-angle-right me-2"></i>Shipping &amp; Delivery</a></li>
+                            <li><a href="{{ url('contact-us#refunds-reprints') }}"><i class="fa fa-angle-right me-2"></i>Returns &amp; Quality</a></li>
                             <li><a href="{{ url('get-a-quote') }}"><i class="fa fa-angle-right me-2"></i>Get a Custom Quote</a></li>
+                            <li><a href="{{ url('photo-printing-guide') }}"><i class="fa fa-angle-right me-2"></i>Photo Printing Guide</a></li>
                             <li><a href="{{ route('shadows-monthly') }}"><i class="fa fa-angle-right me-2"></i>Shadows Monthly</a></li>
                             <li><a href="{{ url('blogs') }}"><i class="fa fa-angle-right me-2"></i>Photography Blog</a></li>
-                            <li><a href="{{ url('fun-facts') }}"><i class="fa fa-angle-right me-2"></i>Fun Facts &amp; Tips</a></li>
+                            <li><a href="{{ route('shadows-pro-circle') }}"><i class="fa fa-angle-right me-2"></i>Shadows Pro Circle</a></li>
                         </ul>
                     </div>
                 </div>
@@ -124,8 +132,9 @@
                                 <i class="fa fa-map-marker footer-info-icon"></i>
                                 <div>
                                     <strong>Shadows Affordable Memories</strong><br>
+                                    Community Art, History &amp; Creative Gallery<br>
                                     21 Boundary Street, Glenreagh NSW 2450<br>
-                                    <span class="text-gold-subtle">&#10003; Free In-Store Pickup Available</span>
+                                    <span class="text-gold-subtle">&#10003; Free In-Store Collection Available</span>
                                 </div>
                             </li>
                             <li>
@@ -145,7 +154,7 @@
                                 <div>
                                     <strong>Operating Hours:</strong><br>
                                     Mon &ndash; Fri: 9:00 AM &ndash; 4:30 PM<br>
-                                    Online Orders: 24/7 Available
+                                    Online orders available 24 hours a day, 7 days a week.
                                 </div>
                             </li>
                         </ul>
