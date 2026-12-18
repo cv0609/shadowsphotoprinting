@@ -99,6 +99,8 @@ class OrderController extends Controller
             $ordersQuery->where(function ($query) use ($searchTerm) {
                 $query->where('order_number', 'LIKE', "%{$searchTerm}%")
                     ->orWhere('coupon_code', 'LIKE', "%{$searchTerm}%")
+                    ->orWhere('how_did_you_hear', 'LIKE', "%{$searchTerm}%")
+                    ->orWhere('customer_type', 'LIKE', "%{$searchTerm}%")
                     ->orWhereHas('orderBillingShippingDetails', function ($billingQuery) use ($searchTerm) {
                         $billingQuery->where('fname', 'LIKE', "%{$searchTerm}%")
                             ->orWhere('lname', 'LIKE', "%{$searchTerm}%");
@@ -137,12 +139,109 @@ class OrderController extends Controller
         $orders = $ordersQuery->limit($perPage)->get();
 
         if ($orders->isEmpty()) {
-            return response('<tr><td colspan="9"><p class="text-center">No any data found!</p></td></tr>');
+            return response('<tr><td colspan="11"><p class="text-center">No any data found!</p></td></tr>');
         }
 
         return view('admin.orders.order_search', [
             'orders' => $orders,
         ]);
+    }
+
+    public function exportOrders(Request $request)
+    {
+        $searchTerm = trim((string) $request->input('query', ''));
+        $startDate = $request->input('start_date');
+        $endDate = $request->input('end_date');
+
+        $ordersQuery = Order::query()
+            ->with(['orderBillingShippingDetails', 'shoppingCountry'])
+            ->orderBy('id', 'desc');
+
+        if ($searchTerm !== '') {
+            $ordersQuery->where(function ($query) use ($searchTerm) {
+                $query->where('order_number', 'LIKE', "%{$searchTerm}%")
+                    ->orWhere('coupon_code', 'LIKE', "%{$searchTerm}%")
+                    ->orWhere('how_did_you_hear', 'LIKE', "%{$searchTerm}%")
+                    ->orWhere('customer_type', 'LIKE', "%{$searchTerm}%")
+                    ->orWhereHas('orderBillingShippingDetails', function ($billingQuery) use ($searchTerm) {
+                        $billingQuery->where('fname', 'LIKE', "%{$searchTerm}%")
+                            ->orWhere('lname', 'LIKE', "%{$searchTerm}%");
+                    })
+                    ->orWhereHas('shoppingCountry', function ($countryQuery) use ($searchTerm) {
+                        $countryQuery->where('name', 'LIKE', "%{$searchTerm}%")
+                            ->orWhere('code', 'LIKE', "%{$searchTerm}%");
+                    });
+            });
+        }
+
+        if (!empty($startDate) && !empty($endDate)) {
+            $ordersQuery->whereBetween('created_at', [
+                Carbon::parse($startDate)->startOfDay(),
+                Carbon::parse($endDate)->endOfDay(),
+            ]);
+        }
+
+        $orders = $ordersQuery->get();
+        $fileName = 'orders_export_' . date('Y-m-d_His') . '.csv';
+
+        $headers = [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="' . $fileName . '"',
+        ];
+
+        $callback = function () use ($orders) {
+            $handle = fopen('php://output', 'w');
+            // UTF-8 BOM for Excel compatibility
+            fwrite($handle, "\xEF\xBB\xBF");
+            fputcsv($handle, [
+                'Order Number',
+                'Date',
+                'Customer Name',
+                'Email',
+                'Customer Type',
+                'Discovery Source',
+                'Country',
+                'Status',
+                'Payment Method',
+                'Subtotal',
+                'Shipping',
+                'Discount',
+                'Total',
+            ]);
+
+            $statusMap = [
+                '0' => 'Processing',
+                '1' => 'Completed',
+                '2' => 'Cancelled',
+                '3' => 'Refunded',
+            ];
+
+            foreach ($orders as $order) {
+                $billing = $order->orderBillingShippingDetails;
+                $customerName = trim((string) (($billing->fname ?? '') . ' ' . ($billing->lname ?? '')));
+                $statusText = $statusMap[(string) $order->order_status] ?? (string) $order->order_status;
+
+                fputcsv($handle, [
+                    $order->order_number,
+                    optional($order->created_at)->format('Y-m-d H:i:s'),
+                    $customerName ?: '-',
+                    $billing->email ?? '-',
+                    $order->customer_type ?: '-',
+                    $order->how_did_you_hear ?: '-',
+                    $order->shoppingCountry->name ?? '-',
+                    $statusText,
+                    $order->payment_method ?: '-',
+                    number_format((float) $order->sub_total, 2, '.', ''),
+                    number_format((float) $order->shipping_charge, 2, '.', ''),
+                    number_format((float) $order->discount, 2, '.', ''),
+                    number_format((float) $order->total, 2, '.', ''),
+                ]);
+            }
+
+            fclose($handle);
+        };
+
+        return response()->stream($callback, 200, $headers);
     }
 
     public function downloadOrderzip($orderId)
@@ -164,8 +263,8 @@ class OrderController extends Controller
         $zipFileName = "{$order->order_number}.zip";
         $zipFilePath = "{$zipDirectory}/{$zipFileName}";
 
-        // If zip file already exists and is non-empty, immediately return for download
-        if (file_exists($zipFilePath) && filesize($zipFilePath) > 0) {
+        // If zip file already exists and is non-empty (> 1 KB so empty folder-only zips are regenerated)
+        if (file_exists($zipFilePath) && filesize($zipFilePath) > 1024) {
             return response()->download($zipFilePath, $zipFileName, [
                 'Content-Type' => 'application/zip',
             ]);
@@ -263,6 +362,10 @@ class OrderController extends Controller
 
         foreach ($urls as $url) {
             $urlPath = parse_url($url, PHP_URL_PATH);
+            $directPublicPath = $urlPath ? public_path(ltrim($urlPath, '/')) : '';
+            if ($directPublicPath && file_exists($directPublicPath) && filesize($directPublicPath) > 0) {
+                continue;
+            }
             $fileName = basename($urlPath);
             if (empty($fileName)) {
                 $fileName = md5($url) . '.jpg';
@@ -339,40 +442,45 @@ class OrderController extends Controller
 
         // Handle remote URL (e.g. AWS S3, Cloudfront, HTTP/HTTPS)
         if (preg_match('/^https?:\/\//i', $imagePath)) {
-            $downloadFolder = public_path('temp_images/');
-            if (!file_exists($downloadFolder)) {
-                @mkdir($downloadFolder, 0777, true);
-            }
-
             $urlPath = parse_url($imagePath, PHP_URL_PATH);
-            $fileName = basename($urlPath);
-            if (empty($fileName)) {
-                $fileName = md5($imagePath) . '.jpg';
-            }
-
-            $localFilePath = $downloadFolder . $fileName;
-
-            // Only download if it does not already exist locally
-            if (!file_exists($localFilePath) || filesize($localFilePath) === 0) {
-                $ctx = stream_context_create([
-                    'http' => [
-                        'timeout' => 60,
-                        'follow_location' => 1,
-                    ],
-                    'ssl' => [
-                        'verify_peer' => false,
-                        'verify_peer_name' => false,
-                    ],
-                ]);
-
-                $content = @file_get_contents($imagePath, false, $ctx);
-                if ($content !== false && strlen($content) > 0) {
-                    file_put_contents($localFilePath, $content);
+            $directPublicPath = $urlPath ? public_path(ltrim($urlPath, '/')) : '';
+            if ($directPublicPath && file_exists($directPublicPath) && filesize($directPublicPath) > 0) {
+                $imagePath = $directPublicPath;
+            } else {
+                $downloadFolder = public_path('temp_images/');
+                if (!file_exists($downloadFolder)) {
+                    @mkdir($downloadFolder, 0777, true);
                 }
-            }
 
-            if (file_exists($localFilePath) && filesize($localFilePath) > 0) {
-                $imagePath = $localFilePath;
+                $fileName = basename($urlPath);
+                if (empty($fileName)) {
+                    $fileName = md5($imagePath) . '.jpg';
+                }
+
+                $localFilePath = $downloadFolder . $fileName;
+
+                // Only download if it does not already exist locally
+                if (!file_exists($localFilePath) || filesize($localFilePath) === 0) {
+                    $ctx = stream_context_create([
+                        'http' => [
+                            'timeout' => 60,
+                            'follow_location' => 1,
+                        ],
+                        'ssl' => [
+                            'verify_peer' => false,
+                            'verify_peer_name' => false,
+                        ],
+                    ]);
+
+                    $content = @file_get_contents($imagePath, false, $ctx);
+                    if ($content !== false && strlen($content) > 0) {
+                        file_put_contents($localFilePath, $content);
+                    }
+                }
+
+                if (file_exists($localFilePath) && filesize($localFilePath) > 0) {
+                    $imagePath = $localFilePath;
+                }
             }
         } elseif (!file_exists($imagePath)) {
             if (file_exists(public_path($imagePath))) {

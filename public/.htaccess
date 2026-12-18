@@ -14,6 +14,18 @@
     RewriteCond %{REQUEST_URI} (.+)/$
     RewriteRule ^ %1 [L,R=301]
 
+    # Redirect legacy /index.php/promotion-detail/ placeholder URLs directly to /
+    RewriteCond %{THE_REQUEST} \s/+index\.php/promotion-detail/.*(unsubscribe|update_profile|%7B|\{) [NC]
+    RewriteRule ^ / [L,R=301]
+
+    # Redirect legacy /index.php/ GET endpoints & malformed /%3E directly to /
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$ [NC]
+    RewriteCond %{THE_REQUEST} \s/+index\.php/(august-promotion/send-email|user-login|user-register|check-gift-card-coupon|add-to-cart)[\s/?] [NC]
+    RewriteRule ^ / [L,R=301]
+
+    RewriteCond %{THE_REQUEST} \s/+%3E[\s?] [NC]
+    RewriteRule ^ / [L,R=301]
+
     # Send Requests To Front Controller...
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f

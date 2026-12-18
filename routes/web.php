@@ -201,6 +201,7 @@ Route::prefix('admin')->group(function () {
         Route::get('/orders',[OrderController::class,'index'])->name('orders-list');
         Route::get('/order-detail/{order_number}',[OrderController::class,'orderDetail'])->name('order-detail');
         Route::get('/search-orders', [OrderController::class, 'search'])->name('orders.search');
+        Route::get('/export-orders', [OrderController::class, 'exportOrders'])->name('orders.export');
         Route::get('/download-order-zip/{order_id}', [OrderController::class, 'downloadOrderzip'])->name('download-order-zip');
         Route::post('/update-order',[OrderController::class,'updateOrder'])->name('update-order');
         Route::get('/refund-order/{order_id}',[OrderController::class,'refundOrder'])->name('refund-order');
@@ -330,15 +331,16 @@ Route::get('/promotion-detail/{slug}', function ($slug) {
         str_contains($decoded, '{') ||
         str_contains($decoded, '}')
     ) {
-        return redirect('/', 301);
+        return redirect()->away(request()->getSchemeAndHttpHost() . '/', 301);
     }
     return app(BasePagesController::class)->promotionDetail($slug);
 })->where('slug', '.*')->name('promotion-detail');
 
 // Redirect legacy /index.php/... URLs
 Route::any('/index.php/{any?}', function ($any = null) {
+    $rootUrl = request()->getSchemeAndHttpHost() . '/';
     if (empty($any)) {
-        return redirect('/', 301);
+        return redirect()->away($rootUrl, 301);
     }
     $decoded = urldecode($any);
     if (
@@ -347,9 +349,9 @@ Route::any('/index.php/{any?}', function ($any = null) {
         str_contains($decoded, '{') ||
         str_contains($decoded, '}')
     ) {
-        return redirect('/', 301);
+        return redirect()->away($rootUrl, 301);
     }
-    return redirect('/' . $any, 301);
+    return redirect()->away($rootUrl . ltrim($any, '/'), 301);
 })->where('any', '.*');
 
 Route::middleware(['myAccount'])->group(function () {
@@ -553,9 +555,353 @@ Route::get('/shop-upload-image', function () {
     return redirect('/shop', 301);
 });
 
+// GET-only 301 redirects for crawled POST endpoints & bot/legacy URLs (preserves POST routes)
+$redirectRoot = function () {
+    return redirect()->away(request()->getSchemeAndHttpHost() . '/', 301);
+};
+Route::get('/august-promotion/send-email', $redirectRoot);
+Route::get('/user-login', $redirectRoot);
+Route::get('/user-register', $redirectRoot);
+Route::get('/add-to-cart', $redirectRoot);
+Route::get('/check-gift-card-coupon', $redirectRoot);
+Route::get('/ProfessionalPhotoPrintingDeliveredAustralia-Wide', $redirectRoot);
+Route::get('/roverclk/{any?}', $redirectRoot)->where('any', '.*');
+Route::get('/roverimp/{any?}', $redirectRoot)->where('any', '.*');
+Route::get('/{gt}', $redirectRoot)->where('gt', '(>|%3E|%3e)');
+
 Route::get('/more-info', [BasePagesController::class, 'moreInfo'])->name('more-info');
 Route::get('/faqs', [BasePagesController::class, 'accordion'])->name('faqs');
 Route::permanentRedirect('/faq', '/faqs');
+
+// Optional standalone prototype: Design Your Prints (isolated from existing shop/cart flows)
+Route::get('/design-your-prints', function () {
+    $page_content = [
+        'meta_title' => 'Design Your Prints - Shadows Photo Printing',
+        'meta_description' => 'Automatic print dimension, aspect ratio, and image quality detection for photo prints, enlargements, posters, and canvas.',
+    ];
+    $qualityConfig = config('print_quality');
+    $dbCatalog = null;
+    $shippingCountry = \Illuminate\Support\Facades\Session::get('shop_shipping_country', 'AU');
+    if (!in_array($shippingCountry, ['AU', 'NZ'], true)) {
+        $shippingCountry = 'AU';
+    }
+    $shippingCountries = collect([
+        (object) ['code' => 'AU', 'name' => 'Australia'],
+        (object) ['code' => 'NZ', 'name' => 'New Zealand'],
+    ]);
+    $cartItemCount = 0;
+    $cartTotalPrice = 0.0;
+
+    try {
+        $cartService = app(\App\Services\CartService::class);
+        $categories = \App\Models\ProductCategory::whereNotIn('slug', ['photos-for-sale', 'gift-card', 'hand-craft'])
+            ->get(['id', 'name', 'slug']);
+
+        if ($shippingCountry === 'NZ' && config('nz_catalog.allowed_category_ids')) {
+            $categories = $categories->whereIn('id', config('nz_catalog.allowed_category_ids'))->values();
+        }
+
+        $allProducts = \App\Models\Product::where('category_id', '!=', 20)
+            ->orderBy('position', 'asc')
+            ->get(['id', 'category_id', 'product_title', 'product_price', 'position']);
+
+        $parseDimensions = function (string $title): array {
+            $t = strtolower(trim($title));
+            if (preg_match('/\ba0\b/i', $t)) return [46.81, 33.11];
+            if (preg_match('/\ba1\b/i', $t)) return [33.11, 23.39];
+            if (preg_match('/\ba2\b/i', $t)) return [23.39, 16.54];
+            if (preg_match('/\ba3\b/i', $t)) return [16.54, 11.69];
+            if (preg_match('/\ba4\b/i', $t)) return [11.69, 8.27];
+            if (preg_match('/(\d+(?:\.\d+)?)\s*(cm)?\s*[x×]\s*(\d+(?:\.\d+)?)\s*(cm)?/i', $t, $m)) {
+                $a = (float) $m[1];
+                $b = (float) $m[3];
+                $isCm = !empty($m[2]) || !empty($m[4]);
+                if ($isCm) {
+                    $a = round($a / 2.54, 2);
+                    $b = round($b / 2.54, 2);
+                }
+                return [max($a, $b), min($a, $b)];
+            }
+            return [6.0, 4.0];
+        };
+
+        $catList = [];
+        foreach ($categories as $cat) {
+            $isPackageCat = ($cat->slug === 'wedding-package');
+            $isCanvas = str_contains(strtolower($cat->slug), 'canvas');
+            $catProducts = $allProducts->where('category_id', $cat->id);
+            if ($catProducts->isEmpty() && !$isPackageCat) continue;
+
+            $sizes = [];
+            foreach ($catProducts as $p) {
+                [$wIn, $hIn] = $parseDimensions($p->product_title);
+                $salePrice = $cartService->getProductSalePrice($p->id);
+                $unitPrice = !empty($salePrice) ? (float) $salePrice : (float) $p->product_price;
+                $hasBorder = str_contains(strtolower($p->product_title), '4mm') || str_contains(strtolower($p->product_title), 'white border');
+
+                $sizes[] = [
+                    'id' => 'prod_' . $p->id,
+                    'productId' => $p->id,
+                    'categoryId' => $cat->slug,
+                    'label' => preg_replace('/\s+/', ' ', trim($p->product_title)),
+                    'widthIn' => $wIn,
+                    'heightIn' => $hIn,
+                    'unitPrice' => $unitPrice,
+                    'hasBorder' => $hasBorder,
+                    'position' => (int) ($p->position ?? 0),
+                ];
+            }
+
+            $catList[] = [
+                'id' => $cat->slug,
+                'dbId' => $cat->id,
+                'name' => ucfirst($cat->name),
+                'supportsBorder' => !$isCanvas,
+                'isCanvas' => $isCanvas,
+                'isPackageCategory' => $isPackageCat,
+                'sizes' => $sizes,
+            ];
+        }
+
+        if (!empty($catList)) {
+            $dbCatalog = ['categories' => $catList];
+        }
+
+        $countriesDb = \App\Models\Country::whereIn('code', ['AU', 'NZ'])
+            ->orderByRaw("FIELD(code, 'AU', 'NZ')")
+            ->get(['name', 'code']);
+        if ($countriesDb->isNotEmpty()) {
+            $shippingCountries = $countriesDb;
+        }
+    } catch (\Throwable $e) {
+        $dbCatalog = null;
+    }
+
+    $sessionImages = [];
+    foreach (\Illuminate\Support\Facades\Session::get('temImages', []) as $url) {
+        if (!is_string($url) || trim($url) === '') continue;
+        $path = parse_url($url, PHP_URL_PATH) ?: $url;
+        $base = basename($path);
+        $cleanName = preg_replace('/^\d{4}-\d{2}-\d{2}-\d{2}-\d{2}-\d{2}-\d+-(?:[^-]+-)?/', '', $base) ?: $base;
+        $localPath = public_path(ltrim($path, '/'));
+        $sizeBytes = is_file($localPath) ? (int) @filesize($localPath) : 0;
+        $sessionImages[] = [
+            'url' => $url,
+            'filename' => $cleanName,
+            'sizeBytes' => $sizeBytes,
+        ];
+    }
+
+    if (empty($sessionImages)) {
+        return redirect('/shop');
+    }
+
+    $currentCartItems = [];
+    try {
+        $activeCart = \Illuminate\Support\Facades\Auth::check()
+            ? \App\Models\Cart::where('user_id', \Illuminate\Support\Facades\Auth::id())->with('items.product')->first()
+            : \App\Models\Cart::where('session_id', \Illuminate\Support\Facades\Session::getId())->with('items.product')->first();
+        if ($activeCart) {
+            foreach ($activeCart->items as $ci) {
+                $currentCartItems[] = [
+                    'product_id' => $ci->product_id,
+                    'quantity' => (int) $ci->quantity,
+                    'is_package' => (int) ($ci->is_package ?? 0),
+                    'package_product_id' => $ci->package_product_id,
+                    'category_id' => $ci->product ? $ci->product->category_id : null,
+                ];
+            }
+        }
+    } catch (\Throwable $e) {
+        $currentCartItems = [];
+    }
+
+    return view('front-end.design-your-prints', compact(
+        'page_content',
+        'qualityConfig',
+        'dbCatalog',
+        'shippingCountry',
+        'shippingCountries',
+        'cartItemCount',
+        'cartTotalPrice',
+        'sessionImages',
+        'currentCartItems'
+    ));
+})->name('design-your-prints');
+
+Route::post('/design-your-prints/upload-temp', function (\Illuminate\Http\Request $request) {
+    $uploadedFiles = $request->file('files', []);
+    if (empty($uploadedFiles)) {
+        return response()->json(['error' => true, 'message' => 'No images received.'], 422);
+    }
+
+    $temImagesStore = \Illuminate\Support\Facades\Session::get('temImages', []);
+    $saved = [];
+
+    foreach ($uploadedFiles as $file) {
+        if (!$file || !$file->isValid()) continue;
+        $origClientName = $file->getClientOriginalName();
+        $url = \App\Services\S3UploadService::uploadUploadedFile($file, 'dyp-upload');
+
+        $temImagesStore[] = $url;
+        $saved[] = [
+            'url' => $url,
+            'filename' => $origClientName,
+        ];
+    }
+
+    \Illuminate\Support\Facades\Session::put('temImages', $temImagesStore);
+
+    return response()->json([
+        'error' => false,
+        'images' => $saved,
+    ]);
+})->name('design-your-prints.upload-temp');
+
+Route::post('/design-your-prints/remove-temp', function (\Illuminate\Http\Request $request) {
+    $targetUrl = (string) $request->input('url', '');
+    $temImagesStore = \Illuminate\Support\Facades\Session::get('temImages', []);
+    $filtered = array_values(array_filter($temImagesStore, fn ($u) => $u !== $targetUrl));
+    \Illuminate\Support\Facades\Session::put('temImages', $filtered);
+
+    return response()->json(['error' => false, 'count' => count($filtered)]);
+})->name('design-your-prints.remove-temp');
+
+Route::post('/design-your-prints/validate-order', function (\Illuminate\Http\Request $request, \App\Services\PrintQualityService $qualityService) {
+    $items = $request->input('items', []);
+    if (!is_array($items) || empty($items)) {
+        return response()->json(['error' => true, 'message' => 'No print items provided.'], 422);
+    }
+
+    $validated = [];
+    foreach ($items as $item) {
+        $srcW = (int) ($item['sourceWidthPx'] ?? 0);
+        $srcH = (int) ($item['sourceHeightPx'] ?? 0);
+        $prtW = (float) ($item['finishedWidthIn'] ?? 0);
+        $prtH = (float) ($item['finishedHeightIn'] ?? 0);
+        $borderMm = (float) ($item['borderMm'] ?? 0);
+        $qty = max(1, (int) ($item['quantity'] ?? 1));
+
+        $calc = $qualityService->calculate($srcW, $srcH, $prtW, $prtH, $borderMm);
+        $validated[] = array_merge($item, [
+            'quantity' => $qty,
+            'server_verified' => true,
+            'server_metrics' => $calc,
+        ]);
+    }
+
+    return response()->json([
+        'error' => false,
+        'validated_items' => $validated,
+        'message' => count($validated) . ' print line(s) validated on server and ready for cart.',
+    ]);
+})->name('design-your-prints.validate-order');
+
+Route::post('/design-your-prints/add-to-cart', function (\Illuminate\Http\Request $request) {
+    $linesRaw = $request->input('lines');
+    $lines = is_string($linesRaw) ? json_decode($linesRaw, true) : $linesRaw;
+
+    if (!is_array($lines) || empty($lines)) {
+        return response()->json(['error' => true, 'message' => 'Please select at least 1 product quantity to add to cart.'], 422);
+    }
+
+    $savedUrls = [];
+    $uploadedFiles = $request->file('files', []);
+
+    foreach ($uploadedFiles as $fileKey => $file) {
+        if (!$file || !$file->isValid()) continue;
+        $savedUrls[$fileKey] = \App\Services\S3UploadService::uploadUploadedFile($file, 'dyp-cropped');
+    }
+
+    // Group cart_items by uploaded image (preferring already-saved temp image URL)
+    $grouped = [];
+    foreach ($lines as $line) {
+        $fileKey = (string) ($line['fileKey'] ?? '');
+        $productId = (int) ($line['productId'] ?? 0);
+        $qty = (int) ($line['quantity'] ?? 0);
+        $imageUrl = (string) ($line['imageUrl'] ?? ($savedUrls[$fileKey] ?? ''));
+        if ($productId <= 0 || $qty <= 0 || $imageUrl === '') {
+            continue;
+        }
+        $grouped[$imageUrl][] = [
+            'product_id' => $productId,
+            'quantity' => $qty,
+            'is_package' => !empty($line['isPackage']) ? 1 : 0,
+            'package_product_id' => $line['packageProductId'] ?? null,
+            'package_price' => $line['packagePrice'] ?? null,
+            'category_id' => $line['dbCategoryId'] ?? null,
+            'dyp_meta' => [
+                'fit_mode' => (string) ($line['fitMode'] ?? 'fit'),
+                'is_cropped' => !empty($line['isCropped']),
+                'fill_offset_x' => (float) ($line['fillOffsetX'] ?? 0),
+                'fill_offset_y' => (float) ($line['fillOffsetY'] ?? 0),
+                'fill_zoom' => (float) ($line['fillZoom'] ?? 1),
+                'crop_rect' => $line['cropRect'] ?? null,
+                'printable_width_in' => isset($line['printableWidthIn']) ? (float) $line['printableWidthIn'] : null,
+                'printable_height_in' => isset($line['printableHeightIn']) ? (float) $line['printableHeightIn'] : null,
+                'border_mm' => (float) ($line['borderMm'] ?? 0),
+            ],
+        ];
+    }
+
+    if (empty($grouped)) {
+        return response()->json(['error' => true, 'message' => 'No valid product IDs or quantities were provided.'], 422);
+    }
+
+    $cartController = app(\App\Http\Controllers\CartController::class);
+    $lastResponse = null;
+    $allEcommerceItems = [];
+    $allEcommerceValue = 0.0;
+
+    foreach ($grouped as $imageUrl => $cartItems) {
+        $subRequest = \Illuminate\Http\Request::create('/add-to-cart', 'POST', [
+            'selectedImages' => [$imageUrl],
+            'cart_items' => $cartItems,
+            'item_type' => 'shop',
+        ]);
+        $subRequest->setLaravelSession($request->session());
+        $subRequest->setUserResolver($request->getUserResolver());
+
+        $res = $cartController->addToCart($subRequest);
+        $data = method_exists($res, 'getData') ? $res->getData(true) : [];
+        if (!empty($data['error'])) {
+            return response()->json($data, 200);
+        }
+        if (!empty($data['ecommerce']['items'])) {
+            foreach ($data['ecommerce']['items'] as $ecItem) {
+                $allEcommerceItems[] = $ecItem;
+            }
+            $allEcommerceValue += (float) ($data['ecommerce']['value'] ?? 0);
+        }
+
+        // Persist fit/fill mode & crop positioning on matching CartData items
+        $cart = \Illuminate\Support\Facades\Auth::check()
+            ? \App\Models\Cart::where('user_id', \Illuminate\Support\Facades\Auth::id())->first()
+            : \App\Models\Cart::where('session_id', \Illuminate\Support\Facades\Session::getId())->first();
+        if ($cart) {
+            foreach ($cartItems as $ci) {
+                \App\Models\CartData::where('cart_id', $cart->id)
+                    ->where('product_id', $ci['product_id'])
+                    ->where('selected_images', $imageUrl)
+                    ->update(['product_desc' => json_encode($ci['dyp_meta'])]);
+            }
+        }
+
+        $lastResponse = $data;
+    }
+
+    return response()->json([
+        'error' => false,
+        'count' => $lastResponse['count'] ?? 0,
+        'ecommerce' => [
+            'currency' => 'AUD',
+            'value' => round($allEcommerceValue, 2),
+            'items' => $allEcommerceItems,
+        ],
+        'redirect' => route('cart'),
+        'message' => 'Items added to cart successfully!',
+    ]);
+})->name('design-your-prints.add-to-cart');
 
 Route::get('/{slug?}',[BasePagesController::class,'pages']);
 Route::get('{route?}/{slug?}',[BasePagesController::class,'pages']);

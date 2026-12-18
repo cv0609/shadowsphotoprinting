@@ -34,6 +34,9 @@ class Order extends Model
         'payment_status',
         'payment_method',
         'order_type',
+        'how_did_you_hear',
+        'customer_type',
+        'gtm_purchase_tracked',
         'shopping_country_id'
     ];
 

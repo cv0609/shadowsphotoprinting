@@ -532,6 +532,28 @@
 
                             </div>
 
+                                <div class="mt-4 mb-3 dyp-discovery-box" style="background: #0f0f0f; border: 1px solid #333333; border-radius: 6px; padding: 14px 16px;">
+                                    <label for="how_did_you_hear" style="display: block; font-weight: 600; color: #FFC205; margin-bottom: 8px; font-size: 14px;">
+                                        How did you hear about us, or have you ordered from us before? <span style="color: #9ca3af; font-weight: 400;">(Optional)</span>
+                                    </label>
+                                    <select id="how_did_you_hear" name="how_did_you_hear" class="form-control" style="background: #000000; color: #ffffff; border: 1px solid #444444; border-radius: 6px; height: 44px; padding: 8px 12px; color-scheme: dark;">
+                                        <option value="" style="background: #161616; color: #cbd5e1;">-- Please select (optional) --</option>
+                                        <option value="Returning customer" style="background: #161616; color: #ffffff;">Returning customer</option>
+                                        <option value="Google search" style="background: #161616; color: #ffffff;">Google search</option>
+                                        <option value="Facebook" style="background: #161616; color: #ffffff;">Facebook</option>
+                                        <option value="Instagram" style="background: #161616; color: #ffffff;">Instagram</option>
+                                        <option value="Scrapbooking or photography group" style="background: #161616; color: #ffffff;">Scrapbooking or photography group</option>
+                                        <option value="Recommendation from family or friends" style="background: #161616; color: #ffffff;">Recommendation from family or friends</option>
+                                        <option value="ChatGPT or another AI assistant" style="background: #161616; color: #ffffff;">ChatGPT or another AI assistant</option>
+                                        <option value="Shadows Monthly newsletter" style="background: #161616; color: #ffffff;">Shadows Monthly newsletter</option>
+                                        <option value="Visited the community gallery" style="background: #161616; color: #ffffff;">Visited the community gallery</option>
+                                        <option value="Other" style="background: #161616; color: #ffffff;">Other</option>
+                                    </select>
+                                    <div id="how_did_you_hear_other_wrap" style="display: none; margin-top: 10px;">
+                                        <input type="text" id="how_did_you_hear_other" name="how_did_you_hear_other" maxlength="150" placeholder="Please specify (optional)" class="form-control" style="background: #000000; color: #ffffff; border: 1px solid #444444; border-radius: 6px; height: 42px; padding: 8px 12px;" />
+                                    </div>
+                                </div>
+
                                 @if($CartTotal['total'] > 0)
 
                                     <div class="mt-5">
@@ -668,6 +690,15 @@
             }
         });
 
+        $('#how_did_you_hear').on('change', function() {
+            if ($(this).val() === 'Other') {
+                $('#how_did_you_hear_other_wrap').slideDown(150);
+            } else {
+                $('#how_did_you_hear_other_wrap').slideUp(150);
+                $('#how_did_you_hear_other').val('');
+            }
+        });
+
         // Only allow numbers and valid phone characters in phone field
         $(document).on('input', '#phone', function() {
             this.value = this.value.replace(/[^0-9+\s\-()]/g, '');
@@ -764,6 +795,13 @@
         var shipping_charge = $('#shipping_charge').val();
         var total_amount = $('#total_amount').val();
         var customer_order_type = $('#customer_order_type').val();
+        var how_did_you_hear = $('#how_did_you_hear').val() || '';
+        if (how_did_you_hear === 'Other') {
+            var otherText = ($('#how_did_you_hear_other').val() || '').trim();
+            if (otherText !== '') {
+                how_did_you_hear = ('Other: ' + otherText).substring(0, 191);
+            }
+        }
         
         
         
@@ -846,7 +884,8 @@
             password: password,
             company_name:company_name,
             shipping_charge:shipping_charge,
-            customer_order_type: customer_order_type
+            customer_order_type: customer_order_type,
+            how_did_you_hear: how_did_you_hear
         };
 
         if ($('#shipcheckbox').is(':checked')) {
@@ -894,6 +933,9 @@
         // Send the token to the server    
         formData.stripeToken = result.token.id;
         formData.payment_method = 'stripe';
+        if (typeof window.dypPushCheckoutSteps === 'function') {
+            window.dypPushCheckoutSteps('Stripe', customer_order_type);
+        }
 
         var cent_total_amount = total_amount * 100; // Convert to cents
 
@@ -965,6 +1007,9 @@
             }else{
 
                 formData.payment_method = 'afterPay';
+                if (typeof window.dypPushCheckoutSteps === 'function') {
+                    window.dypPushCheckoutSteps('Afterpay', customer_order_type);
+                }
 
                 $.ajax({
                     type: "POST",
@@ -993,6 +1038,9 @@
             }
         }else{
             formData.payment_method = 'free';
+            if (typeof window.dypPushCheckoutSteps === 'function') {
+                window.dypPushCheckoutSteps('Free Order', customer_order_type);
+            }
 
             $.ajax({
                 type: "POST",
@@ -1051,5 +1099,64 @@
         $(this).attr('aria-expanded', isCollapsed ? 'false' : 'true');
     });
 
+</script>
+@php
+    $dlCheckoutItems = [];
+    foreach (($cart->items ?? []) as $cItem) {
+        $cDetail = null;
+        if (in_array($cItem->product_type, ['gift_card', 'photo_for_sale', 'hand_craft'], true)) {
+            $cDetail = app(\App\Services\CartService::class)->getProductDetailsByType($cItem->product_id, $cItem->product_type);
+        }
+        $cTitle = $cDetail->product_title ?? ($cItem->product->product_title ?? ('Product #' . $cItem->product_id));
+        $cQty = max(1, (int) ($cItem->is_test_print == '1' ? ($cItem->test_print_qty ?? $cItem->quantity) : $cItem->quantity));
+        if (in_array($cItem->product_type, ['gift_card', 'photo_for_sale', 'hand_craft'], true)) {
+            $cPrice = (float) ($cItem->product_price ?? 0);
+        } elseif ($cItem->is_test_print == '1') {
+            $cPrice = (float) ($cItem->test_print_price ?? 0);
+        } else {
+            $cPrice = (float) ($cItem->product->product_sale_price ?: ($cItem->product->product_price ?? 0));
+        }
+        $dlCheckoutItems[] = [
+            'item_id' => (string) $cItem->product_id,
+            'item_name' => (string) $cTitle,
+            'price' => round($cPrice, 2),
+            'quantity' => $cQty,
+        ];
+    }
+    $dlCheckoutValue = round((float) ($CartTotal['total'] ?? $CartTotal['subtotal'] ?? 0), 2);
+@endphp
+<script>
+    window.dypCheckoutItems = @json($dlCheckoutItems);
+    window.dypCheckoutValue = @json($dlCheckoutValue);
+    window.dypShippingTracked = false;
+    window.dypPaymentTracked = false;
+    window.dypPushCheckoutSteps = function(paymentType, orderType) {
+        if (typeof window.dypPushEcommerce !== 'function') return;
+        if (!window.dypShippingTracked) {
+            window.dypShippingTracked = true;
+            window.dypPushEcommerce('add_shipping_info', {
+                currency: 'AUD',
+                value: window.dypCheckoutValue || 0,
+                shipping_tier: String(orderType) === '1' ? 'In-Store Pickup' : 'Shipping',
+                items: window.dypCheckoutItems || []
+            });
+        }
+        if (!window.dypPaymentTracked) {
+            window.dypPaymentTracked = true;
+            window.dypPushEcommerce('add_payment_info', {
+                currency: 'AUD',
+                value: window.dypCheckoutValue || 0,
+                payment_type: paymentType || 'Unknown',
+                items: window.dypCheckoutItems || []
+            });
+        }
+    };
+    if (typeof window.dypPushEcommerce === 'function') {
+        window.dypPushEcommerce('begin_checkout', {
+            currency: 'AUD',
+            value: @json($dlCheckoutValue),
+            items: @json($dlCheckoutItems)
+        });
+    }
 </script>
 @endsection

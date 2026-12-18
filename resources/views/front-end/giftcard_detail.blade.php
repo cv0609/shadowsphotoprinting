@@ -513,7 +513,10 @@ $(document).ready(function() {
                     '_token': "{{ csrf_token() }}"
                 },
                 success: function(response) {
-                    location.href = "{{ route('cart') }}";
+                    if (response && response.ecommerce && typeof window.dypPushEcommerce === 'function') {
+                        window.dypPushEcommerce('add_to_cart', response.ecommerce);
+                    }
+                    setTimeout(function() { location.href = "{{ route('cart') }}"; }, 120);
                 },
                 error: function(xhr, status, error) {
                     console.error('Error adding items to cart:', error);
@@ -569,6 +572,21 @@ $(document).ready(function() {
 
 });
 
+</script>
+<script>
+    if (typeof window.dypPushEcommerce === 'function') {
+        var viewPrice = parseFloat(@json($blog_detail->product_price ?? 0)) || 0;
+        window.dypPushEcommerce('view_item', {
+            currency: 'AUD',
+            value: viewPrice,
+            items: [{
+                item_id: String(@json($blog_detail->id ?? '')),
+                item_name: @json($blog_detail->product_title ?? ''),
+                price: viewPrice,
+                quantity: 1
+            }]
+        });
+    }
 </script>
 
 @endsection

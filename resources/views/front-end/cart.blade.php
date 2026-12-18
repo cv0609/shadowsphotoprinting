@@ -101,8 +101,9 @@ $hasPhysicalItems = $cart && $cart->items && $cart->items->contains(function ($i
                     <div class="row">
                         <div class="col-lg-8">
 
-                            <div class="cart-summary">
-                                <h2>Cart Summary</h2>
+                            <div class="cart-summary" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px;">
+                                <h2 style="margin: 0;">Cart Summary</h2>
+                                <button type="button" class="button satay3" id="clear_cart_top" style="padding: 8px 16px; font-size: 13px;">Clear All Cart</button>
                             </div>
                             @php
                                 // Check if there are any non-package items in the cart
@@ -191,10 +192,41 @@ $hasPhysicalItems = $cart && $cart->items && $cart->items->contains(function ($i
                                             $image1 = $imageArray[0] ?? '';
                                             $image2 = $imageArray[1] ?? '';
                                             }
+                                            $dypMeta = null;
+                                            if (!in_array($item->product_type, ['gift_card', 'photo_for_sale', 'hand_craft']) && !empty($item->product_desc)) {
+                                                $decodedDyp = json_decode($item->product_desc, true);
+                                                if (is_array($decodedDyp) && isset($decodedDyp['fit_mode'])) {
+                                                    $dypMeta = $decodedDyp;
+                                                }
+                                            }
+                                            $dypCrop = ($dypMeta && ($dypMeta['fit_mode'] ?? '') === 'fill' && !empty($dypMeta['crop_rect']['width']) && !empty($dypMeta['crop_rect']['height']) && !empty($dypMeta['crop_rect']['sourceWidthPx']) && !empty($dypMeta['crop_rect']['sourceHeightPx']))
+                                                ? $dypMeta['crop_rect']
+                                                : null;
                                             @endphp
 
 
                                             <a href="javascript:void(0)" class="product-img">
+                                                @if($dypCrop)
+                                                    @php
+                                                        $cw = (float) $dypCrop['width'];
+                                                        $ch = (float) $dypCrop['height'];
+                                                        $sw = (float) $dypCrop['sourceWidthPx'];
+                                                        $sh = (float) $dypCrop['sourceHeightPx'];
+                                                        $cx = (float) ($dypCrop['x'] ?? 0);
+                                                        $cy = (float) ($dypCrop['y'] ?? 0);
+                                                        $boxW = $cw >= $ch ? 72 : max(28, round(72 * ($cw / $ch)));
+                                                        $boxH = $ch > $cw ? 72 : max(28, round(72 * ($ch / $cw)));
+                                                        $imgWPct = ($sw / $cw) * 100;
+                                                        $imgHPct = ($sh / $ch) * 100;
+                                                        $imgLeftPct = -($cx / $cw) * 100;
+                                                        $imgTopPct = -($cy / $ch) * 100;
+                                                        $hasDypBorder = !empty($dypMeta['border_mm']) && (float) $dypMeta['border_mm'] > 0;
+                                                        $cartImgUrl = $item->is_test_print == '1' ? asset($item->watermark_image) : getS3Img($item->selected_images, 'raw');
+                                                    @endphp
+                                                    <span style="display:inline-block;position:relative;overflow:hidden;width:{{ $boxW }}px;height:{{ $boxH }}px;background:#111;border-radius:3px;{{ $hasDypBorder ? 'border:2px solid #fff;box-shadow:0 0 0 1px #cbd5e1;' : '' }}">
+                                                        <img src="{{ $cartImgUrl }}" data-src="{{ $item->is_test_print == '1' ? asset($item->watermark_image) : $item->selected_images }}" alt="" style="position:absolute;max-width:none;max-height:none;width:{{ number_format($imgWPct, 4, '.', '') }}%;height:{{ number_format($imgHPct, 4, '.', '') }}%;left:{{ number_format($imgLeftPct, 4, '.', '') }}%;top:{{ number_format($imgTopPct, 4, '.', '') }}%;object-fit:fill;">
+                                                    </span>
+                                                @else
                                                 <img src="
                                             @if($item->product_type == 'gift_card')
                                                 {{ asset($product_detail->product_image) }}
@@ -248,6 +280,7 @@ $hasPhysicalItems = $cart && $cart->items && $cart->items->contains(function ($i
                                                  @endif
                                             @endif
                                         " alt="">
+                                                @endif
                                             </a>
                                         </td>
                                         <td class="product-name">
@@ -285,6 +318,20 @@ $hasPhysicalItems = $cart && $cart->items && $cart->items->contains(function ($i
                                                 {{ $item->product->product_title ?? ''}}
                                                 @endif
                                             </a>
+                                            @if($dypMeta)
+                                                <div style="font-size:11px;color:#64748b;margin-top:3px;">
+                                                    @if(!empty($dypMeta['is_cropped']))
+                                                        Cropped to Print Size
+                                                    @elseif(($dypMeta['fit_mode'] ?? '') === 'fill')
+                                                        Fill Print Area{{ !empty($dypMeta['fill_zoom']) && (float)$dypMeta['fill_zoom'] > 1.01 ? ' • ' . number_format((float)$dypMeta['fill_zoom'], 2) . 'x' : '' }}
+                                                    @else
+                                                        Fit Entire Photo
+                                                    @endif
+                                                    @if(!empty($dypMeta['border_mm']) && (float)$dypMeta['border_mm'] > 0)
+                                                        • 4mm White Border
+                                                    @endif
+                                                </div>
+                                            @endif
 
                                         </td>
                                         <td class="product-price">
@@ -597,6 +644,66 @@ $hasPhysicalItems = $cart && $cart->items && $cart->items->contains(function ($i
     </div>
 </section>
 
+<style>
+  #ImgViewer .modal-dialog {
+    width: fit-content !important;
+    max-width: 92vw !important;
+    margin: 1.5rem auto !important;
+  }
+  #ImgViewer .modal-content {
+    width: fit-content;
+    max-width: 92vw;
+    margin: 0 auto;
+    background: #161616;
+    border: 1px solid #363636;
+    border-radius: 6px;
+    position: relative;
+    overflow: visible;
+  }
+  #ImgViewer .modal-header {
+    border: 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+  }
+  #ImgViewer #modal-close {
+    position: absolute;
+    top: -12px;
+    right: -12px;
+    z-index: 10;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #FFC205 !important;
+    color: #111111 !important;
+    border: 2px solid #161616 !important;
+    opacity: 1 !important;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 24px;
+    text-align: center;
+    padding: 0;
+    margin: 0;
+    text-shadow: none;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+  }
+  #ImgViewer .modal-body {
+    padding: 10px;
+    text-align: center;
+    background: #0d0d0d;
+    border-radius: 6px;
+  }
+  #ImgViewer #modal-img {
+    max-width: 86vw;
+    max-height: 78vh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto;
+    border-radius: 3px;
+  }
+</style>
 <div id="ImgViewer" class="modal fade" role="dialog">
     <div class="modal-dialog">
         <!-- Modal content-->
@@ -1081,7 +1188,7 @@ function checkPackageValidationForCart(callback){
             });
         });
 
-        $("#clear_cart").on('click', function () {
+        $("#clear_cart, #clear_cart_top").on('click', function () {
             if (!confirm('Are you sure you want to clear your cart?')) {
                 return;
             }
@@ -1103,7 +1210,8 @@ function checkPackageValidationForCart(callback){
         });
 
         $(".product-img").on('click', function () {
-            $("#modal-img").attr('src', $(this).children('img').attr('data-src'));
+            var $img = $(this).find('img').first();
+            $("#modal-img").attr('src', $img.attr('data-src') || $img.attr('src') || '');
             $("#ImgViewer").modal('show');
         });
 
@@ -1114,5 +1222,42 @@ function checkPackageValidationForCart(callback){
  </script>
 
 <link rel="stylesheet" href="{{ asset('css/package-cart.css') }}?v=3">
+
+@if(isset($cart) && $cart && !$cart->items->isEmpty())
+@php
+    $dlCartItems = [];
+    foreach ($cart->items as $cItem) {
+        $cDetail = null;
+        if (in_array($cItem->product_type, ['gift_card', 'photo_for_sale', 'hand_craft'], true)) {
+            $cDetail = app(\App\Services\CartService::class)->getProductDetailsByType($cItem->product_id, $cItem->product_type);
+        }
+        $cTitle = $cDetail->product_title ?? ($cItem->product->product_title ?? ('Product #' . $cItem->product_id));
+        $cQty = max(1, (int) ($cItem->is_test_print == '1' ? ($cItem->test_print_qty ?? $cItem->quantity) : $cItem->quantity));
+        if (in_array($cItem->product_type, ['gift_card', 'photo_for_sale', 'hand_craft'], true)) {
+            $cPrice = (float) ($cItem->product_price ?? 0);
+        } elseif ($cItem->is_test_print == '1') {
+            $cPrice = (float) ($cItem->test_print_price ?? 0);
+        } else {
+            $cPrice = (float) ($cItem->product->product_sale_price ?: ($cItem->product->product_price ?? 0));
+        }
+        $dlCartItems[] = [
+            'item_id' => (string) $cItem->product_id,
+            'item_name' => (string) $cTitle,
+            'price' => round($cPrice, 2),
+            'quantity' => $cQty,
+        ];
+    }
+    $dlCartValue = round((float) ($CartTotal['total'] ?? $CartTotal['subtotal'] ?? 0), 2);
+@endphp
+<script>
+    if (typeof window.dypPushEcommerce === 'function') {
+        window.dypPushEcommerce('view_cart', {
+            currency: 'AUD',
+            value: @json($dlCartValue),
+            items: @json($dlCartItems)
+        });
+    }
+</script>
+@endif
 
 @endsection
