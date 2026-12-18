@@ -41,7 +41,7 @@
                          aria-labelledby="heading{{ $globalIndex }}"
                          data-bs-parent="#mainAccordion">
                         <div class="accordion-body">
-                            {{ $item['content'] }}
+                            {!! $item['content'] !!}
                         </div>
                     </div>
                 </div>
