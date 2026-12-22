@@ -110,7 +110,7 @@
       } */
 
       div#Shipping-address {
-        display: none;
+        display: block;
         }
         .diffrent-address {
         height: 100%;
