@@ -712,7 +712,7 @@
                   Shipping details
                 </h4>
                 @if(!empty($billing['isShippingAddress']) && (int) $billing['isShippingAddress'] === 1)
-                  <div id="Shipping-address">
+                  <div id="Shipping-address" style="display: block;">
                     <p class="order-meta-address">
                       {{ $billing['ship_fname'] ?? '' }} {{ Str::ucfirst($billing['ship_lname'] ?? '') }}<br>
                       {{ $billing['ship_street1'] ?? '' }}<br>
