@@ -1,6 +1,16 @@
 @extends('admin.layout.main')
 @section('page-content')
 <style>
+  #order_table {
+    width: 100%;
+  }
+
+  #order_table td[data-title="zip"] a.order-zip {
+    word-break: break-all;
+    display: inline-block;
+    max-width: 150px;
+  }
+
   .order-country-badge {
     display: inline-flex;
     align-items: center;
@@ -230,6 +240,7 @@
                         <div class="clearfix"></div>
                     </div>
                     <div class="x_content">
+                        <div class="table-responsive">
                         <table class="table" id="order_table">
                             <thead>
                                 <tr>
@@ -391,6 +402,7 @@
                                 @endforeach
                             </tbody>
                         </table>
+                        </div>
 
                         <div class="pagination-container" id="pagination-wrapper">
                             <div class="per-page-select-wrapper">
