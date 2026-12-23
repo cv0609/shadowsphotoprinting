@@ -914,6 +914,10 @@ Route::post('/design-your-prints/add-to-cart', function (\Illuminate\Http\Reques
     ]);
 })->name('design-your-prints.add-to-cart');
 
+Route::get('/home-page-v3', function () {
+    return view('front-end.home-v3');
+})->name('home-page-v3');
+
 Route::get('/{slug?}',[BasePagesController::class,'pages']);
 Route::get('{route?}/{slug?}',[BasePagesController::class,'pages']);
 
