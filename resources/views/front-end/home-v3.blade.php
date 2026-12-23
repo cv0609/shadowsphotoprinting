@@ -1960,6 +1960,56 @@
             }
         }
 
+        /* Page-Load & Scroll Reveal Transitions */
+        @keyframes v3HeroFadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .v3-hero .col-md-6:first-child {
+            animation: v3HeroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .v3-hero .v3-hero-media {
+            animation: v3HeroFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+        }
+
+        .v3-hero .v3-trust-bar {
+            animation: v3HeroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both;
+        }
+
+        .v3-reveal {
+            opacity: 0;
+            transform: translateY(22px);
+            transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: opacity, transform;
+        }
+
+        .v3-reveal.v3-in-view {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .v3-hero .col-md-6:first-child,
+            .v3-hero .v3-hero-media,
+            .v3-hero .v3-trust-bar {
+                animation: none !important;
+            }
+
+            .v3-reveal {
+                opacity: 1 !important;
+                transform: none !important;
+                transition: none !important;
+            }
+        }
+
         @media (max-width: 1120px) {
             .v3-nav {
                 gap: 2px;
@@ -3072,6 +3122,55 @@
                 });
                 window.addEventListener('scroll', syncScrollBtns, { passive: true });
                 syncScrollBtns();
+            }
+
+            // Smooth scroll-reveal transitions for sections and cards
+            var revealTargets = document.querySelectorAll(
+                '.v3-welcome-sec .container-v3, ' +
+                '.v3-cat-sec .v3-cat-header, ' +
+                '.v3-cat-sec .v3-cat-card, ' +
+                '.v3-afterpay-sec .container-v3, ' +
+                '.v3-dyp-sec .container-v3, ' +
+                '.v3-pro-club-sec .v3-pc-card, ' +
+                '.v3-scrap-sec .container-v3, ' +
+                '.v3-sm-pro-sec .container-v3, ' +
+                '.v3-family-sec .container-v3, ' +
+                '.v3-mural-sec .container-v3, ' +
+                '.v3-reviews-sec .container-v3, ' +
+                '.v3-info-sec .v3-info-item, ' +
+                '.v3-footer .v3-footer-grid'
+            );
+
+            if (revealTargets.length) {
+                if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    revealTargets.forEach(function(el) {
+                        if (el.classList.contains('v3-cat-card')) {
+                            var siblings = Array.prototype.slice.call(el.parentElement.children);
+                            var idx = siblings.indexOf(el);
+                            el.style.transitionDelay = ((idx % 4) * 70) + 'ms';
+                        } else if (el.classList.contains('v3-pc-card')) {
+                            var pcSiblings = Array.prototype.slice.call(el.parentElement.children);
+                            el.style.transitionDelay = (pcSiblings.indexOf(el) * 90) + 'ms';
+                        } else if (el.classList.contains('v3-info-item')) {
+                            var infoSiblings = Array.prototype.slice.call(el.parentElement.children);
+                            el.style.transitionDelay = ((infoSiblings.indexOf(el) % 3) * 70) + 'ms';
+                        }
+                        el.classList.add('v3-reveal');
+                    });
+
+                    var revealObserver = new IntersectionObserver(function(entries, observer) {
+                        entries.forEach(function(entry) {
+                            if (entry.isIntersecting) {
+                                entry.target.classList.add('v3-in-view');
+                                observer.unobserve(entry.target);
+                            }
+                        });
+                    }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
+
+                    revealTargets.forEach(function(el) {
+                        revealObserver.observe(el);
+                    });
+                }
             }
         })();
     </script>
