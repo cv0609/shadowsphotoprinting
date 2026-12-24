@@ -15,7 +15,6 @@
         @include('front-end.layout.footer')
     </div> 
 </body>
-<a id="button"></a>
 @include('front-end.layout.script')
 @yield('scripts')
 </body>

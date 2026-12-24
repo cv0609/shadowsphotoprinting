@@ -8,6 +8,33 @@
 <script nomodule src="https://cdn.myafterpay.com/elements/embed/afterpay-elements.legacy.js" async="true"></script>
 
 <script>
+$('#login-form .btn-close').on('click', function(e) {
+    e.preventDefault();
+    var el = document.getElementById('login-form');
+    try {
+        if (window.bootstrap && bootstrap.Modal) {
+            var inst = (bootstrap.Modal.getInstance && bootstrap.Modal.getInstance(el))
+                || (bootstrap.Modal.getOrCreateInstance && bootstrap.Modal.getOrCreateInstance(el))
+                || new bootstrap.Modal(el);
+            inst.hide();
+        }
+        if (typeof $ !== 'undefined' && $(el).modal) {
+            $(el).modal('hide');
+        }
+    } catch (err) {}
+    setTimeout(function() {
+        if (el && el.classList.contains('show')) {
+            el.classList.remove('show');
+            el.style.display = 'none';
+            el.setAttribute('aria-hidden', 'true');
+            document.body.classList.remove('modal-open');
+            document.body.style.overflow = '';
+            document.body.style.paddingRight = '';
+            document.querySelectorAll('.modal-backdrop').forEach(function(b) { b.remove(); });
+        }
+    }, 50);
+});
+
 $("#user-register").on('click',function(){
     $(".error").addClass('d-none').html('');
     if(!$("#register-name").val())
@@ -54,6 +81,8 @@ $("#user-register").on('click',function(){
 
 $("#login").on('click',function(){
     $(".error").addClass('d-none').html('');
+    $("#login-error").html('');
+    $("#login-success").html('');
     if(!$("#login-name").val())
       {
          $("#login-name-error").removeClass('d-none').html('This field is required.');
@@ -64,6 +93,8 @@ $("#login").on('click',function(){
       }
       else
       {
+        var $btn = $(this);
+        $btn.prop('disabled', true).text('Logging in...');
         $.post("{{ route('user-login') }}",
         {
             email: $("#login-name").val(),
@@ -72,11 +103,17 @@ $("#login").on('click',function(){
         })
         .done(function(res) {
             if(res.status === 'success') {
-                $('#register-success').html('User login successfully');
-                window.location.href = "{{ url('home') }}";
+                $('#login-success').html('<i class="fa-solid fa-circle-check me-1"></i> Login successful! Welcome back.');
+                $btn.text('Logged in');
+                setTimeout(function() {
+                    window.location.href = "{{ url('/') }}";
+                }, 800);
+            } else {
+                $btn.prop('disabled', false).text('Login');
             }
         })
         .fail(function(xhr) {
+            $btn.prop('disabled', false).text('Login');
 
             if(xhr.status == 422) {
                 $("#login-error").removeClass('d-none').html('Invalid email or password');

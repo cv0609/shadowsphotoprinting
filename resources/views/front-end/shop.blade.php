@@ -41,34 +41,14 @@ $ksigning = hash_hmac('sha256', "aws4_request", $kservice, true);
 $signature = hash_hmac('sha256', base64_encode($policy), $ksigning);
 @endphp
 
-<div class="banner-slider fade-slider">
-
-    @foreach ($page_content['shop_banner'] as $image)
-    <div>
-        <div class="image">
-
-
-            <div class="slider-wrapper">
-                <img src="{{ asset($image) }}" alt="{{ pathinfo($image, PATHINFO_FILENAME) }}">
-                {{-- <img src="assets/images/Wp2print-starter-2.jpg" alt=""> --}}
-            </div>
-        </div>
-    </div>
-    @endforeach
-
-    {{-- <div>
-        <div class="image">
-            <div class="slider-wrapper">
-                <img src="assets/images/Wp2print-starter-3.jpg" alt="">
-            </div>
-        </div>
-    </div> --}}
-</div>
 <!-- HERO SECTION -->
 
 <section class="instructions">
-    <h1 class="seo-visually-hidden">Shop Photo Prints</h1>
     <div class="container">
+        <div class="shop-v3-header">
+            <div class="shop-v3-eyebrow">PRINT ORDERING</div>
+            <h1 class="shop-v3-title">Shop Photo Prints</h1>
+        </div>
         <div class="instructions-inner">
             @if ($errors->any())
             <div class="alert alert-danger">
@@ -102,7 +82,7 @@ $signature = hash_hmac('sha256', base64_encode($policy), $ksigning);
                                     <a id="selectfiles" href="javascript:;" class="button" style="position: relative; z-index: 1;">Select images</a>
                                     <a id="uploadfiles" href="javascript:;" class="button" style="display: none;">Upload images</a>
                                 </div>
-                                <div class="fupload-processing mt-2" style="display: none; color: #F5F5F2">Processing images...</div>
+                                <div class="fupload-processing mt-2" style="display: none;">Processing images...</div>
                             </div>
                         </div>
                     </form>
@@ -121,7 +101,7 @@ $signature = hash_hmac('sha256', base64_encode($policy), $ksigning);
                                 <a id="dypUploadFilesBtn" href="javascript:;" class="button dyp-card-btn" style="display: none;">Upload images</a>
                             </div>
                             <div class="fupload-loading" style="visibility: hidden;">
-                                <div class="dyp-fupload-processing" style="display: none; color: #F5F5F2">Processing images...</div>
+                                <div class="dyp-fupload-processing" style="display: none;">Processing images...</div>
                             </div>
                         </div>
                     </div>
@@ -138,21 +118,58 @@ $signature = hash_hmac('sha256', base64_encode($policy), $ksigning);
             </div>
 
             <style>
+                html,
+                body,
+                .main-page {
+                    background-color: #FFFFFF !important;
+                }
+
+                section.instructions {
+                    background-color: #FFFFFF !important;
+                    padding: 40px 0 36px !important;
+                }
+
+                .shop-v3-header {
+                    margin-bottom: 28px;
+                    padding-bottom: 18px;
+                    border-bottom: 1px solid #ECEAE4;
+                }
+
+                .shop-v3-eyebrow {
+                    font-family: 'Figtree', 'DM Sans', sans-serif;
+                    font-size: 12px;
+                    font-weight: 600;
+                    letter-spacing: 1.8px;
+                    text-transform: uppercase;
+                    color: #87374D;
+                    margin-bottom: 8px;
+                }
+
+                .shop-v3-title {
+                    font-family: 'Marcellus', Georgia, serif;
+                    font-size: clamp(32px, 3.2vw, 44px);
+                    font-weight: 400;
+                    line-height: 1.1;
+                    color: #292725;
+                    margin: 0;
+                }
+
                 .shop-back-link {
                     display: inline-flex;
                     align-items: center;
                     gap: 8px;
-                    color: #FFC205;
-                    background: rgba(255, 194, 5, 0.12);
-                    border: 1px solid #FFC205;
-                    padding: 8px 16px;
-                    border-radius: 4px;
+                    color: #506B5B;
+                    background: #FFFFFF;
+                    border: 1px solid #506B5B;
+                    padding: 9px 18px;
+                    border-radius: 6px;
+                    font-family: 'Figtree', 'DM Sans', sans-serif;
                     font-size: 14px;
-                    font-weight: 700;
+                    font-weight: 600;
                     line-height: 1.2;
                     text-decoration: none;
                     cursor: pointer;
-                    transition: background-color 0.15s ease, color 0.15s ease;
+                    transition: background-color 0.2s ease, color 0.2s ease;
                 }
 
                 .shop-back-link .shop-back-arrow {
@@ -163,17 +180,17 @@ $signature = hash_hmac('sha256', base64_encode($policy), $ksigning);
                 }
 
                 .shop-back-link:hover {
-                    background: #FFC205;
-                    color: #111111;
+                    background: #506B5B;
+                    color: #FFFFFF;
                     text-decoration: none;
                 }
 
                 .shop-order-options-grid {
                     display: grid;
                     grid-template-columns: repeat(2, minmax(0, 1fr));
-                    gap: 24px;
+                    gap: 28px;
                     align-items: stretch;
-                    margin-bottom: 32px;
+                    margin-bottom: 36px;
                 }
 
                 .shop-order-options-grid.single-option-mode {
@@ -199,33 +216,46 @@ $signature = hash_hmac('sha256', base64_encode($policy), $ksigning);
                     width: 100%;
                     height: 100%;
                     margin-bottom: 0;
-                    padding: 24px 20px;
-                    border: 1px solid #C1C1C1;
+                    padding: 32px 26px;
+                    background-color: #FAF7F0 !important;
+                    border: 1px solid #EDE8DC !important;
+                    border-radius: 14px !important;
                     text-align: center;
                     display: flex;
                     flex-direction: column;
                     justify-content: flex-start;
                     align-items: center;
+                    transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+                }
+
+                .shop-order-options-grid .uploading-img:hover {
+                    background-color: #E3EAE4 !important;
+                    border-color: #C9D6CC !important;
+                    box-shadow: 0 12px 26px rgba(48, 54, 50, 0.08);
                 }
 
                 .shop-order-options-grid .order-option-title {
                     margin: 0 0 10px;
-                    font-size: 1.3rem;
-                    font-weight: 700;
-                    color: #F5F5F2;
+                    font-family: 'Marcellus', Georgia, serif;
+                    font-size: 28px;
+                    font-weight: 400;
+                    line-height: 1.2;
+                    color: #292725 !important;
                 }
 
                 .shop-order-options-grid .order-option-subtitle {
                     margin: 0 0 12px;
-                    color: #e6e6e6;
-                    font-size: 16px;
-                    line-height: 24px;
+                    font-family: 'Figtree', 'DM Sans', sans-serif;
+                    color: #363B35 !important;
+                    font-size: 16.5px;
+                    line-height: 1.55;
                 }
 
                 .shop-order-options-grid .order-option-legacy-note {
                     margin: 0 0 10px;
-                    color: #e6e6e6;
-                    font-size: 14px;
+                    font-family: 'Figtree', 'DM Sans', sans-serif;
+                    color: #55605A !important;
+                    font-size: 14.5px;
                     line-height: 20px;
                 }
 
@@ -233,7 +263,8 @@ $signature = hash_hmac('sha256', base64_encode($policy), $ksigning);
                 .shop-order-options-grid #selectedFiles *,
                 .shop-order-options-grid #dypSelectedFiles,
                 .shop-order-options-grid #dypSelectedFiles * {
-                    color: #FFC205;
+                    color: #354D40 !important;
+                    font-weight: 600;
                 }
 
                 .shop-order-options-grid #selectedFiles,
@@ -245,52 +276,153 @@ $signature = hash_hmac('sha256', base64_encode($policy), $ksigning);
                     padding-right: 4px;
                 }
 
-                .shop-instructions-widget .tinymce,
-                .shop-instructions-widget .tinymce li,
-                .shop-instructions-widget .tinymce p {
-                    color: #e6e6e6;
+                .shop-order-options-grid .fupload-processing,
+                .shop-order-options-grid .dyp-fupload-processing {
+                    color: #506B5B !important;
+                    font-weight: 600;
+                    font-size: 14px;
                 }
 
                 .shop-order-options-grid .order-option-steps-hint {
-                    margin: 4px 0 10px;
-                    color: #cbd5e1;
-                    font-size: 13px;
+                    margin: 4px 0 12px;
+                    font-family: 'Figtree', 'DM Sans', sans-serif;
+                    color: #87374D !important;
+                    font-size: 13.5px;
+                    font-weight: 600;
                     line-height: 18px;
                 }
 
                 .shop-order-options-grid .order-option-actions {
                     margin-top: auto;
-                    padding-top: 8px;
+                    padding-top: 10px;
                     display: flex;
                     flex-wrap: wrap;
                     justify-content: center;
-                    gap: 8px;
+                    gap: 10px;
                 }
 
+                .shop-order-options-grid a.button,
                 .shop-order-options-grid a.dyp-card-btn {
-                    background-color: #69794E;
-                    border: 0;
-                    border-radius: 0;
-                    display: inline-block;
+                    background-color: #506B5B !important;
+                    border: 1px solid #506B5B !important;
+                    border-radius: 6px !important;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
                     cursor: pointer;
-                    color: #F5F5F2;
-                    font-weight: 700;
-                    padding: 8px 16px;
-                    line-height: 24px;
+                    color: #FFFFFF !important;
+                    font-family: 'Figtree', 'DM Sans', sans-serif;
+                    font-size: 14px;
+                    font-weight: 600;
+                    padding: 11px 24px;
+                    line-height: 1.4;
                     text-decoration: none;
-                    text-shadow: 0 -1px 0 rgba(0, 0, 0, .1);
-                    transition: background-color .2s ease-in-out;
+                    text-shadow: none;
+                    transition: background-color 0.2s ease, border-color 0.2s ease;
                 }
 
+                .shop-order-options-grid a.button:hover,
                 .shop-order-options-grid a.dyp-card-btn:hover {
-                    background-color: #57663f;
-                    color: #ffffff;
+                    background-color: #354D40 !important;
+                    border-color: #354D40 !important;
+                    color: #FFFFFF !important;
+                }
+
+                .shop-instructions-widget {
+                    background-color: #FAF7F0;
+                    border: 1px solid #EDE8DC;
+                    border-left: 4px solid #506B5B;
+                    border-radius: 12px;
+                    padding: 28px 32px;
+                }
+
+                .shop-instructions-widget h3 {
+                    font-family: 'Marcellus', Georgia, serif !important;
+                    font-size: 26px !important;
+                    font-weight: 400 !important;
+                    line-height: 1.25 !important;
+                    color: #292725 !important;
+                    margin: 0 0 16px !important;
+                }
+
+                .shop-instructions-widget .tinymce,
+                .shop-instructions-widget .tinymce li,
+                .shop-instructions-widget .tinymce p {
+                    font-family: 'Figtree', 'DM Sans', sans-serif !important;
+                    font-size: 16.5px !important;
+                    line-height: 1.65 !important;
+                    color: #363B35 !important;
+                }
+
+                .shop-instructions-widget .tinymce ol {
+                    padding-left: 20px;
+                    margin-bottom: 0;
+                }
+
+                .shop-instructions-widget .tinymce li + li {
+                    margin-top: 8px;
+                }
+
+                section.kad_product_wrapper {
+                    background-color: #FFFFFF !important;
+                    padding: 20px 0 64px !important;
+                }
+
+                .kad_product_wrapper .product-category {
+                    background-color: #FAF7F0 !important;
+                    border: 1px solid #EDE8DC !important;
+                    border-radius: 14px !important;
+                    overflow: hidden;
+                    transition: background-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+                }
+
+                .kad_product_wrapper .product-category:hover {
+                    background-color: #E3EAE4 !important;
+                    border-color: #C9D6CC !important;
+                    transform: translateY(-3px);
+                    box-shadow: 0 12px 26px rgba(48, 54, 50, 0.08);
+                }
+
+                .kad_product_wrapper .product-category .cat-intrinsic {
+                    background: #FFFFFF;
+                }
+
+                .kad_product_wrapper .product-cat-title {
+                    padding: 16px 18px !important;
+                    background: transparent !important;
+                }
+
+                .kad_product_wrapper .product-cat-title h3 {
+                    font-family: 'Marcellus', Georgia, serif !important;
+                    font-size: 21px !important;
+                    font-weight: 400 !important;
+                    color: #292725 !important;
+                    margin: 0 !important;
+                }
+
+                .kad_product_wrapper .product-cat-title h3 .count {
+                    color: #87374D !important;
+                    font-family: 'Figtree', 'DM Sans', sans-serif;
+                    font-size: 14px;
+                    font-weight: 600;
                 }
 
                 @media (max-width: 767px) {
+                    section.instructions {
+                        padding: 28px 0 24px !important;
+                    }
+
                     .shop-order-options-grid {
                         grid-template-columns: 1fr;
                         gap: 16px;
+                    }
+
+                    .shop-order-options-grid .uploading-img {
+                        padding: 24px 18px;
+                    }
+
+                    .shop-instructions-widget {
+                        padding: 22px 20px;
                     }
                 }
             </style>
@@ -491,15 +623,6 @@ $signature = hash_hmac('sha256', base64_encode($policy), $ksigning);
 <script src="{{ asset('assets/js/unicode.js') }}"></script>
 <script src="{{ asset('assets/js/plupload.helper.js') }}"></script>
 <script>
-    $('.fade-slider').slick({
-        autoplay: true,
-        dots: true,
-        infinite: true,
-        speed: 500,
-        fade: true,
-        cssEase: 'linear'
-    });
-
     // Keep CSRF Token Fresh
     setInterval(function() {
         $.ajax({

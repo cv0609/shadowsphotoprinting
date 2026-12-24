@@ -54,7 +54,7 @@ $index = $PageDataService->dashboard_index();
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" href="{{ asset('assets/fonts/SourceSansPro-Regular.woff2') }}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{{ asset('assets/fonts/SourceSansPro-Bold.woff2') }}" as="font" type="font/woff2" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Figtree:wght@400;500;600;700&family=Marcellus&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
 
 @if(!empty($page_content['main_banner']) && is_array($page_content['main_banner']) && !empty($page_content['main_banner'][0]))
 <link rel="preload" as="image" href="{{ asset($page_content['main_banner'][0]) }}" fetchpriority="high">
