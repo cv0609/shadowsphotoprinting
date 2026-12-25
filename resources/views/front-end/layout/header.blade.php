@@ -22,7 +22,7 @@ $CartCount = $cartModel::getCartCount();
 
     .container-v3-header {
         width: 100%;
-        max-width: 100%;
+        max-width: 1600px;
         margin: 0 auto;
         padding: 0 clamp(24px, 5vw, 96px);
     }
@@ -595,16 +595,16 @@ $CartCount = $cartModel::getCartCount();
                         <div class="v3-account-dropdown">
                             <div class="v3-account-user">
                                 @php
-                                    $v3User = Auth::user();
-                                    $v3UserName = trim((string) ($v3User->username ?? $v3User->name ?? $v3User->email ?? 'U'));
-                                    $v3UserInitial = strtoupper(substr($v3UserName !== '' ? $v3UserName : 'U', 0, 1));
-                                    $v3UserImg = (!empty($v3User->image) && file_exists(public_path($v3User->image))) ? asset($v3User->image) : null;
+                                $v3User = Auth::user();
+                                $v3UserName = trim((string) ($v3User->username ?? $v3User->name ?? $v3User->email ?? 'U'));
+                                $v3UserInitial = strtoupper(substr($v3UserName !== '' ? $v3UserName : 'U', 0, 1));
+                                $v3UserImg = (!empty($v3User->image) && file_exists(public_path($v3User->image))) ? asset($v3User->image) : null;
                                 @endphp
                                 @if($v3UserImg)
-                                    <img src="{{ $v3UserImg }}" alt="{{ $v3UserName }}" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline-flex';">
-                                    <span class="v3-account-avatar-fallback" style="display: none;">{{ $v3UserInitial }}</span>
+                                <img src="{{ $v3UserImg }}" alt="{{ $v3UserName }}" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline-flex';">
+                                <span class="v3-account-avatar-fallback" style="display: none;">{{ $v3UserInitial }}</span>
                                 @else
-                                    <span class="v3-account-avatar-fallback">{{ $v3UserInitial }}</span>
+                                <span class="v3-account-avatar-fallback">{{ $v3UserInitial }}</span>
                                 @endif
                                 <span class="v3-account-user-name">{{ $v3UserName }}</span>
                             </div>
@@ -701,144 +701,145 @@ $CartCount = $cartModel::getCartCount();
 <div class="v3-menu-overlay" id="v3MenuOverlay" aria-hidden="true"></div>
 
 <script>
-(function() {
-    var header = document.querySelector('.v3-header');
-    var mobileToggle = document.getElementById('v3MobileToggle');
-    var navWrap = document.getElementById('v3NavWrap');
-    var menuToggle = document.getElementById('v3MenuToggle');
-    var megaMenu = document.getElementById('v3MegaMenu');
-    var megaBackBtn = document.getElementById('v3MegaBackBtn');
-    var overlay = document.getElementById('v3MenuOverlay');
+    (function() {
+        var header = document.querySelector('.v3-header');
+        var mobileToggle = document.getElementById('v3MobileToggle');
+        var navWrap = document.getElementById('v3NavWrap');
+        var menuToggle = document.getElementById('v3MenuToggle');
+        var megaMenu = document.getElementById('v3MegaMenu');
+        var megaBackBtn = document.getElementById('v3MegaBackBtn');
+        var overlay = document.getElementById('v3MenuOverlay');
 
-    function updateHeaderBottom() {
-        if (!header) return;
-        var rect = header.getBoundingClientRect();
-        document.documentElement.style.setProperty('--v3-header-bottom', Math.max(0, Math.round(rect.bottom)) + 'px');
-    }
-
-    function syncOverlay() {
-        if (!overlay) return;
-        var anyOpen = (navWrap && navWrap.classList.contains('open')) ||
-            (megaMenu && megaMenu.classList.contains('open'));
-        if (window.innerWidth <= 1024 && anyOpen) {
-            updateHeaderBottom();
-            overlay.classList.add('open');
-        } else {
-            overlay.classList.remove('open');
+        function updateHeaderBottom() {
+            if (!header) return;
+            var rect = header.getBoundingClientRect();
+            document.documentElement.style.setProperty('--v3-header-bottom', Math.max(0, Math.round(rect.bottom)) + 'px');
         }
-    }
 
-    function closeAllMenus() {
-        if (navWrap) navWrap.classList.remove('open');
-        if (megaMenu) megaMenu.classList.remove('open');
-        if (overlay) overlay.classList.remove('open');
-    }
-
-    if (megaBackBtn && megaMenu && navWrap) {
-        megaBackBtn.addEventListener('click', function() {
-            megaMenu.classList.remove('open');
-            navWrap.classList.add('open');
-            syncOverlay();
-        });
-    }
-
-    if (mobileToggle && navWrap) {
-        mobileToggle.addEventListener('click', function() {
-            if (megaMenu) megaMenu.classList.remove('open');
-            navWrap.classList.toggle('open');
-            syncOverlay();
-        });
-    }
-
-    if (menuToggle && megaMenu) {
-        menuToggle.addEventListener('click', function(e) {
-            e.preventDefault();
-            if (window.innerWidth <= 1024 && navWrap) {
-                navWrap.classList.remove('open');
+        function syncOverlay() {
+            if (!overlay) return;
+            var anyOpen = (navWrap && navWrap.classList.contains('open')) ||
+                (megaMenu && megaMenu.classList.contains('open'));
+            if (window.innerWidth <= 1024 && anyOpen) {
+                updateHeaderBottom();
+                overlay.classList.add('open');
+            } else {
+                overlay.classList.remove('open');
             }
-            megaMenu.classList.toggle('open');
-            syncOverlay();
+        }
+
+        function closeAllMenus() {
+            if (navWrap) navWrap.classList.remove('open');
+            if (megaMenu) megaMenu.classList.remove('open');
+            if (overlay) overlay.classList.remove('open');
+        }
+
+        if (megaBackBtn && megaMenu && navWrap) {
+            megaBackBtn.addEventListener('click', function() {
+                megaMenu.classList.remove('open');
+                navWrap.classList.add('open');
+                syncOverlay();
+            });
+        }
+
+        if (mobileToggle && navWrap) {
+            mobileToggle.addEventListener('click', function() {
+                if (megaMenu) megaMenu.classList.remove('open');
+                navWrap.classList.toggle('open');
+                syncOverlay();
+            });
+        }
+
+        if (menuToggle && megaMenu) {
+            menuToggle.addEventListener('click', function(e) {
+                e.preventDefault();
+                if (window.innerWidth <= 1024 && navWrap) {
+                    navWrap.classList.remove('open');
+                }
+                megaMenu.classList.toggle('open');
+                syncOverlay();
+            });
+
+            document.addEventListener('click', function(e) {
+                if (!megaMenu.contains(e.target) && !menuToggle.contains(e.target)) {
+                    megaMenu.classList.remove('open');
+                    syncOverlay();
+                }
+            });
+        }
+
+        if (overlay) {
+            overlay.addEventListener('click', closeAllMenus);
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeAllMenus();
+            }
         });
 
-        document.addEventListener('click', function(e) {
-            if (!megaMenu.contains(e.target) && !menuToggle.contains(e.target)) {
-                megaMenu.classList.remove('open');
+        var accountItem = document.getElementById('v3AccountItem');
+        var accountToggle = document.getElementById('v3AccountToggle');
+        if (accountItem && accountToggle) {
+            accountToggle.addEventListener('click', function(e) {
+                e.preventDefault();
+                accountItem.classList.toggle('open');
+            });
+            accountItem.addEventListener('mouseleave', function() {
+                if (window.innerWidth > 1024) {
+                    accountItem.classList.remove('open');
+                }
+            });
+            document.addEventListener('click', function(e) {
+                if (!accountItem.contains(e.target)) {
+                    accountItem.classList.remove('open');
+                }
+            });
+        }
+
+        window.addEventListener('resize', function() {
+            if (window.innerWidth > 1024) {
+                if (navWrap) navWrap.classList.remove('open');
+                if (overlay) overlay.classList.remove('open');
+            } else {
                 syncOverlay();
             }
         });
-    }
+    })();
 
-    if (overlay) {
-        overlay.addEventListener('click', closeAllMenus);
-    }
-
-    document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape') {
-            closeAllMenus();
+    function showV3Notice(title, message, actionLabel, onAction) {
+        var modalEl = document.getElementById('v3NoticeModal');
+        if (!modalEl) return;
+        document.getElementById('v3NoticeTitle').textContent = title || 'Notice';
+        document.getElementById('v3NoticeMessage').textContent = message || '';
+        var actionBtn = document.getElementById('v3NoticeActionBtn');
+        if (actionBtn) {
+            actionBtn.textContent = actionLabel || 'OK';
+            actionBtn.onclick = function() {
+                if (window.bootstrap && bootstrap.Modal) {
+                    var inst = bootstrap.Modal.getInstance && bootstrap.Modal.getInstance(modalEl);
+                    if (inst) inst.hide();
+                } else if (typeof $ !== 'undefined' && $(modalEl).modal) {
+                    $(modalEl).modal('hide');
+                }
+                if (typeof onAction === 'function') {
+                    setTimeout(onAction, 180);
+                }
+            };
         }
-    });
-
-    var accountItem = document.getElementById('v3AccountItem');
-    var accountToggle = document.getElementById('v3AccountToggle');
-    if (accountItem && accountToggle) {
-        accountToggle.addEventListener('click', function(e) {
-            e.preventDefault();
-            accountItem.classList.toggle('open');
-        });
-        accountItem.addEventListener('mouseleave', function() {
-            if (window.innerWidth > 1024) {
-                accountItem.classList.remove('open');
-            }
-        });
-        document.addEventListener('click', function(e) {
-            if (!accountItem.contains(e.target)) {
-                accountItem.classList.remove('open');
-            }
-        });
-    }
-
-    window.addEventListener('resize', function() {
-        if (window.innerWidth > 1024) {
-            if (navWrap) navWrap.classList.remove('open');
-            if (overlay) overlay.classList.remove('open');
-        } else {
-            syncOverlay();
+        if (window.bootstrap && bootstrap.Modal) {
+            var inst = (bootstrap.Modal.getInstance && bootstrap.Modal.getInstance(modalEl)) || new bootstrap.Modal(modalEl);
+            inst.show();
+        } else if (typeof $ !== 'undefined' && $(modalEl).modal) {
+            $(modalEl).modal('show');
         }
-    });
-})();
-
-function showV3Notice(title, message, actionLabel, onAction) {
-    var modalEl = document.getElementById('v3NoticeModal');
-    if (!modalEl) return;
-    document.getElementById('v3NoticeTitle').textContent = title || 'Notice';
-    document.getElementById('v3NoticeMessage').textContent = message || '';
-    var actionBtn = document.getElementById('v3NoticeActionBtn');
-    if (actionBtn) {
-        actionBtn.textContent = actionLabel || 'OK';
-        actionBtn.onclick = function() {
-            if (window.bootstrap && bootstrap.Modal) {
-                var inst = bootstrap.Modal.getInstance && bootstrap.Modal.getInstance(modalEl);
-                if (inst) inst.hide();
-            } else if (typeof $ !== 'undefined' && $(modalEl).modal) {
-                $(modalEl).modal('hide');
-            }
-            if (typeof onAction === 'function') {
-                setTimeout(onAction, 180);
-            }
-        };
     }
-    if (window.bootstrap && bootstrap.Modal) {
-        var inst = (bootstrap.Modal.getInstance && bootstrap.Modal.getInstance(modalEl)) || new bootstrap.Modal(modalEl);
-        inst.show();
-    } else if (typeof $ !== 'undefined' && $(modalEl).modal) {
-        $(modalEl).modal('show');
-    }
-}
 
-function openAugustPromotion() {
-    @auth
-        @if(auth()->user()->is_august_coupon != 1)
-            var el = document.getElementById('augustPromotionPopup');
+    function openAugustPromotion() {
+        @auth
+        var el = document.getElementById('augustPromotionPopup');
+        var isClaimed = el && el.getAttribute('data-coupon-claimed') === '1';
+        if (!isClaimed) {
             if (el) {
                 if (window.bootstrap && bootstrap.Modal) {
                     var inst = (bootstrap.Modal.getInstance && bootstrap.Modal.getInstance(el)) || new bootstrap.Modal(el);
@@ -847,12 +848,14 @@ function openAugustPromotion() {
                     $(el).modal('show');
                 }
             }
-        @else
+        } else {
             const now = new Date();
-            const month = now.toLocaleString('default', { month: 'long' });
+            const month = now.toLocaleString('default', {
+                month: 'long'
+            });
             showV3Notice('Promotion Already Claimed', `You have already received your ${month} promotion coupon!`, 'OK');
-        @endif
-    @else
+        }
+        @else
         showV3Notice('10% Off Your First Order', 'Please Login or Sign Up to receive your 10% discount coupon!', 'Login / Sign Up', function() {
             var loginEl = document.getElementById('login-form');
             if (loginEl) {
@@ -864,8 +867,8 @@ function openAugustPromotion() {
                 }
             }
         });
-    @endauth
-}
+        @endauth
+    }
 </script>
 
 <!-- Custom V3 Notice Popup -->
@@ -888,64 +891,64 @@ function openAugustPromotion() {
 </div>
 
 @auth
-    @if(auth()->user()->is_august_coupon != 1)
-        <div id="augustPromotionPopup" class="modal fade" tabindex="-1" aria-hidden="true" style="z-index: 9999999 !important;">
-            <div class="modal-dialog modal-dialog-centered" style="max-width: 900px;">
-                <div class="modal-content" style="border-radius: 16px; border: 1px solid #E2E6E1; overflow: hidden; box-shadow: 0 24px 54px rgba(48, 54, 50, 0.24);">
-                    <div class="modal-header" style="background: var(--eucalyptus, #506B5B); color: #FFFFFF; border-bottom: 3px solid var(--dusty-pink, #E1B1BA); padding: 14px 22px;">
-                        <h5 class="modal-title mb-0" style="font-family: 'Marcellus', Georgia, serif; font-size: 20px; color: #FFFFFF;">
-                            <i class="fa-solid fa-gift me-2" style="color: var(--dusty-pink, #E1B1BA);"></i>{{ date('M Y') }} Special Promotion
-                        </h5>
-                        <button type="button" class="btn-close btn-close-white close-august-popup" data-bs-dismiss="modal" aria-label="Close"></button>
+@if(auth()->user()->is_august_coupon != 1)
+<div id="augustPromotionPopup" class="modal fade" tabindex="-1" aria-hidden="true" data-coupon-claimed="{{ auth()->check() && auth()->user()->is_august_coupon == 1 ? '1' : '0' }}" style="z-index: 9999999 !important;">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 900px;">
+        <div class="modal-content" style="border-radius: 16px; border: 1px solid #E2E6E1; overflow: hidden; box-shadow: 0 24px 54px rgba(48, 54, 50, 0.24);">
+            <div class="modal-header" style="background: var(--eucalyptus, #506B5B); color: #FFFFFF; border-bottom: 3px solid var(--dusty-pink, #E1B1BA); padding: 14px 22px;">
+                <h5 class="modal-title mb-0" style="font-family: 'Marcellus', Georgia, serif; font-size: 20px; color: #FFFFFF;">
+                    <i class="fa-solid fa-gift me-2" style="color: var(--dusty-pink, #E1B1BA);"></i>{{ date('M Y') }} Special Promotion
+                </h5>
+                <button type="button" class="btn-close btn-close-white close-august-popup" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" style="padding: 0; background: #FFFFFF;">
+                <div class="row g-0 align-items-stretch">
+                    <div class="col-md-6 d-flex align-items-center justify-content-center" style="background: var(--warm-ivory, #FAF7F0); padding: 12px; border-right: 1px solid #ECEAE4;">
+                        <img src="{{ asset('august-new-order.jpg') }}" alt="Special Promotion" style="width: 100%; max-height: min(465px, 68vh); object-fit: contain; border-radius: 10px; box-shadow: 0 8px 20px rgba(48, 54, 50, 0.12);">
                     </div>
-                    <div class="modal-body" style="padding: 0; background: #FFFFFF;">
-                        <div class="row g-0 align-items-stretch">
-                            <div class="col-md-6 d-flex align-items-center justify-content-center" style="background: var(--warm-ivory, #FAF7F0); padding: 12px; border-right: 1px solid #ECEAE4;">
-                                <img src="{{ asset('august-new-order.jpg') }}" alt="Special Promotion" style="width: 100%; max-height: min(465px, 68vh); object-fit: contain; border-radius: 10px; box-shadow: 0 8px 20px rgba(48, 54, 50, 0.12);">
+                    <div class="col-md-6 d-flex flex-column justify-content-center" style="padding: 26px 28px;">
+                        <span style="display: inline-block; align-self: flex-start; background: #FAF2F4; color: #87374D; font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;">
+                            10% OFF First Order
+                        </span>
+                        <h4 style="font-family: 'Marcellus', Georgia, serif; color: #292725; margin: 0 0 8px; font-size: 23px; line-height: 1.2;">Welcome to Shadows!</h4>
+                        <p style="color: #55605A; margin-bottom: 16px; font-size: 14px; line-height: 1.55;">
+                            Enter your email address below and we'll send your exclusive 10% discount coupon code instantly.
+                        </p>
+
+                        <form id="augustPromotionForm">
+                            <div class="form-group mb-3">
+                                <input type="email"
+                                    class="form-control"
+                                    id="promotionEmail"
+                                    placeholder="Enter your email address"
+                                    required
+                                    style="padding: 10px 12px; border-radius: 6px; border: 1px solid #D3D8D3; font-size: 14px; color: #303632;">
                             </div>
-                            <div class="col-md-6 d-flex flex-column justify-content-center" style="padding: 26px 28px;">
-                                <span style="display: inline-block; align-self: flex-start; background: #FAF2F4; color: #87374D; font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;">
-                                    10% OFF First Order
-                                </span>
-                                <h4 style="font-family: 'Marcellus', Georgia, serif; color: #292725; margin: 0 0 8px; font-size: 23px; line-height: 1.2;">Welcome to Shadows!</h4>
-                                <p style="color: #55605A; margin-bottom: 16px; font-size: 14px; line-height: 1.55;">
-                                    Enter your email address below and we'll send your exclusive 10% discount coupon code instantly.
-                                </p>
+                            <button type="submit"
+                                class="btn w-100"
+                                style="background: var(--eucalyptus, #506B5B); border: none; padding: 11px 20px; border-radius: 6px; font-weight: 600; color: #FFFFFF; font-size: 14px;">
+                                <i class="fa-solid fa-paper-plane me-1"></i> Send Me My Coupon
+                            </button>
+                        </form>
 
-                                <form id="augustPromotionForm">
-                                    <div class="form-group mb-3">
-                                        <input type="email"
-                                               class="form-control"
-                                               id="promotionEmail"
-                                               placeholder="Enter your email address"
-                                               required
-                                               style="padding: 10px 12px; border-radius: 6px; border: 1px solid #D3D8D3; font-size: 14px; color: #303632;">
-                                    </div>
-                                    <button type="submit"
-                                            class="btn w-100"
-                                            style="background: var(--eucalyptus, #506B5B); border: none; padding: 11px 20px; border-radius: 6px; font-weight: 600; color: #FFFFFF; font-size: 14px;">
-                                        <i class="fa-solid fa-paper-plane me-1"></i> Send Me My Coupon
-                                    </button>
-                                </form>
-
-                                <div id="successMessage" style="display: none; background: #E3EAE4; color: #1F4A37; padding: 10px 12px; border-radius: 6px; margin-top: 14px; font-size: 13.5px;">
-                                    <i class="fa-solid fa-circle-check me-1"></i>
-                                    <strong>Success!</strong> Your coupon code has been sent to your email.
-                                </div>
-
-                                <div id="errorMessage" style="display: none; background: #FAF2F4; color: #87374D; padding: 10px 12px; border-radius: 6px; margin-top: 14px; font-size: 13.5px;">
-                                    <i class="fa-solid fa-circle-exclamation me-1"></i>
-                                    <strong>Error!</strong> <span id="errorText"></span>
-                                </div>
-
-                                <p class="mb-0 mt-3" style="color: #7A827C; font-size: 12px;">
-                                    <i class="fa-solid fa-circle-info me-1"></i> Valid for first-time customers only.
-                                </p>
-                            </div>
+                        <div id="successMessage" style="display: none; background: #E3EAE4; color: #1F4A37; padding: 10px 12px; border-radius: 6px; margin-top: 14px; font-size: 13.5px;">
+                            <i class="fa-solid fa-circle-check me-1"></i>
+                            <strong>Success!</strong> Your coupon code has been sent to your email.
                         </div>
+
+                        <div id="errorMessage" style="display: none; background: #FAF2F4; color: #87374D; padding: 10px 12px; border-radius: 6px; margin-top: 14px; font-size: 13.5px;">
+                            <i class="fa-solid fa-circle-exclamation me-1"></i>
+                            <strong>Error!</strong> <span id="errorText"></span>
+                        </div>
+
+                        <p class="mb-0 mt-3" style="color: #7A827C; font-size: 12px;">
+                            <i class="fa-solid fa-circle-info me-1"></i> Valid for first-time customers only.
+                        </p>
                     </div>
                 </div>
             </div>
         </div>
-    @endif
+    </div>
+</div>
+@endif
 @endauth

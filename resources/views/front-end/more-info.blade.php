@@ -41,7 +41,7 @@ return !empty($aboutImages[$key]) && file_exists(public_path($aboutImages[$key])
 
     .about-v3-container {
         width: 100%;
-        max-width: 100%;
+        max-width: 1600px;
         margin: 0 auto;
         padding: 0 clamp(24px, 5vw, 96px);
     }
