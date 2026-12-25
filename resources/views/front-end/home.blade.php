@@ -47,13 +47,7 @@
             width: 100%;
             max-width: 100%;
             margin: 0 auto;
-            padding: 0 36px;
-        }
-
-        @media (min-width: 1400px) {
-            .v3-hero-media {
-                max-width: 100%;
-            }
+            padding: 0 clamp(24px, 5vw, 96px);
         }
 
         /* Top Promo Strip */
@@ -563,8 +557,9 @@
                 display: flex;
                 flex-direction: column;
                 margin-top: 0;
-                max-width: 100%;
+                max-width: clamp(380px, 31vw, 480px);
                 width: 100%;
+                margin-left: auto;
             }
 
             .v3-hero-img-frame {
@@ -2338,7 +2333,7 @@
                 }
             }
 
-            .v3-hero .col-md-6:first-child {
+            .v3-hero .col-md-7:first-child {
                 animation: v3HeroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
             }
 
@@ -2364,7 +2359,7 @@
 
             @media (prefers-reduced-motion: reduce) {
 
-                .v3-hero .col-md-6:first-child,
+                .v3-hero .col-md-7:first-child,
                 .v3-hero .v3-hero-media,
                 .v3-hero .v3-trust-bar {
                     animation: none !important;
@@ -2813,7 +2808,7 @@
     <section class="v3-hero">
         <div class="container-v3">
             <div class="row align-items-start g-5 v3-hero-row">
-                <div class="col-md-6">
+                <div class="col-md-7">
                     <div class="v3-hero-eyebrow">GLENREAGH / NSW</div>
 
                     <h1 class="v3-hero-title">
@@ -2846,7 +2841,7 @@
                     </div>
                 </div>
 
-                <div class="col-md-6">
+                <div class="col-md-5">
                     <div class="v3-hero-media">
                         <div class="v3-hero-img-frame">
                             <img src="{{ asset('assets/images/hero-print-collection-v3.jpg') }}" alt="The print collection - Glenreagh, NSW">
