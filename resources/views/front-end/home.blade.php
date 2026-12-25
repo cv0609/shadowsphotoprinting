@@ -42,29 +42,17 @@
             transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
         }
 
-        .container-v3-header {
-            width: 100%;
-            max-width: 1380px;
-            margin: 0 auto;
-            padding: 0 32px;
-        }
-
+        .container-v3-header,
         .container-v3 {
             width: 100%;
-            max-width: 1380px;
+            max-width: 100%;
             margin: 0 auto;
-            padding: 0 32px;
+            padding: 0 36px;
         }
 
         @media (min-width: 1400px) {
-            .container-v3-header,
-            .container-v3 {
-                max-width: 100%;
-                padding: 0 36px;
-            }
-
             .v3-hero-media {
-                max-width: 620px;
+                max-width: 100%;
             }
         }
 
@@ -473,9 +461,9 @@
 
             .v3-hero-title {
                 font-family: 'Marcellus', Georgia, serif;
-                font-size: clamp(44px, 3.8vw, 58px);
+                font-size: clamp(44px, 4vw, 64px);
                 font-weight: 400;
-                line-height: 1.1;
+                line-height: 1.08;
                 margin: 0 0 16px;
                 letter-spacing: 0;
             }
@@ -491,9 +479,9 @@
             }
 
             .v3-hero-desc {
-                font-size: 16.5px;
+                font-size: 17.5px;
                 color: rgba(255, 255, 255, 0.9);
-                max-width: 540px;
+                max-width: 100%;
                 margin-bottom: 22px;
                 line-height: 1.55;
             }
@@ -575,9 +563,8 @@
                 display: flex;
                 flex-direction: column;
                 margin-top: 0;
-                max-width: 520px;
+                max-width: 100%;
                 width: 100%;
-                margin-left: auto;
             }
 
             .v3-hero-img-frame {
