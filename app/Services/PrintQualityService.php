@@ -58,7 +58,8 @@ class PrintQualityService
         float $printHeightIn,
         float $borderMm = 0.0,
         ?int $targetPpi = null,
-        ?string $printOrientation = null
+        ?string $printOrientation = null,
+        bool $isCanvas = false
     ): array {
         if ($sourceWidthPx <= 0 || $sourceHeightPx <= 0) {
             throw new InvalidArgumentException('Source image dimensions must be positive integers.');
@@ -132,7 +133,7 @@ class PrintQualityService
         $fitRequiredWidthPx = (int) round($fittedWidthIn * $targetPpi);
         $fitRequiredHeightPx = (int) round($fittedHeightIn * $targetPpi);
 
-        $quality = $this->classifyQuality($effectivePpi);
+        $quality = $this->classifyQuality($effectivePpi, $isCanvas);
 
         $marginXMm = round($marginHorizontalIn * $mmPerInch, 2);
         $marginYMm = round($marginVerticalIn * $mmPerInch, 2);
@@ -196,9 +197,11 @@ class PrintQualityService
     /**
      * Classify effective PPI into quality status using admin config thresholds.
      */
-    public function classifyQuality(float $effectivePpi): array
+    public function classifyQuality(float $effectivePpi, bool $isCanvas = false): array
     {
-        $thresholds = $this->config['thresholds'] ?? [];
+        $thresholds = $isCanvas
+            ? ($this->config['canvas_thresholds'] ?? ['excellent' => 200, 'very_good' => 160, 'good' => 120, 'low_quality' => 90])
+            : ($this->config['thresholds'] ?? []);
         $statuses = $this->config['statuses'] ?? [];
 
         if ($effectivePpi >= ($thresholds['excellent'] ?? 300)) {
@@ -233,14 +236,18 @@ class PrintQualityService
         string $currentSizeId,
         float $currentEffectivePpi,
         float $borderMm = 0.0,
-        ?string $printOrientation = null
+        ?string $printOrientation = null,
+        bool $isCanvas = false
     ): ?array {
         $bestGood = null;
         $bestGoodArea = -1.0;
         $bestHigherPpi = null;
         $bestHigherPpiVal = $currentEffectivePpi;
 
-        $goodMin = (float) ($this->config['thresholds']['good'] ?? 200);
+        $thresholds = $isCanvas
+            ? ($this->config['canvas_thresholds'] ?? ['good' => 120])
+            : ($this->config['thresholds'] ?? []);
+        $goodMin = (float) ($thresholds['good'] ?? 200);
 
         foreach ($availableSizes as $size) {
             if (($size['id'] ?? null) === $currentSizeId) {
@@ -253,7 +260,8 @@ class PrintQualityService
                 (float) $size['heightIn'],
                 $borderMm,
                 null,
-                $printOrientation
+                $printOrientation,
+                $isCanvas
             );
 
             // Never recommend a size unless it actually improves effective resolution

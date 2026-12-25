@@ -1679,7 +1679,7 @@
             width: 100%;
             aspect-ratio: 4 / 3;
             object-fit: cover;
-            object-position: 62% 28%;
+            object-position: center center;
             border-radius: 14px;
             display: block;
             transition: transform 0.35s ease;
@@ -3144,7 +3144,7 @@
         <div class="container-v3">
             <div class="row align-items-center g-4 g-lg-5">
                 <div class="col-lg-6">
-                    <img src="{{ asset('assets/images/scrapbook-prints-v3.png') }}" alt="Digital Scrapbook Printing" class="v3-scrap-img" loading="lazy">
+                    <img src="{{ asset('assets/images/scrapbook-prints-v3.jpg') }}" alt="Digital Scrapbook Printing" class="v3-scrap-img" loading="lazy">
                 </div>
                 <div class="col-lg-6">
                     <h2 class="v3-scrap-title">Scrapbook Printing</h2>
@@ -3198,24 +3198,30 @@
     <!-- Meet the Shadows Family Section -->
     <section class="v3-family-sec" id="meet-family">
         <div class="container-v3">
-            <div class="row align-items-end g-4 g-lg-5">
+            <div class="row align-items-center g-4 g-lg-5">
                 <div class="col-lg-6">
                     <div class="v3-family-eyebrow">THE PEOPLE BEHIND THE PRINTS</div>
                     <h2 class="v3-family-title">Meet the Shadows Family</h2>
                     <p class="v3-family-text">
-                        Hello, we’re Terri and Alysha, the friendly faces behind Shadows Affordable Memories.
+                        We&rsquo;re a family of photographers running a print lab in the little country town of Glenreagh, NSW.
                     </p>
                     <p class="v3-family-text">
-                        Our journey began in 2022 with Shadows Photo Printing and a simple goal of making quality photo printing affordable for everyone. Since then we’ve grown to include our Community Art, History &amp; Creative Gallery in Glenreagh.
+                        We&rsquo;re passionate about supporting photographers, camera clubs and digital scrapbookers throughout Australia and New Zealand, providing quality printing at affordable prices.
+                    </p>
+                    <p class="v3-family-text">
+                        We respect your creative work and do not make any changes to your images. Every image is individually checked, printed in-house and inspected before packing.
+                    </p>
+                    <p class="v3-family-text">
+                        Our name comes from Shadow, our much-loved Staffy. If you visit us in Boundary Street, look for her in the mural.
                     </p>
                     <p class="v3-family-text mb-0">
-                        And of course there’s Joblin, our Australian Bulldog, who seems to think she’s running the business!
+                        And now, of course, there&rsquo;s Joblin, our Australian Bulldog, who seems to think she&rsquo;s running the business!
                     </p>
-                    <a href="{{ url('more-info') }}" class="v3-family-btn">Learn more about us</a>
+                    <a href="{{ url('more-info') }}" class="v3-family-btn">Learn more</a>
                 </div>
                 <div class="col-lg-6">
-                    <div class="v3-family-mat" role="button" tabindex="0" aria-label="Preview Meet the Shadows Family photo" data-v3-preview-src="{{ asset('assets/images/meet-family-shadow-v3.png') }}?v=2" data-v3-preview-caption="Joblin — Our Australian Bulldog, Glenreagh NSW">
-                        <img src="{{ asset('assets/images/meet-family-shadow-v3.png') }}?v=2" alt="Shadow - Shadows Affordable Memories" class="v3-family-img" loading="lazy">
+                    <div class="v3-family-mat" role="button" tabindex="0" aria-label="Preview Meet the Shadows Family photo" data-v3-preview-src="{{ asset('assets/images/meet-family-shadows-v3.jpg') }}" data-v3-preview-caption="Terri, Alysha &amp; Joblin — Shadows Affordable Memories, Glenreagh NSW">
+                        <img src="{{ asset('assets/images/meet-family-shadows-v3.jpg') }}" alt="Terri, Alysha and Joblin at Shadows Affordable Memories" class="v3-family-img" loading="lazy">
                         <span class="v3-preview-pill"><i class="fa-solid fa-magnifying-glass-plus" aria-hidden="true"></i> Preview</span>
                     </div>
                 </div>

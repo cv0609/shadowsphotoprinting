@@ -31,6 +31,15 @@ return [
         'low_quality' => 150,
     ],
 
+    // Canvas Prints are viewed from wall distance on textured canvas,
+    // so lower PPI produces sharp results without false Low Quality warnings.
+    'canvas_thresholds' => [
+        'excellent' => 200,
+        'very_good' => 160,
+        'good' => 120,
+        'low_quality' => 90,
+    ],
+
     // Visual status colors:
     // Green: Excellent / Very Good, Blue: Good, Orange: Low Quality, Red: Poor Quality
     'statuses' => [

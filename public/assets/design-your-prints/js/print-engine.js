@@ -17,6 +17,7 @@ export function getPrintConfig() {
     aspect_ratio_tolerance: 0.02,
     white_border: { border_mm: 4.0, label: '4 mm White Border' },
     thresholds: { excellent: 300, very_good: 250, good: 200, low_quality: 150 },
+    canvas_thresholds: { excellent: 200, very_good: 160, good: 120, low_quality: 90 },
     statuses: {
       excellent: { label: 'Excellent', color: 'green', message: 'Excellent quality – Suitable for high-quality printing.' },
       very_good: { label: 'Very Good', color: 'green', message: 'Very good quality – Suitable for high-quality printing.' },
@@ -228,11 +229,18 @@ function applyExifCanvasTransform(ctx, orientation, w, h) {
   }
 }
 
+export function getThresholdsForCategory(config = getPrintConfig(), isCanvas = false) {
+  if (isCanvas) {
+    return config.canvas_thresholds || { excellent: 200, very_good: 160, good: 120, low_quality: 90 };
+  }
+  return config.thresholds || { excellent: 300, very_good: 250, good: 200, low_quality: 150 };
+}
+
 /**
  * Classify effective PPI using admin config thresholds.
  */
-export function classifyQuality(effectivePpi, config = getPrintConfig()) {
-  const t = config.thresholds || {};
+export function classifyQuality(effectivePpi, config = getPrintConfig(), isCanvas = false) {
+  const t = getThresholdsForCategory(config, isCanvas);
   const s = config.statuses || {};
 
   let key = 'poor_quality';
@@ -261,6 +269,7 @@ export function calculatePrintMetrics({
   borderMm = 0,
   targetPpi = null,
   printOrientation = null,
+  isCanvas = false,
   config = getPrintConfig()
 }) {
   const mmPerInch = config.mm_per_inch ?? 25.4;
@@ -334,7 +343,7 @@ export function calculatePrintMetrics({
     }
   }
 
-  const quality = classifyQuality(effectivePpi, config);
+  const quality = classifyQuality(effectivePpi, config, isCanvas);
 
   return {
     sourceWidthPx,
@@ -401,6 +410,7 @@ export function calculateFillPrintMetrics({
   fillOffsetX = 0,
   fillOffsetY = 0,
   fillZoom = 1,
+  isCanvas = false,
   config = getPrintConfig()
 }) {
   const base = calculatePrintMetrics({
@@ -410,6 +420,7 @@ export function calculateFillPrintMetrics({
     printHeightIn,
     borderMm,
     printOrientation,
+    isCanvas,
     config
   });
 
@@ -441,7 +452,7 @@ export function calculateFillPrintMetrics({
   const horizontalPpi = Math.round((cropWidthPx / printableW) * 100) / 100;
   const verticalPpi = Math.round((cropHeightPx / printableH) * 100) / 100;
   const effectivePpi = Math.round(Math.min(horizontalPpi, verticalPpi) * 100) / 100;
-  const quality = classifyQuality(effectivePpi, config);
+  const quality = classifyQuality(effectivePpi, config, isCanvas);
 
   return {
     ...base,
@@ -490,9 +501,10 @@ export function recommendBetterSize({
   currentEffectivePpi,
   borderMm = 0,
   printOrientation = null,
+  isCanvas = false,
   config = getPrintConfig()
 }) {
-  const goodMin = config.thresholds?.good ?? 200;
+  const goodMin = getThresholdsForCategory(config, isCanvas).good ?? 200;
   let bestGood = null;
   let bestGoodArea = -1;
   let bestHigher = null;
@@ -511,6 +523,7 @@ export function recommendBetterSize({
       printHeightIn: s.heightIn,
       borderMm: candidateBorderMm,
       printOrientation,
+      isCanvas,
       config
     });
 
@@ -540,9 +553,10 @@ export function findBestAspectFitSize({
   currentSizeId,
   borderMm = 0,
   printOrientation = null,
+  isCanvas = false,
   config = getPrintConfig()
 }) {
-  const goodMin = config.thresholds?.good ?? 200;
+  const goodMin = getThresholdsForCategory(config, isCanvas).good ?? 200;
   let best = null;
   let bestMetrics = null;
   let bestDiff = Infinity;
@@ -556,6 +570,7 @@ export function findBestAspectFitSize({
       printHeightIn: s.heightIn,
       borderMm: s.hasBorder ? (config.white_border?.border_mm ?? 4.0) : borderMm,
       printOrientation,
+      isCanvas,
       config
     });
 

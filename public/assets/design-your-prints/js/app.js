@@ -434,6 +434,13 @@ function getBorderMmForItem(item, sizeObj = getActiveSizeObj(), catObj = getActi
     : 0;
 }
 
+function isCanvasCategory(catObj) {
+  if (!catObj) return false;
+  if (catObj.isCanvas) return true;
+  const text = `${catObj.name || ''} ${catObj.id || ''}`.toLowerCase();
+  return text.includes('canvas');
+}
+
 function computeItemMetrics(item, sizeObj = getActiveSizeObj(), catObj = getActiveCategoryObj()) {
   const params = {
     sourceWidthPx: item.naturalWidth,
@@ -441,7 +448,8 @@ function computeItemMetrics(item, sizeObj = getActiveSizeObj(), catObj = getActi
     printWidthIn: sizeObj.widthIn,
     printHeightIn: sizeObj.heightIn,
     borderMm: getBorderMmForItem(item, sizeObj, catObj),
-    printOrientation: item.printOrientation
+    printOrientation: item.printOrientation,
+    isCanvas: isCanvasCategory(catObj)
   };
 
   if (item.fitMode === 'fill') {
@@ -1503,7 +1511,8 @@ function refreshActiveItemDisplay() {
       currentSizeId: activeSize.id,
       currentEffectivePpi: metrics.effectivePpi,
       borderMm: getBorderMmForItem(item, activeSize, activeCat),
-      printOrientation: item.printOrientation
+      printOrientation: item.printOrientation,
+      isCanvas: isCanvasCategory(activeCat)
     });
 
     if (rec) {
