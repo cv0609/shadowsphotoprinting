@@ -22,9 +22,9 @@ $CartCount = $cartModel::getCartCount();
 
     .container-v3-header {
         width: 100%;
-        max-width: 1380px;
+        max-width: 100%;
         margin: 0 auto;
-        padding: 0 32px;
+        padding: 0 clamp(24px, 5vw, 96px);
     }
 
     .v3-promo-bar {

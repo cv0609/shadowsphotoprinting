@@ -1,9 +1,9 @@
 <style>
     .container-v3 {
         width: 100%;
-        max-width: 1180px;
+        max-width: 100%;
         margin: 0 auto;
-        padding: 0 24px;
+        padding: 0 clamp(24px, 5vw, 96px);
     }
 
     /* Footer Section */

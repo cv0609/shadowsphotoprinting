@@ -1669,7 +1669,6 @@
             max-width: 100%;
             box-shadow: 0 18px 40px rgba(48, 54, 50, 0.12);
             position: relative;
-            cursor: pointer;
             overflow: hidden;
             transition: transform 0.25s ease, box-shadow 0.25s ease;
         }
@@ -1829,7 +1828,6 @@
             max-width: 100%;
             border-radius: 12px;
             overflow: hidden;
-            cursor: pointer;
             transition: transform 0.25s ease, box-shadow 0.25s ease;
         }
 
@@ -3229,9 +3227,8 @@
                     <a href="{{ url('more-info') }}" class="v3-family-btn">Learn more</a>
                 </div>
                 <div class="col-lg-6">
-                    <div class="v3-family-mat" role="button" tabindex="0" aria-label="Preview Meet the Shadows Family photo" data-v3-preview-src="{{ asset('assets/images/meet-family-shadows-v3.jpg') }}" data-v3-preview-caption="Terri, Alysha &amp; Joblin — Shadows Affordable Memories, Glenreagh NSW">
+                    <div class="v3-family-mat">
                         <img src="{{ asset('assets/images/meet-family-shadows-v3.jpg') }}" alt="Terri, Alysha and Joblin at Shadows Affordable Memories" class="v3-family-img" loading="lazy">
-                        <span class="v3-preview-pill"><i class="fa-solid fa-magnifying-glass-plus" aria-hidden="true"></i> Preview</span>
                     </div>
                 </div>
             </div>
@@ -3243,9 +3240,8 @@
         <div class="container-v3">
             <div class="row align-items-center g-4 g-lg-5">
                 <div class="col-lg-6">
-                    <div class="v3-mural-frame" role="button" tabindex="0" aria-label="Preview Community Mural" data-v3-preview-src="{{ asset('assets/images/shadow-client-img.png') }}" data-v3-preview-caption="Celebrating Glenreagh's rich timber heritage, historic steam trains, rail tunnel, and our beloved dog Shadow.">
+                    <div class="v3-mural-frame">
                         <img src="{{ asset('assets/images/shadow-client-img.png') }}" alt="Shadows Affordable Memories Community Mural in Glenreagh" class="v3-mural-img" loading="lazy">
-                        <span class="v3-preview-pill"><i class="fa-solid fa-magnifying-glass-plus" aria-hidden="true"></i> Preview</span>
                     </div>
                 </div>
                 <div class="col-lg-6">

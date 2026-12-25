@@ -1,4 +1,536 @@
 @extends('front-end.layout.main')
+@section('styles')
+<style>
+    :root {
+        --v3-eucalyptus: #506B5B;
+        --v3-deep-eucalyptus: #354D40;
+        --v3-warm-ivory: #FAF7F0;
+        --v3-pale-eucalyptus: #E3EAE4;
+        --v3-dusty-pink: #E1B1BA;
+        --v3-charcoal: #303632;
+    }
+
+    body,
+    .main-page {
+        background-color: #FFFFFF !important;
+        color: var(--v3-charcoal) !important;
+    }
+
+    .envira-gallery {
+        background-color: #FFFFFF !important;
+        color: var(--v3-charcoal) !important;
+        padding-top: 16px !important;
+        padding-bottom: 48px !important;
+        min-height: calc(100vh - 120px);
+    }
+
+    .envira-gallery .coupon-wrapper {
+        background-color: var(--v3-pale-eucalyptus) !important;
+        color: #1F4A37 !important;
+        border: 1px solid rgba(80, 107, 91, 0.35) !important;
+        border-radius: 8px !important;
+    }
+
+    /* Uploaded Photo Cards */
+    .decoding {
+        gap: 16px !important;
+        padding: 10px 0 18px !important;
+    }
+
+    .decoding-wrapper.selected-images {
+        max-width: 184px !important;
+        width: 100% !important;
+        background-color: var(--v3-warm-ivory) !important;
+        border: 1px solid #E4DEC9 !important;
+        border-radius: 12px !important;
+        padding: 10px !important;
+        box-shadow: 0 8px 22px rgba(48, 54, 50, 0.08) !important;
+        overflow: hidden !important;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .decoding-wrapper.selected-images:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 28px rgba(48, 54, 50, 0.12) !important;
+        border-color: rgba(80, 107, 91, 0.45) !important;
+    }
+
+    .decoding-wrapper.selected-images .product-img {
+        display: block !important;
+        width: 100% !important;
+    }
+
+    .decoding-wrapper.selected-images .main_check_img {
+        width: 100% !important;
+        height: 150px !important;
+        object-fit: contain !important;
+        background-color: #FFFFFF !important;
+        border-radius: 8px !important;
+        display: block !important;
+    }
+
+    .decoding-wrapper.selected-images .common_check {
+        position: absolute !important;
+        top: 4px !important;
+        right: 4px !important;
+        width: 21px !important;
+        height: 21px !important;
+        border-radius: 5px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        cursor: pointer !important;
+        z-index: 5 !important;
+        box-shadow: 0 2px 8px rgba(48, 54, 50, 0.16) !important;
+        transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease !important;
+    }
+
+    .decoding-wrapper.selected-images .common_check.unchecked-img {
+        background: rgba(255, 255, 255, 0.94) !important;
+        border: 2px solid var(--v3-eucalyptus) !important;
+        color: transparent !important;
+    }
+
+    .decoding-wrapper.selected-images .common_check.unchecked-img:hover {
+        background: var(--v3-pale-eucalyptus) !important;
+        transform: scale(1.05);
+    }
+
+    .decoding-wrapper.selected-images .common_check.checked-img {
+        background: var(--v3-eucalyptus) !important;
+        border: 2px solid var(--v3-eucalyptus) !important;
+        color: #FFFFFF !important;
+        font-size: 11px !important;
+    }
+
+    .decoding-wrapper.selected-images .common_check.checked-img:hover {
+        background: var(--v3-deep-eucalyptus) !important;
+        border-color: var(--v3-deep-eucalyptus) !important;
+    }
+
+    .decoding-wrapper.selected-images .common_check.d-none {
+        display: none !important;
+    }
+
+    .decoding-wrapper.selected-images .title_image_p {
+        position: absolute !important;
+        left: 10px !important;
+        right: 10px !important;
+        bottom: 10px !important;
+        width: auto !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 5px 8px !important;
+        background: rgba(48, 54, 50, 0.86) !important;
+        color: #FFFFFF !important;
+        font-size: 11.5px !important;
+        font-weight: 500 !important;
+        line-height: 1.3 !important;
+        border-radius: 6px !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        pointer-events: none !important;
+    }
+
+    /* Select All / Deselect All Buttons */
+    .quanti-wrapper .quanti-btn {
+        background-color: var(--v3-warm-ivory) !important;
+        color: var(--v3-deep-eucalyptus) !important;
+        border: 1px solid var(--v3-eucalyptus) !important;
+        border-radius: 6px !important;
+        font-weight: 600 !important;
+        cursor: pointer;
+        transition: background-color 0.2s ease, color 0.2s ease !important;
+    }
+
+    .quanti-wrapper .quanti-btn:hover {
+        background-color: var(--v3-pale-eucalyptus) !important;
+        color: var(--v3-deep-eucalyptus) !important;
+    }
+
+    .quanti-wrapper .quanti-btn.selected-all {
+        background-color: var(--v3-eucalyptus) !important;
+        color: #FFFFFF !important;
+        border-color: var(--v3-eucalyptus) !important;
+    }
+
+    .quanti-wrapper .quanti-btn.selected-all:hover {
+        background-color: var(--v3-deep-eucalyptus) !important;
+        border-color: var(--v3-deep-eucalyptus) !important;
+        color: #FFFFFF !important;
+    }
+
+    /* Left Content Intro Header */
+    .shop-detail-intro {
+        margin-bottom: 12px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #ECE7DC;
+    }
+
+    .shop-detail-eyebrow {
+        font-family: 'Figtree', 'DM Sans', sans-serif;
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: 1.8px;
+        text-transform: uppercase;
+        color: #87374D;
+        margin-bottom: 4px;
+    }
+
+    .shop-detail-title {
+        font-family: 'Marcellus', Georgia, serif;
+        font-size: clamp(24px, 2.1vw, 30px);
+        font-weight: 400;
+        line-height: 1.15;
+        color: #292725;
+        margin: 0 0 4px;
+    }
+
+    .shop-detail-sub {
+        font-family: 'Figtree', 'DM Sans', sans-serif;
+        font-size: 15px;
+        line-height: 1.5;
+        color: #4F5852;
+        margin: 0;
+        max-width: 680px;
+    }
+
+    /* Right Sidebar (Cart contents & Products) */
+    section.fw-area {
+        background-color: #FFFFFF !important;
+        border-left: 1px solid #E4DEC9 !important;
+        box-shadow: -6px 0 24px rgba(48, 54, 50, 0.08) !important;
+        color: var(--v3-charcoal) !important;
+    }
+
+    @media (min-width: 992px) {
+        section.fw-area {
+            top: 0 !important;
+            height: 100vh !important;
+            z-index: 1045 !important;
+            overflow: hidden !important;
+            display: flex !important;
+            flex-direction: column !important;
+            padding: 12px 14px !important;
+        }
+
+        section.fw-area > .container {
+            height: 100% !important;
+            display: flex !important;
+            flex-direction: column !important;
+            padding: 0 !important;
+        }
+
+        section.fw-area .fw-area-wrap {
+            height: 100% !important;
+            display: flex !important;
+            flex-direction: column !important;
+            padding: 0 !important;
+        }
+
+        section.fw-area .fw-head {
+            margin-bottom: 6px !important;
+        }
+
+        section.fw-area .cart-totals {
+            padding: 6px 10px !important;
+            margin-bottom: 6px !important;
+        }
+
+        section.fw-area .fw-products {
+            flex: 1 1 auto !important;
+            min-height: 0 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            margin-top: 2px !important;
+        }
+
+        section.fw-area .fw-products h4 {
+            margin: 4px 0 6px !important;
+            font-size: 14px !important;
+        }
+
+        section.fw-area .fw-products-box {
+            flex: 1 1 auto !important;
+            min-height: 0 !important;
+            height: auto !important;
+            max-height: none !important;
+            overflow-y: auto !important;
+        }
+
+        section.fw-area .fw-buttons {
+            flex-shrink: 0 !important;
+            display: grid !important;
+            grid-template-columns: 1fr 1fr !important;
+            gap: 8px !important;
+            margin-top: 8px !important;
+            padding-top: 8px !important;
+            border-top: 1px solid #ECE7DC !important;
+            background: #FFFFFF !important;
+        }
+
+        section.fw-area .fw-buttons .quanti {
+            margin: 0 !important;
+            width: 100% !important;
+        }
+
+        section.fw-area .fw-buttons .quanti a {
+            padding: 10px 8px !important;
+            font-size: 12px !important;
+            width: 100% !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            text-align: center !important;
+        }
+    }
+
+    section.fw-area .fw-head h4,
+    section.fw-area .fw-products h4 {
+        color: #292725 !important;
+    }
+
+    section.fw-area .fw-head .quanti a {
+        background-color: var(--v3-eucalyptus) !important;
+        color: #FFFFFF !important;
+        border-radius: 5px !important;
+        font-weight: 600 !important;
+    }
+
+    section.fw-area .fw-head .quanti a:hover {
+        background-color: var(--v3-deep-eucalyptus) !important;
+    }
+
+    section.fw-area .cart-totals {
+        background-color: var(--v3-warm-ivory) !important;
+        border: 1px solid #E4DEC9 !important;
+        border-radius: 8px !important;
+        color: var(--v3-charcoal) !important;
+    }
+
+    section.fw-area .fw-products-cats select,
+    section.fw-area select {
+        border: 1px solid #C8D2CB !important;
+        border-radius: 6px !important;
+        color: var(--v3-charcoal) !important;
+        background-color: var(--v3-warm-ivory) !important;
+        font-weight: 500 !important;
+        accent-color: var(--v3-eucalyptus) !important;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+    }
+
+    section.fw-area .fw-products-cats select:focus,
+    section.fw-area select:focus {
+        border-color: var(--v3-eucalyptus) !important;
+        box-shadow: 0 0 0 3px rgba(80, 107, 91, 0.16) !important;
+        outline: none !important;
+    }
+
+    section.fw-area select option:checked {
+        background-color: var(--v3-eucalyptus) !important;
+        color: #FFFFFF !important;
+    }
+
+    /* Custom V3 Select Dropdown (replaces OS blue highlight) */
+    .v3-native-select-hidden {
+        display: none !important;
+    }
+
+    .v3-custom-select {
+        position: relative;
+        width: 100%;
+    }
+
+    .v3-custom-select-trigger {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 8px 12px;
+        background-color: var(--v3-warm-ivory);
+        border: 1px solid #C8D2CB;
+        border-radius: 6px;
+        color: var(--v3-charcoal);
+        font-size: 13.5px;
+        font-weight: 500;
+        cursor: pointer;
+        text-align: left;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .v3-custom-select.is-open .v3-custom-select-trigger,
+    .v3-custom-select-trigger:focus {
+        border-color: var(--v3-eucalyptus);
+        box-shadow: 0 0 0 3px rgba(80, 107, 91, 0.16);
+        outline: none;
+    }
+
+    .v3-custom-select-trigger span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .v3-custom-select-trigger i {
+        font-size: 11px;
+        color: var(--v3-eucalyptus);
+        transition: transform 0.2s ease;
+        flex-shrink: 0;
+    }
+
+    .v3-custom-select.is-open .v3-custom-select-trigger i {
+        transform: rotate(180deg);
+    }
+
+    .v3-custom-select-menu {
+        position: absolute;
+        top: calc(100% + 4px);
+        left: 0;
+        right: 0;
+        background: #FFFFFF;
+        border: 1px solid #D5DDD7;
+        border-radius: 8px;
+        box-shadow: 0 12px 28px rgba(48, 54, 50, 0.14);
+        z-index: 1060;
+        max-height: 220px;
+        overflow-y: auto;
+        padding: 4px;
+        display: none;
+    }
+
+    .v3-custom-select.is-open .v3-custom-select-menu {
+        display: block;
+    }
+
+    .v3-custom-select-option {
+        padding: 7px 10px;
+        font-size: 13.5px;
+        color: var(--v3-charcoal);
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .v3-custom-select-option:hover {
+        background-color: var(--v3-pale-eucalyptus);
+        color: var(--v3-deep-eucalyptus);
+    }
+
+    .v3-custom-select-option.is-selected {
+        background-color: var(--v3-eucalyptus);
+        color: #FFFFFF;
+        font-weight: 600;
+    }
+
+    section.fw-area table tr.active-product,
+    section.fw-area table tr:hover {
+        background-color: var(--v3-pale-eucalyptus) !important;
+    }
+
+    section.fw-area .fw-buttons .quanti a,
+    section.fw-area .add-to-cart-btn,
+    section.fw-area .fw-area-btn a,
+    section.fw-area .fw-area-btn button {
+        background-color: var(--v3-eucalyptus) !important;
+        border: 1px solid var(--v3-eucalyptus) !important;
+        color: #FFFFFF !important;
+        border-radius: 6px !important;
+        font-weight: 600 !important;
+        transition: background-color 0.2s ease, border-color 0.2s ease !important;
+    }
+
+    section.fw-area .fw-buttons .quanti a:hover,
+    section.fw-area .add-to-cart-btn:hover,
+    section.fw-area .fw-area-btn a:hover,
+    section.fw-area .fw-area-btn button:hover {
+        background-color: var(--v3-deep-eucalyptus) !important;
+        border-color: var(--v3-deep-eucalyptus) !important;
+        color: #FFFFFF !important;
+    }
+
+    /* Image Preview Modal (#ImgViewer) */
+    #ImgViewer {
+        z-index: 9999999 !important;
+    }
+
+    #ImgViewer .modal-dialog {
+        max-width: min(760px, 92vw) !important;
+        margin: 1.5rem auto !important;
+    }
+
+    #ImgViewer .modal-content {
+        background-color: var(--v3-warm-ivory) !important;
+        border: 1px solid #E4DEC9 !important;
+        border-radius: 14px !important;
+        overflow: hidden !important;
+        box-shadow: 0 24px 60px rgba(20, 26, 22, 0.35) !important;
+    }
+
+    #ImgViewer .modal-header {
+        background-color: var(--v3-eucalyptus) !important;
+        color: #FFFFFF !important;
+        border-bottom: 3px solid var(--v3-dusty-pink) !important;
+        padding: 12px 18px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        position: static !important;
+    }
+
+    #ImgViewer .modal-title-v3 {
+        font-family: 'Marcellus', Georgia, serif;
+        font-size: 18px;
+        font-weight: 400;
+        color: #FFFFFF;
+        margin: 0;
+    }
+
+    #ImgViewer #modal-close {
+        position: static !important;
+        width: 34px !important;
+        height: 34px !important;
+        border-radius: 50% !important;
+        background: rgba(255, 255, 255, 0.16) !important;
+        color: #FFFFFF !important;
+        border: none !important;
+        font-size: 22px !important;
+        line-height: 1 !important;
+        opacity: 1 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        cursor: pointer !important;
+        transition: background-color 0.2s ease !important;
+    }
+
+    #ImgViewer #modal-close:hover {
+        background: rgba(255, 255, 255, 0.28) !important;
+    }
+
+    #ImgViewer .modal-body {
+        background-color: var(--v3-warm-ivory) !important;
+        padding: 18px !important;
+        text-align: center !important;
+    }
+
+    #ImgViewer #modal-img {
+        max-width: 100% !important;
+        max-height: 72vh !important;
+        width: auto !important;
+        height: auto !important;
+        object-fit: contain !important;
+        border-radius: 10px !important;
+        background-color: #FFFFFF !important;
+        box-shadow: 0 8px 24px rgba(48, 54, 50, 0.10) !important;
+        margin: 0 auto !important;
+        display: block !important;
+    }
+</style>
+@endsection
 @section('content')
 @php
     $CartService = app(App\Services\CartService::class);
@@ -17,6 +549,11 @@
 
 <section class="envira-gallery">
     <div class="container">
+        <div class="shop-detail-intro">
+            <div class="shop-detail-eyebrow">STEP 2 &bull; CHOOSE PRINTS &amp; SIZES</div>
+            <h1 class="shop-detail-title">Your Uploaded Photos</h1>
+            <p class="shop-detail-sub">Select your photos below, then choose print sizes &amp; quantities on the right.</p>
+        </div>
         <div class="coupon-wrapper d-none" id="add_to_cart_msg">
             <p class="text-center">Item added to cart successfully.
             </p>
@@ -40,11 +577,11 @@
 
                          <input type="checkbox" name="selected-image[]" value="0" class="d-none" data-img="{{ getS3Img2($temImages, 'raw') }}" id="image-checkbox-{{ $counter }}">
 
-                        <div id="unchecked-img-{{ $counter }}" class="common_check unchecked-img" onclick="check_img({{ $counter }})">
-                            <img src="/assets/images/unactive_image_tick.png" alt="Unchecked selection" class="img-fluid">
+                        <div id="unchecked-img-{{ $counter }}" class="common_check unchecked-img" onclick="check_img({{ $counter }})" title="Select photo">
+                            <i class="fa-solid fa-check" aria-hidden="true"></i>
                         </div>
-                        <div id="checked-img-{{ $counter }}" class="d-none common_check checked-img" onclick="uncheck_img({{ $counter }})">
-                            <img src="assets/images/active_image_tick.png" alt="Checked selection" class="img-fluid">
+                        <div id="checked-img-{{ $counter }}" class="d-none common_check checked-img" onclick="uncheck_img({{ $counter }})" title="Selected (click to unselect)">
+                            <i class="fa-solid fa-check" aria-hidden="true"></i>
                         </div>
                         <p class="title_image_p">{{ getS3ImgName($temImages) }}</p>
                     </div>
@@ -67,10 +604,11 @@
 
 
         <div id="ImgViewer" class="modal fade" role="dialog">
-            <div class="modal-dialog">
+            <div class="modal-dialog modal-dialog-centered">
               <div class="modal-content">
                 <div class="modal-header">
-                  <button type="button" class="close" id="modal-close">&times;</button>
+                  <h5 class="modal-title-v3">Photo Preview</h5>
+                  <button type="button" class="close" id="modal-close" aria-label="Close">&times;</button>
                 </div>
                 <div class="modal-body">
                   <img src="" alt="image" id="modal-img">
@@ -92,7 +630,7 @@
                         </button>
                     </div>
                     <div class="modal-body" style="background-color: #ffffff; padding: 20px;">
-                        <div class="alert alert-info" style="border-radius: 0; border-left: 4px solid #69794E;">
+                        <div class="alert alert-info" style="border-radius: 6px; border-left: 4px solid #506B5B;">
                             <i class="fas fa-info-circle"></i> You cannot add these items to your cart because they exceed the package restrictions.
                         </div>
                         <div id="restriction-message"></div>
@@ -123,8 +661,8 @@
                             <span id="cart-total-price">$<span class="show-details">0.00</span> </span>
                         </div>
                     </div>
-                    <div style="display: flex; align-items: center; gap: 10px; margin: 12px 0; padding: 10px 12px; background: #f5f7fa; border: 1px solid #dbe3ea; border-radius: 6px;">
-                        <span style="display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex: 0 0 32px; color: #69794E; background: #fff; border-radius: 50%;">
+                    <div style="display: flex; align-items: center; gap: 10px; margin: 12px 0; padding: 10px 12px; background: #FAF7F0; border: 1px solid #E4DEC9; border-radius: 8px;">
+                        <span style="display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex: 0 0 32px; color: #506B5B; background: #fff; border-radius: 50%; border: 1px solid #E4DEC9;">
                             <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
                         </span>
                         <span style="line-height: 1.3;">
@@ -916,6 +1454,99 @@ function updateCartTotals() {
         });
     }
 </script>
+<script>
+    (function() {
+        var initV3Dropdowns = function() {
+            var enhanceSelect = function(selectEl) {
+            if (!selectEl || selectEl.dataset.v3Enhanced === '1') return;
+            selectEl.dataset.v3Enhanced = '1';
 
+            var wrapper = document.createElement('div');
+            wrapper.className = 'v3-custom-select';
 
+            var trigger = document.createElement('button');
+            trigger.type = 'button';
+            trigger.className = 'v3-custom-select-trigger';
+
+            var label = document.createElement('span');
+            var icon = document.createElement('i');
+            icon.className = 'fa-solid fa-chevron-down';
+            trigger.appendChild(label);
+            trigger.appendChild(icon);
+
+            var menu = document.createElement('div');
+            menu.className = 'v3-custom-select-menu';
+
+            var rebuildOptions = function() {
+                menu.innerHTML = '';
+                var selectedOpt = selectEl.options[selectEl.selectedIndex];
+                label.textContent = selectedOpt ? selectedOpt.textContent.trim() : '';
+
+                Array.prototype.forEach.call(selectEl.options, function(opt) {
+                    var item = document.createElement('div');
+                    item.className = 'v3-custom-select-option' + (opt.value === selectEl.value ? ' is-selected' : '');
+                    item.textContent = opt.textContent.trim();
+                    item.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        wrapper.classList.remove('is-open');
+                        if (selectEl.value !== opt.value) {
+                            selectEl.value = opt.value;
+                            if (window.jQuery) {
+                                window.jQuery(selectEl).trigger('change');
+                            } else {
+                                selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+                            }
+                        }
+                        rebuildOptions();
+                    });
+                    menu.appendChild(item);
+                });
+            };
+
+            rebuildOptions();
+            selectEl.classList.add('v3-native-select-hidden');
+            selectEl.parentNode.insertBefore(wrapper, selectEl);
+            wrapper.appendChild(trigger);
+            wrapper.appendChild(menu);
+
+            trigger.addEventListener('click', function(e) {
+                e.stopPropagation();
+                var wasOpen = wrapper.classList.contains('is-open');
+                document.querySelectorAll('.v3-custom-select.is-open').forEach(function(el) {
+                    el.classList.remove('is-open');
+                });
+                if (!wasOpen) {
+                    rebuildOptions();
+                    wrapper.classList.add('is-open');
+                }
+            });
+
+            selectEl.addEventListener('change', rebuildOptions);
+
+            if (window.MutationObserver) {
+                new MutationObserver(rebuildOptions).observe(selectEl, {
+                    childList: true,
+                    subtree: true,
+                    attributes: true
+                });
+            }
+        };
+
+        enhanceSelect(document.getElementById('shop-shipping-country'));
+        enhanceSelect(document.getElementById('category'));
+
+        document.addEventListener('click', function() {
+            document.querySelectorAll('.v3-custom-select.is-open').forEach(function(el) {
+                el.classList.remove('is-open');
+            });
+        });
+        };
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initV3Dropdowns);
+        } else {
+            initV3Dropdowns();
+        }
+    })();
+</script>
 @endsection
