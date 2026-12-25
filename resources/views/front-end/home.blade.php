@@ -4057,7 +4057,7 @@
 
         function openAugustPromotion() {
             @auth
-            @if(auth() - > user() - > is_august_coupon != 1)
+            @if(auth()->user()->is_august_coupon != 1)
             var el = document.getElementById('augustPromotionPopup');
             if (el) {
                 if (window.bootstrap && bootstrap.Modal) {
