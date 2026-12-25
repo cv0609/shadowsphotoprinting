@@ -56,6 +56,25 @@
             padding: 0 32px;
         }
 
+        @media (min-width: 1560px) {
+            .container-v3-header,
+            .container-v3 {
+                max-width: 1680px;
+                padding: 0 48px;
+            }
+
+            .v3-hero-media {
+                max-width: 620px;
+            }
+        }
+
+        @media (min-width: 1920px) {
+            .container-v3-header,
+            .container-v3 {
+                max-width: 1800px;
+            }
+        }
+
         /* Top Promo Strip */
         .v3-promo-bar {
             background-color: #FAF2F4;
