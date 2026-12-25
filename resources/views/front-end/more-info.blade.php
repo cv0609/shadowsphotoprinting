@@ -1,22 +1,22 @@
 @extends('front-end.layout.main')
 @section('content')
 @php
-    $aboutImages = [
-        'behind_story' => 'assets/images/01-Behind-Our-Story.webp',
-        'shadow_tribute' => 'assets/images/02-Shadow-A-Very-Special-Girl.webp',
-        'lab_bench' => 'assets/images/03-Finished-Prints-Preparation.webp',
-        'd3000' => 'assets/images/04-Epson-SureLab-D3000.webp',
-        'd860' => 'assets/images/05-Epson-SureLab-D860.webp',
-        'p9070' => 'assets/images/06-Epson-SureColor-P9070.webp',
-        'mural' => file_exists(public_path('assets/images/07-Shopfront-and-Mural.jpg'))
-            ? 'assets/images/07-Shopfront-and-Mural.jpg'
-            : 'assets/images/shadow-client-img.png',
-        'joblin' => 'assets/images/08-Joblin.webp',
-        'monthly' => 'assets/images/09-Shadows-Monthly.webp',
-    ];
-    $hasImg = function ($key) use ($aboutImages) {
-        return !empty($aboutImages[$key]) && file_exists(public_path($aboutImages[$key]));
-    };
+$aboutImages = [
+'behind_story' => 'assets/images/01-Behind-Our-Story.webp',
+'shadow_tribute' => 'assets/images/02-Shadow-A-Very-Special-Girl.webp',
+'lab_bench' => 'assets/images/03-Finished-Prints-Preparation.webp',
+'d3000' => 'assets/images/04-Epson-SureLab-D3000.webp',
+'d860' => 'assets/images/05-Epson-SureLab-D860.webp',
+'p9070' => 'assets/images/06-Epson-SureColor-P9070.webp',
+'mural' => file_exists(public_path('assets/images/07-Shopfront-and-Mural.jpg'))
+? 'assets/images/07-Shopfront-and-Mural.jpg'
+: 'assets/images/shadow-client-img.png',
+'joblin' => 'assets/images/08-Joblin.webp',
+'monthly' => 'assets/images/09-Shadows-Monthly.webp',
+];
+$hasImg = function ($key) use ($aboutImages) {
+return !empty($aboutImages[$key]) && file_exists(public_path($aboutImages[$key]));
+};
 @endphp
 
 <style>
@@ -43,7 +43,7 @@
         width: 100%;
         max-width: 100%;
         margin: 0 auto;
-        padding: 0 clamp(20px, 5vw, 96px);
+        padding: 0 clamp(24px, 5vw, 96px);
     }
 
     /* Hero Banner */
@@ -494,6 +494,7 @@
         .about-v3-equip-grid {
             grid-template-columns: 1fr;
         }
+
         .about-v3-joblin-card {
             padding: 26px 22px;
         }
@@ -525,7 +526,7 @@
                 @if($hasImg('behind_story'))
                 <div class="col-lg-6">
                     <div class="about-v3-frame" role="button" tabindex="0" aria-label="Preview Behind Our Story artwork" data-about-preview="{{ asset($aboutImages['behind_story']) }}" data-about-caption="Behind Our Story — Terri, John and Shadow tribute artwork">
-                        <img src="{{ asset($aboutImages['behind_story']) }}" alt="Behind Our Story — Terri, John and Shadow tribute artwork" loading="lazy">
+                        <img src="{{ asset($aboutImages['behind_story']) }}" alt="Behind Our Story — Terri, John and Shadow tribute artwork">
                     </div>
                     <div class="about-v3-caption">Behind Our Story &mdash; Terri, John and Shadow tribute artwork</div>
                 </div>
