@@ -441,7 +441,7 @@
         .v3-hero {
             background-color: var(--eucalyptus);
             color: var(--white);
-            padding: 42px 0 0;
+            padding: 34px 0 0;
         }
 
         .v3-hero-eyebrow {
@@ -589,7 +589,7 @@
 
         /* Bottom Trust Bar inside Eucalyptus Hero */
         .v3-trust-bar {
-            margin-top: 26px;
+            margin-top: 34px;
             border-top: 1px solid rgba(255, 255, 255, 0.18);
             padding: 16px 0;
         }
@@ -728,9 +728,9 @@
             align-items: flex-end;
             justify-content: space-between;
             gap: 20px;
-            padding-bottom: 18px;
+            padding-bottom: 10px;
             border-bottom: 1px solid #E6E9E4;
-            margin-bottom: 28px;
+            margin-bottom: 14px;
         }
 
         .v3-cat-eyebrow {
@@ -2807,7 +2807,7 @@
     <!-- Main Homepage Banner (Eucalyptus Leaf #506B5B) -->
     <section class="v3-hero">
         <div class="container-v3">
-            <div class="row align-items-start g-5 v3-hero-row">
+            <div class="row align-items-center g-5 v3-hero-row">
                 <div class="col-md-7">
                     <div class="v3-hero-eyebrow">GLENREAGH / NSW</div>
 
