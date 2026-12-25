@@ -563,7 +563,7 @@
             display: flex;
             flex-direction: column;
             margin-top: 0;
-            max-width: 560px;
+            max-width: 520px;
             width: 100%;
             margin-left: auto;
         }
