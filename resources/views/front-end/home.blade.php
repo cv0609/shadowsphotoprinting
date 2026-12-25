@@ -4081,23 +4081,24 @@
 
         function openAugustPromotion() {
             @auth
-            @if(auth() - > user() - > is_august_coupon != 1)
             var el = document.getElementById('augustPromotionPopup');
-            if (el) {
-                if (window.bootstrap && bootstrap.Modal) {
-                    var inst = (bootstrap.Modal.getInstance && bootstrap.Modal.getInstance(el)) || new bootstrap.Modal(el);
-                    inst.show();
-                } else if (typeof $ !== 'undefined' && $(el).modal) {
-                    $(el).modal('show');
+            var isClaimed = el && el.getAttribute('data-coupon-claimed') === '1';
+            if (!isClaimed) {
+                if (el) {
+                    if (window.bootstrap && bootstrap.Modal) {
+                        var inst = (bootstrap.Modal.getInstance && bootstrap.Modal.getInstance(el)) || new bootstrap.Modal(el);
+                        inst.show();
+                    } else if (typeof $ !== 'undefined' && $(el).modal) {
+                        $(el).modal('show');
+                    }
                 }
+            } else {
+                const now = new Date();
+                const month = now.toLocaleString('default', {
+                    month: 'long'
+                });
+                showV3Notice('Promotion Already Claimed', `You have already received your ${month} promotion coupon!`, 'OK');
             }
-            @else
-            const now = new Date();
-            const month = now.toLocaleString('default', {
-                month: 'long'
-            });
-            showV3Notice('Promotion Already Claimed', `You have already received your ${month} promotion coupon!`, 'OK');
-            @endif
             @else
             showV3Notice('10% Off Your First Order', 'Please Login or Sign Up to receive your 10% discount coupon!', 'Login / Sign Up', function() {
                 var loginEl = document.getElementById('login-form');
@@ -4135,7 +4136,7 @@
 
     @auth
     @if(auth()->user()->is_august_coupon != 1)
-    <div id="augustPromotionPopup" class="modal fade" tabindex="-1" aria-hidden="true" style="z-index: 9999999 !important;">
+    <div id="augustPromotionPopup" class="modal fade" tabindex="-1" aria-hidden="true" data-coupon-claimed="{{ auth()->check() && auth()->user()->is_august_coupon == 1 ? '1' : '0' }}" style="z-index: 9999999 !important;">
         <div class="modal-dialog modal-dialog-centered" style="max-width: 900px;">
             <div class="modal-content" style="border-radius: 16px; border: 1px solid #E2E6E1; overflow: hidden; box-shadow: 0 24px 54px rgba(48, 54, 50, 0.24);">
                 <div class="modal-header" style="background: var(--eucalyptus); color: #FFFFFF; border-bottom: 3px solid var(--dusty-pink); padding: 14px 22px;">
