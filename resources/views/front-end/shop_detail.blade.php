@@ -33,13 +33,28 @@
 
     /* Uploaded Photo Cards */
     .decoding {
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
         gap: 16px !important;
-        padding: 10px 0 18px !important;
+        padding: 10px 6px 14px 0 !important;
+    }
+
+    @media (max-width: 1199px) {
+        .decoding {
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        }
+    }
+
+    @media (max-width: 767px) {
+        .decoding {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        }
     }
 
     .decoding-wrapper.selected-images {
-        max-width: 184px !important;
+        max-width: 100% !important;
         width: 100% !important;
+        margin-bottom: 0 !important;
         background-color: var(--v3-warm-ivory) !important;
         border: 1px solid #E4DEC9 !important;
         border-radius: 12px !important;
@@ -211,8 +226,13 @@
 
         .envira-gallery > .container {
             max-width: 100% !important;
-            padding-left: clamp(24px, 4vw, 64px) !important;
+            padding-left: clamp(24px, 5vw, 96px) !important;
             padding-right: 16px !important;
+        }
+
+        .decoding {
+            max-height: calc(100vh - 290px) !important;
+            overflow-y: auto !important;
         }
 
         section.fw-area {
