@@ -1,123 +1,6 @@
 @extends('front-end.layout.main')
-@section('content')
-@php
-$PageDataService = app(App\Services\PageDataService::class);
-$productCount = $PageDataService->getShopProductsBySlug();
-
-// Get X-Amz-Signature
-$s3_access_key = env("S3_ACCESS_KEY");
-$s3_secret_key = env("S3_SECRET_KEY");
-$s3_bucketname = env("S3_BUCKET");
-$s3_region = env("S3_REGION");
-
-$amazon_url = 'https://'.$s3_bucketname.'.s3-'.$s3_region.'.amazonaws.com/';
-
-$short_date = gmdate('Ymd');
-$iso_date = gmdate("Ymd\THis\Z");
-$expiration_date = gmdate('Y-m-d\TG:i:s\Z', strtotime('+1 hours'));
-
-$policy = utf8_encode(
-json_encode(
-array(
-'expiration' => $expiration_date,
-'conditions' => array(
-array('acl' => "private"),
-array('bucket' => $s3_bucketname),
-array('starts-with', '$key', ''),
-array('starts-with', '$name', ''),
-array('starts-with', '$Content-Type', ''),
-array('content-length-range', '1', 5000000000),
-array('x-amz-credential' => $s3_access_key.'/'.$short_date.'/'.$s3_region.'/s3/aws4_request'),
-array('x-amz-algorithm' => 'AWS4-HMAC-SHA256'),
-array('X-amz-date' => $iso_date)
-)
-)
-)
-);
-$kdate = hash_hmac('sha256', $short_date, 'AWS4' . $s3_secret_key, true);
-$kregion = hash_hmac('sha256', $s3_region, $kdate, true);
-$kservice = hash_hmac('sha256', "s3", $kregion, true);
-$ksigning = hash_hmac('sha256', "aws4_request", $kservice, true);
-$signature = hash_hmac('sha256', base64_encode($policy), $ksigning);
-@endphp
-
-<!-- HERO SECTION -->
-
-<section class="instructions">
-    <div class="container">
-        <div class="shop-v3-header">
-            <div class="shop-v3-eyebrow">PRINT ORDERING</div>
-            <h1 class="shop-v3-title">Shop Photo Prints</h1>
-        </div>
-        <div class="instructions-inner">
-            @if ($errors->any())
-            <div class="alert alert-danger">
-                <ul>
-                    @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-            @endif
-
-            <div id="shopOrderOptionsBack" style="display: none; margin-bottom: 16px;">
-                <a href="javascript:;" id="btnChooseDifferentOption" class="shop-back-link">
-                    <span class="shop-back-arrow" aria-hidden="true">&#8592;</span>
-                    <span>Choose a different option</span>
-                </a>
-            </div>
-
-            <div class="shop-order-options-grid" id="shopOrderOptionsGrid">
-                <div class="fcsg-wrap" id="selectImagesCard">
-                    <form id="uploadForm" class="fcsg-form" action="{{ route('shop-detail') }}" enctype="multipart/form-data">
-                        @csrf
-                        <div class="uploading">
-                            <div class="uploading-img" id="img-upload-container">
-                                <h3 class="order-option-title">Select Images</h3>
-                                <p class="order-option-subtitle">Have print-ready files? Upload multiple photos in bulk.</p>
-                                <p class="order-option-legacy-note">{{ $page_content['select_images_for_upload_title'] }}</p>
-                                <div id="selectedFiles"></div>
-                                <p class="order-option-steps-hint">Step 1: Select images &rarr; Step 2: Upload images</p>
-                                <div class="order-option-actions">
-                                    <a id="selectfiles" href="javascript:;" class="button" style="position: relative; z-index: 1;">Select images</a>
-                                    <a id="uploadfiles" href="javascript:;" class="button" style="display: none;">Upload images</a>
-                                </div>
-                                <div class="fupload-processing mt-2" style="display: none;">Processing images...</div>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-
-                <div class="shop-design-prints-card" id="designPrintsCard">
-                    <div class="uploading">
-                        <div class="uploading-img" id="dyp-img-upload-container">
-                            <h3 class="order-option-title">Design Your Prints</h3>
-                            <p class="order-option-subtitle">Need help sizing your images? Preview and adjust them before you order.</p>
-                            <p class="order-option-legacy-note">Please select images for uploading:</p>
-                            <div id="dypSelectedFiles"></div>
-                            <p class="order-option-steps-hint">Step 1: Select images &rarr; Step 2: Upload images</p>
-                            <div class="order-option-actions">
-                                <a id="dypSelectFilesBtn" href="javascript:;" class="button dyp-card-btn">Select images</a>
-                                <a id="dypUploadFilesBtn" href="javascript:;" class="button dyp-card-btn" style="display: none;">Upload images</a>
-                            </div>
-                            <div class="fupload-loading" style="visibility: hidden;">
-                                <div class="dyp-fupload-processing" style="display: none;">Processing images...</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="so-widget shop-instructions-widget">
-                <h3>{{ $page_content['page_instruction_title'] }}</h3>
-                <div class="tinymce ">
-                    <ol>
-                        {!! $page_content['page_instruction_description'] !!}
-                    </ol>
-                </div>
-            </div>
-
-            <style>
+@section('styles')
+<style>
                 html,
                 body,
                 .main-page {
@@ -426,6 +309,126 @@ $signature = hash_hmac('sha256', base64_encode($policy), $ksigning);
                     }
                 }
             </style>
+@endsection
+@section('content')
+@php
+$PageDataService = app(App\Services\PageDataService::class);
+$productCount = $PageDataService->getShopProductsBySlug();
+
+// Get X-Amz-Signature
+$s3_access_key = env("S3_ACCESS_KEY");
+$s3_secret_key = env("S3_SECRET_KEY");
+$s3_bucketname = env("S3_BUCKET");
+$s3_region = env("S3_REGION");
+
+$amazon_url = 'https://'.$s3_bucketname.'.s3-'.$s3_region.'.amazonaws.com/';
+
+$short_date = gmdate('Ymd');
+$iso_date = gmdate("Ymd\THis\Z");
+$expiration_date = gmdate('Y-m-d\TG:i:s\Z', strtotime('+1 hours'));
+
+$policy = utf8_encode(
+json_encode(
+array(
+'expiration' => $expiration_date,
+'conditions' => array(
+array('acl' => "private"),
+array('bucket' => $s3_bucketname),
+array('starts-with', '$key', ''),
+array('starts-with', '$name', ''),
+array('starts-with', '$Content-Type', ''),
+array('content-length-range', '1', 5000000000),
+array('x-amz-credential' => $s3_access_key.'/'.$short_date.'/'.$s3_region.'/s3/aws4_request'),
+array('x-amz-algorithm' => 'AWS4-HMAC-SHA256'),
+array('X-amz-date' => $iso_date)
+)
+)
+)
+);
+$kdate = hash_hmac('sha256', $short_date, 'AWS4' . $s3_secret_key, true);
+$kregion = hash_hmac('sha256', $s3_region, $kdate, true);
+$kservice = hash_hmac('sha256', "s3", $kregion, true);
+$ksigning = hash_hmac('sha256', "aws4_request", $kservice, true);
+$signature = hash_hmac('sha256', base64_encode($policy), $ksigning);
+@endphp
+
+<!-- HERO SECTION -->
+
+<section class="instructions">
+    <div class="container">
+        <div class="shop-v3-header">
+            <div class="shop-v3-eyebrow">PRINT ORDERING</div>
+            <h1 class="shop-v3-title">Shop Photo Prints</h1>
+        </div>
+        <div class="instructions-inner">
+            @if ($errors->any())
+            <div class="alert alert-danger">
+                <ul>
+                    @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+            @endif
+
+            <div id="shopOrderOptionsBack" style="display: none; margin-bottom: 16px;">
+                <a href="javascript:;" id="btnChooseDifferentOption" class="shop-back-link">
+                    <span class="shop-back-arrow" aria-hidden="true">&#8592;</span>
+                    <span>Choose a different option</span>
+                </a>
+            </div>
+
+            <div class="shop-order-options-grid" id="shopOrderOptionsGrid">
+                <div class="fcsg-wrap" id="selectImagesCard">
+                    <form id="uploadForm" class="fcsg-form" action="{{ route('shop-detail') }}" enctype="multipart/form-data">
+                        @csrf
+                        <div class="uploading">
+                            <div class="uploading-img" id="img-upload-container">
+                                <h3 class="order-option-title">Select Images</h3>
+                                <p class="order-option-subtitle">Have print-ready files? Upload multiple photos in bulk.</p>
+                                <p class="order-option-legacy-note">{{ $page_content['select_images_for_upload_title'] }}</p>
+                                <div id="selectedFiles"></div>
+                                <p class="order-option-steps-hint">Step 1: Select images &rarr; Step 2: Upload images</p>
+                                <div class="order-option-actions">
+                                    <a id="selectfiles" href="javascript:;" class="button" style="position: relative; z-index: 1;">Select images</a>
+                                    <a id="uploadfiles" href="javascript:;" class="button" style="display: none;">Upload images</a>
+                                </div>
+                                <div class="fupload-processing mt-2" style="display: none;">Processing images...</div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="shop-design-prints-card" id="designPrintsCard">
+                    <div class="uploading">
+                        <div class="uploading-img" id="dyp-img-upload-container">
+                            <h3 class="order-option-title">Design Your Prints</h3>
+                            <p class="order-option-subtitle">Need help sizing your images? Preview and adjust them before you order.</p>
+                            <p class="order-option-legacy-note">Please select images for uploading:</p>
+                            <div id="dypSelectedFiles"></div>
+                            <p class="order-option-steps-hint">Step 1: Select images &rarr; Step 2: Upload images</p>
+                            <div class="order-option-actions">
+                                <a id="dypSelectFilesBtn" href="javascript:;" class="button dyp-card-btn">Select images</a>
+                                <a id="dypUploadFilesBtn" href="javascript:;" class="button dyp-card-btn" style="display: none;">Upload images</a>
+                            </div>
+                            <div class="fupload-loading" style="visibility: hidden;">
+                                <div class="dyp-fupload-processing" style="display: none;">Processing images...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="so-widget shop-instructions-widget">
+                <h3>{{ $page_content['page_instruction_title'] }}</h3>
+                <div class="tinymce ">
+                    <ol>
+                        {!! $page_content['page_instruction_description'] !!}
+                    </ol>
+                </div>
+            </div>
+
+            
 
             <script>
                 (function() {

@@ -205,6 +205,16 @@
     }
 
     @media (min-width: 992px) {
+        .envira-gallery {
+            padding-right: 470px !important;
+        }
+
+        .envira-gallery > .container {
+            max-width: 100% !important;
+            padding-left: clamp(24px, 4vw, 64px) !important;
+            padding-right: 16px !important;
+        }
+
         section.fw-area {
             top: 0 !important;
             height: 100vh !important;
