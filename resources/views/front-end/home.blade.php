@@ -51,9 +51,9 @@
 
         .container-v3 {
             width: 100%;
-            max-width: 1180px;
+            max-width: 1380px;
             margin: 0 auto;
-            padding: 0 24px;
+            padding: 0 32px;
         }
 
         /* Top Promo Strip */
@@ -447,7 +447,7 @@
         .v3-hero {
             background-color: var(--eucalyptus);
             color: var(--white);
-            padding: 50px 0 0;
+            padding: 42px 0 0;
         }
 
         .v3-hero-eyebrow {
@@ -456,15 +456,15 @@
             letter-spacing: 0.14em;
             text-transform: uppercase;
             color: rgba(255, 255, 255, 0.85);
-            margin-bottom: 8px;
+            margin-bottom: 10px;
         }
 
         .v3-hero-title {
             font-family: 'Marcellus', Georgia, serif;
-            font-size: clamp(52px, 3.9vw, 56px);
+            font-size: clamp(44px, 3.8vw, 58px);
             font-weight: 400;
-            line-height: 1.08;
-            margin: 0 0 14px;
+            line-height: 1.1;
+            margin: 0 0 16px;
             letter-spacing: 0;
         }
 
@@ -479,10 +479,10 @@
         }
 
         .v3-hero-desc {
-            font-size: 15px;
+            font-size: 16.5px;
             color: rgba(255, 255, 255, 0.9);
-            max-width: 440px;
-            margin-bottom: 16px;
+            max-width: 540px;
+            margin-bottom: 22px;
             line-height: 1.55;
         }
 
@@ -562,7 +562,10 @@
         .v3-hero-media {
             display: flex;
             flex-direction: column;
-            margin-top: 26px;
+            margin-top: 0;
+            max-width: 560px;
+            width: 100%;
+            margin-left: auto;
         }
 
         .v3-hero-img-frame {
@@ -592,7 +595,7 @@
 
         /* Bottom Trust Bar inside Eucalyptus Hero */
         .v3-trust-bar {
-            margin-top: 40px;
+            margin-top: 26px;
             border-top: 1px solid rgba(255, 255, 255, 0.18);
             padding: 16px 0;
         }
@@ -628,23 +631,25 @@
 
         .v3-welcome-title {
             font-family: 'Marcellus', Georgia, serif;
-            font-size: clamp(44px, 3.2vw, 46px);
+            font-size: clamp(44px, 3.3vw, 50px);
             font-weight: 400;
             line-height: 1.1;
             letter-spacing: 0;
             color: #292725;
-            max-width: 576px;
+            max-width: 620px;
+            max-width: 100%;
             margin: 0 0 18px;
         }
 
         .v3-welcome-sub {
             font-family: 'Figtree', 'DM Sans', sans-serif;
-            font-size: 17px;
+            font-size: 18px;
             font-weight: 400;
-            line-height: 26px;
+            line-height: 1.6;
             letter-spacing: 0;
             color: #363B35;
-            max-width: 512px;
+            max-width: 600px;
+            max-width: 100%;
             margin: 0;
         }
 
@@ -969,7 +974,7 @@
 
         .v3-dyp-title {
             font-family: 'Marcellus', Georgia, serif;
-            font-size: clamp(44px, 3.2vw, 46px);
+            font-size: clamp(44px, 3.3vw, 50px);
             font-weight: 400;
             line-height: 1.1;
             letter-spacing: 0;
@@ -979,10 +984,11 @@
 
         .v3-dyp-sub {
             font-family: 'Figtree', 'DM Sans', sans-serif;
-            font-size: 17px;
+            font-size: 18px;
             line-height: 1.55;
             color: #363B35;
-            max-width: 470px;
+            max-width: 580px;
+            max-width: 100%;
             margin: 0 0 18px;
         }
 
@@ -991,7 +997,7 @@
             padding-left: 20px;
             margin: 0 0 26px;
             font-family: 'Figtree', 'DM Sans', sans-serif;
-            font-size: 17px;
+            font-size: 17.5px;
             color: #363B35;
             line-height: 1.7;
         }
@@ -1023,8 +1029,8 @@
             grid-template-columns: 1.38fr 0.92fr;
             gap: 26px;
             align-items: center;
-            max-width: 576px;
-            margin-left: auto;
+            max-width: 100%;
+            width: 100%;
         }
 
         .v3-dyp-preview-box {
@@ -1355,7 +1361,8 @@
             line-height: 1.2;
             letter-spacing: 0;
             color: #A8415F;
-            max-width: 496px;
+            max-width: 600px;
+            max-width: 100%;
             margin: 0 0 12px;
         }
 
@@ -1369,10 +1376,11 @@
 
         .v3-scrap-desc {
             font-family: 'Figtree', 'DM Sans', sans-serif;
-            font-size: 17px;
+            font-size: 17.5px;
             line-height: 1.55;
             color: #55605A;
-            max-width: 496px;
+            max-width: 600px;
+            max-width: 100%;
             margin: 0 0 24px;
         }
 
@@ -1455,11 +1463,12 @@
 
         .v3-sm-text {
             font-family: 'Figtree', 'DM Sans', sans-serif;
-            font-size: 17px;
+            font-size: 17.5px;
             font-weight: 400;
             line-height: 26px;
             color: #363B35;
-            max-width: 520px;
+            max-width: 600px;
+            max-width: 100%;
             margin: 0 0 14px;
         }
 
@@ -1627,12 +1636,13 @@
 
         .v3-family-text {
             font-family: 'Figtree', 'DM Sans', sans-serif;
-            font-size: 17px;
+            font-size: 17.5px;
             font-weight: 400;
-            line-height: 26px;
+            line-height: 27px;
             letter-spacing: 0;
             color: #363B35;
-            max-width: 506px;
+            max-width: 600px;
+            max-width: 100%;
             margin: 0 0 16px;
         }
 
@@ -1729,6 +1739,7 @@
                 opacity: 0;
                 transform: scale(0.95) translateY(8px);
             }
+
             to {
                 opacity: 1;
                 transform: scale(1) translateY(0);
@@ -1821,7 +1832,7 @@
             position: relative;
             display: inline-block;
             width: 100%;
-            max-width: 558px;
+            max-width: 100%;
             border-radius: 12px;
             overflow: hidden;
             cursor: pointer;
@@ -1843,7 +1854,7 @@
 
         .v3-mural-img {
             width: 100%;
-            max-width: 558px;
+            max-width: 100%;
             aspect-ratio: 558 / 256;
             object-fit: cover;
             display: block;
@@ -2026,14 +2037,14 @@
             padding: 0 0 60px;
         }
 
-        .v3-dyp-sec > .container-v3::before,
-        .v3-pro-club-sec > .container-v3::before,
-        .v3-scrap-sec > .container-v3::before,
-        .v3-sm-pro-sec > .container-v3::before,
-        .v3-family-sec > .container-v3::before,
-        .v3-mural-sec > .container-v3::before,
-        .v3-reviews-sec > .container-v3::before,
-        .v3-info-sec > .container-v3::before {
+        .v3-dyp-sec>.container-v3::before,
+        .v3-pro-club-sec>.container-v3::before,
+        .v3-scrap-sec>.container-v3::before,
+        .v3-sm-pro-sec>.container-v3::before,
+        .v3-family-sec>.container-v3::before,
+        .v3-mural-sec>.container-v3::before,
+        .v3-reviews-sec>.container-v3::before,
+        .v3-info-sec>.container-v3::before {
             content: "";
             display: block;
             height: 1px;
@@ -2042,14 +2053,15 @@
         }
 
         @media (max-width: 767px) {
-            .v3-dyp-sec > .container-v3::before,
-            .v3-pro-club-sec > .container-v3::before,
-            .v3-scrap-sec > .container-v3::before,
-            .v3-sm-pro-sec > .container-v3::before,
-            .v3-family-sec > .container-v3::before,
-            .v3-mural-sec > .container-v3::before,
-            .v3-reviews-sec > .container-v3::before,
-            .v3-info-sec > .container-v3::before {
+
+            .v3-dyp-sec>.container-v3::before,
+            .v3-pro-club-sec>.container-v3::before,
+            .v3-scrap-sec>.container-v3::before,
+            .v3-sm-pro-sec>.container-v3::before,
+            .v3-family-sec>.container-v3::before,
+            .v3-mural-sec>.container-v3::before,
+            .v3-reviews-sec>.container-v3::before,
+            .v3-info-sec>.container-v3::before {
                 margin-bottom: 28px;
             }
         }
@@ -2118,6 +2130,7 @@
             .v3-afterpay-sec {
                 padding: 0 0 28px;
             }
+
             .v3-dyp-sec,
             .v3-pro-club-sec,
             .v3-scrap-sec,
@@ -2128,6 +2141,7 @@
             .v3-info-sec {
                 padding: 0 0 32px;
             }
+
             .v3-info-grid {
                 grid-template-columns: 1fr;
                 gap: 28px;
@@ -2255,6 +2269,7 @@
             .v3-footer {
                 padding: 42px 0 28px;
             }
+
             .v3-footer-grid {
                 grid-template-columns: 1fr;
                 gap: 28px;
@@ -2317,6 +2332,7 @@
                 opacity: 0;
                 transform: translateY(18px);
             }
+
             to {
                 opacity: 1;
                 transform: translateY(0);
@@ -2348,6 +2364,7 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
+
             .v3-hero .col-md-6:first-child,
             .v3-hero .v3-hero-media,
             .v3-hero .v3-trust-bar {
@@ -2685,16 +2702,16 @@
                             <div class="v3-account-dropdown">
                                 <div class="v3-account-user">
                                     @php
-                                        $v3User = Auth::user();
-                                        $v3UserName = trim((string) ($v3User->username ?? $v3User->name ?? $v3User->email ?? 'U'));
-                                        $v3UserInitial = strtoupper(substr($v3UserName !== '' ? $v3UserName : 'U', 0, 1));
-                                        $v3UserImg = (!empty($v3User->image) && file_exists(public_path($v3User->image))) ? asset($v3User->image) : null;
+                                    $v3User = Auth::user();
+                                    $v3UserName = trim((string) ($v3User->username ?? $v3User->name ?? $v3User->email ?? 'U'));
+                                    $v3UserInitial = strtoupper(substr($v3UserName !== '' ? $v3UserName : 'U', 0, 1));
+                                    $v3UserImg = (!empty($v3User->image) && file_exists(public_path($v3User->image))) ? asset($v3User->image) : null;
                                     @endphp
                                     @if($v3UserImg)
-                                        <img src="{{ $v3UserImg }}" alt="{{ $v3UserName }}" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline-flex';">
-                                        <span class="v3-account-avatar-fallback" style="display: none;">{{ $v3UserInitial }}</span>
+                                    <img src="{{ $v3UserImg }}" alt="{{ $v3UserName }}" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline-flex';">
+                                    <span class="v3-account-avatar-fallback" style="display: none;">{{ $v3UserInitial }}</span>
                                     @else
-                                        <span class="v3-account-avatar-fallback">{{ $v3UserInitial }}</span>
+                                    <span class="v3-account-avatar-fallback">{{ $v3UserInitial }}</span>
                                     @endif
                                     <span class="v3-account-user-name">{{ $v3UserName }}</span>
                                 </div>
@@ -2717,7 +2734,7 @@
                     </ul>
 
                     @php
-                        $v3CartCount = \App\Models\Cart::getCartCount();
+                    $v3CartCount = \App\Models\Cart::getCartCount();
                     @endphp
                     <div class="v3-header-actions">
                         <a href="{{ route('cart') }}" class="v3-cart-icon-link" aria-label="View shopping cart" title="Shopping Cart">
@@ -2801,10 +2818,8 @@
                     <div class="v3-hero-eyebrow">GLENREAGH / NSW</div>
 
                     <h1 class="v3-hero-title">
-                        <span class="line-white">Professional</span>
-                        <span class="line-white">Prints.</span>
-                        <span class="line-pink">Surprisingly</span>
-                        <span class="line-pink">Low Prices.</span>
+                        <span class="line-white">Professional Prints.</span>
+                        <span class="line-pink">Surprisingly Low Prices.</span>
                     </h1>
 
                     <p class="v3-hero-desc">
@@ -3552,12 +3567,20 @@
                     scrollDownBtn.classList.toggle('is-dimmed', scrollTop >= maxScroll - 80);
                 };
                 scrollUpBtn.addEventListener('click', function() {
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    window.scrollTo({
+                        top: 0,
+                        behavior: 'smooth'
+                    });
                 });
                 scrollDownBtn.addEventListener('click', function() {
-                    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
+                    window.scrollTo({
+                        top: document.documentElement.scrollHeight,
+                        behavior: 'smooth'
+                    });
                 });
-                window.addEventListener('scroll', syncScrollBtns, { passive: true });
+                window.addEventListener('scroll', syncScrollBtns, {
+                    passive: true
+                });
                 syncScrollBtns();
             }
 
@@ -3602,7 +3625,10 @@
                                 observer.unobserve(entry.target);
                             }
                         });
-                    }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
+                    }, {
+                        threshold: 0.12,
+                        rootMargin: '0px 0px -30px 0px'
+                    });
 
                     revealTargets.forEach(function(el) {
                         revealObserver.observe(el);
@@ -3666,6 +3692,7 @@
         #login-form .modal-dialog {
             max-width: 760px;
         }
+
         #login-form .modal-content {
             border-radius: 14px;
             border: 1px solid #E2E6E1;
@@ -3673,6 +3700,7 @@
             padding: 20px 26px 28px;
             background: var(--white);
         }
+
         #login-form .modal-header {
             border-bottom: none;
             padding: 0 0 8px;
@@ -3680,6 +3708,7 @@
             position: relative;
             z-index: 10;
         }
+
         #login-form .btn-close {
             width: 34px;
             height: 34px;
@@ -3692,19 +3721,23 @@
             z-index: 11;
             transition: background-color 0.2s ease, opacity 0.2s ease;
         }
+
         #login-form .btn-close:hover {
             background-color: var(--pale-eucalyptus);
             opacity: 1;
         }
+
         #login-form .customer_login h2 {
             font-family: 'Marcellus', Georgia, serif;
             font-size: 26px;
             color: #292725;
             margin: 0 0 14px;
         }
+
         #login-form .woocommerce-wrapper {
             margin-bottom: 14px;
         }
+
         #login-form .woocommerce-wrapper label {
             display: block;
             font-family: 'Figtree', 'DM Sans', sans-serif;
@@ -3713,6 +3746,7 @@
             color: var(--charcoal);
             margin-bottom: 5px;
         }
+
         #login-form .woocommerce-wrapper input[type="text"],
         #login-form .woocommerce-wrapper input[type="password"] {
             width: 100%;
@@ -3723,11 +3757,13 @@
             color: var(--charcoal);
             background: #FFFFFF;
         }
+
         #login-form .woocommerce-wrapper input[type="text"]:focus,
         #login-form .woocommerce-wrapper input[type="password"]:focus {
             outline: none;
             border-color: var(--eucalyptus);
         }
+
         #login-form .login-btn {
             background-color: var(--eucalyptus);
             color: var(--white);
@@ -3739,20 +3775,24 @@
             cursor: pointer;
             transition: background-color 0.2s ease;
         }
+
         #login-form .login-btn:hover {
             background-color: var(--deep-eucalyptus);
         }
+
         #login-form .lost_password a {
             color: var(--eucalyptus);
             font-size: 13.5px;
             text-decoration: underline;
         }
+
         @media (min-width: 992px) {
-            #login-form .row > .col-lg-6:first-child {
+            #login-form .row>.col-lg-6:first-child {
                 border-right: 1px solid #ECEAE4;
                 padding-right: 26px;
             }
-            #login-form .row > .col-lg-6:last-child {
+
+            #login-form .row>.col-lg-6:last-child {
                 padding-left: 26px;
             }
         }
@@ -3844,9 +3884,9 @@
                 var el = document.getElementById('login-form');
                 try {
                     if (window.bootstrap && bootstrap.Modal) {
-                        var inst = (bootstrap.Modal.getInstance && bootstrap.Modal.getInstance(el))
-                            || (bootstrap.Modal.getOrCreateInstance && bootstrap.Modal.getOrCreateInstance(el))
-                            || new bootstrap.Modal(el);
+                        var inst = (bootstrap.Modal.getInstance && bootstrap.Modal.getInstance(el)) ||
+                            (bootstrap.Modal.getOrCreateInstance && bootstrap.Modal.getOrCreateInstance(el)) ||
+                            new bootstrap.Modal(el);
                         inst.hide();
                     }
                     if (typeof $ !== 'undefined' && $(el).modal) {
@@ -3861,7 +3901,9 @@
                         document.body.classList.remove('modal-open');
                         document.body.style.overflow = '';
                         document.body.style.paddingRight = '';
-                        document.querySelectorAll('.modal-backdrop').forEach(function(b) { b.remove(); });
+                        document.querySelectorAll('.modal-backdrop').forEach(function(b) {
+                            b.remove();
+                        });
                     }
                 }, 50);
             });
@@ -3882,21 +3924,21 @@
                     $("#register-password-error").removeClass('d-none').html('This field is required.');
                 } else {
                     $.post("{{ route('user-register') }}", {
-                        name: $("#register-name").val(),
-                        email: $("#register-email").val(),
-                        password: $("#register-password").val(),
-                        '_token': '{{ csrf_token() }}'
-                    })
-                    .done(function(res) {
-                        if (res.status === 'success') {
-                            $('#register-success').html('Registration successful. A verification email has been sent.');
-                        }
-                    })
-                    .fail(function(xhr) {
-                        if (xhr.status === 422 && xhr.responseJSON && xhr.responseJSON.errors && xhr.responseJSON.errors.email) {
-                            $("#register-email-error").removeClass('d-none').html(xhr.responseJSON.errors.email[0]);
-                        }
-                    });
+                            name: $("#register-name").val(),
+                            email: $("#register-email").val(),
+                            password: $("#register-password").val(),
+                            '_token': '{{ csrf_token() }}'
+                        })
+                        .done(function(res) {
+                            if (res.status === 'success') {
+                                $('#register-success').html('Registration successful. A verification email has been sent.');
+                            }
+                        })
+                        .fail(function(xhr) {
+                            if (xhr.status === 422 && xhr.responseJSON && xhr.responseJSON.errors && xhr.responseJSON.errors.email) {
+                                $("#register-email-error").removeClass('d-none').html(xhr.responseJSON.errors.email[0]);
+                            }
+                        });
                 }
             });
 
@@ -3912,30 +3954,30 @@
                     var $btn = $(this);
                     $btn.prop('disabled', true).text('Logging in...');
                     $.post("{{ route('user-login') }}", {
-                        email: $("#login-name").val(),
-                        password: $("#login-password").val(),
-                        '_token': '{{ csrf_token() }}'
-                    })
-                    .done(function(res) {
-                        if (res.status === 'success') {
-                            $("#login-success").html('<i class="fa-solid fa-circle-check me-1"></i> Login successful! Welcome back.');
-                            $btn.text('Logged in');
-                            setTimeout(function() {
-                                window.location.reload();
-                            }, 800);
-                        } else {
+                            email: $("#login-name").val(),
+                            password: $("#login-password").val(),
+                            '_token': '{{ csrf_token() }}'
+                        })
+                        .done(function(res) {
+                            if (res.status === 'success') {
+                                $("#login-success").html('<i class="fa-solid fa-circle-check me-1"></i> Login successful! Welcome back.');
+                                $btn.text('Logged in');
+                                setTimeout(function() {
+                                    window.location.reload();
+                                }, 800);
+                            } else {
+                                $btn.prop('disabled', false).text('Login');
+                            }
+                        })
+                        .fail(function(xhr) {
                             $btn.prop('disabled', false).text('Login');
-                        }
-                    })
-                    .fail(function(xhr) {
-                        $btn.prop('disabled', false).text('Login');
-                        if (xhr.status == 422) {
-                            $("#login-error").removeClass('d-none').html('Invalid email or password');
-                        }
-                        if (xhr.status == 403) {
-                            $("#login-error").removeClass('d-none').html('Please verify your email address before logging in');
-                        }
-                    });
+                            if (xhr.status == 422) {
+                                $("#login-error").removeClass('d-none').html('Invalid email or password');
+                            }
+                            if (xhr.status == 403) {
+                                $("#login-error").removeClass('d-none').html('Please verify your email address before logging in');
+                            }
+                        });
                 }
             });
 
@@ -4015,33 +4057,35 @@
 
         function openAugustPromotion() {
             @auth
-                @if(auth()->user()->is_august_coupon != 1)
-                    var el = document.getElementById('augustPromotionPopup');
-                    if (el) {
-                        if (window.bootstrap && bootstrap.Modal) {
-                            var inst = (bootstrap.Modal.getInstance && bootstrap.Modal.getInstance(el)) || new bootstrap.Modal(el);
-                            inst.show();
-                        } else if (typeof $ !== 'undefined' && $(el).modal) {
-                            $(el).modal('show');
-                        }
-                    }
-                @else
-                    const now = new Date();
-                    const month = now.toLocaleString('default', { month: 'long' });
-                    showV3Notice('Promotion Already Claimed', `You have already received your ${month} promotion coupon!`, 'OK');
-                @endif
+            @if(auth() - > user() - > is_august_coupon != 1)
+            var el = document.getElementById('augustPromotionPopup');
+            if (el) {
+                if (window.bootstrap && bootstrap.Modal) {
+                    var inst = (bootstrap.Modal.getInstance && bootstrap.Modal.getInstance(el)) || new bootstrap.Modal(el);
+                    inst.show();
+                } else if (typeof $ !== 'undefined' && $(el).modal) {
+                    $(el).modal('show');
+                }
+            }
             @else
-                showV3Notice('10% Off Your First Order', 'Please Login or Sign Up to receive your 10% discount coupon!', 'Login / Sign Up', function() {
-                    var loginEl = document.getElementById('login-form');
-                    if (loginEl) {
-                        if (window.bootstrap && bootstrap.Modal) {
-                            var lInst = (bootstrap.Modal.getInstance && bootstrap.Modal.getInstance(loginEl)) || new bootstrap.Modal(loginEl);
-                            lInst.show();
-                        } else if (typeof $ !== 'undefined' && $(loginEl).modal) {
-                            $(loginEl).modal('show');
-                        }
+            const now = new Date();
+            const month = now.toLocaleString('default', {
+                month: 'long'
+            });
+            showV3Notice('Promotion Already Claimed', `You have already received your ${month} promotion coupon!`, 'OK');
+            @endif
+            @else
+            showV3Notice('10% Off Your First Order', 'Please Login or Sign Up to receive your 10% discount coupon!', 'Login / Sign Up', function() {
+                var loginEl = document.getElementById('login-form');
+                if (loginEl) {
+                    if (window.bootstrap && bootstrap.Modal) {
+                        var lInst = (bootstrap.Modal.getInstance && bootstrap.Modal.getInstance(loginEl)) || new bootstrap.Modal(loginEl);
+                        lInst.show();
+                    } else if (typeof $ !== 'undefined' && $(loginEl).modal) {
+                        $(loginEl).modal('show');
                     }
-                });
+                }
+            });
             @endauth
         }
     </script>
@@ -4066,55 +4110,55 @@
     </div>
 
     @auth
-        @if(auth()->user()->is_august_coupon != 1)
-            <div id="augustPromotionPopup" class="modal fade" tabindex="-1" aria-hidden="true" style="z-index: 9999999 !important;">
-                <div class="modal-dialog modal-dialog-centered" style="max-width: 900px;">
-                    <div class="modal-content" style="border-radius: 16px; border: 1px solid #E2E6E1; overflow: hidden; box-shadow: 0 24px 54px rgba(48, 54, 50, 0.24);">
-                        <div class="modal-header" style="background: var(--eucalyptus); color: #FFFFFF; border-bottom: 3px solid var(--dusty-pink); padding: 14px 22px;">
-                            <h5 class="modal-title mb-0" style="font-family: 'Marcellus', Georgia, serif; font-size: 20px; color: #FFFFFF;">
-                                <i class="fa-solid fa-gift me-2" style="color: var(--dusty-pink);"></i>{{ date('M Y') }} Special Promotion
-                            </h5>
-                            <button type="button" class="btn-close btn-close-white close-august-popup" data-bs-dismiss="modal" aria-label="Close"></button>
+    @if(auth()->user()->is_august_coupon != 1)
+    <div id="augustPromotionPopup" class="modal fade" tabindex="-1" aria-hidden="true" style="z-index: 9999999 !important;">
+        <div class="modal-dialog modal-dialog-centered" style="max-width: 900px;">
+            <div class="modal-content" style="border-radius: 16px; border: 1px solid #E2E6E1; overflow: hidden; box-shadow: 0 24px 54px rgba(48, 54, 50, 0.24);">
+                <div class="modal-header" style="background: var(--eucalyptus); color: #FFFFFF; border-bottom: 3px solid var(--dusty-pink); padding: 14px 22px;">
+                    <h5 class="modal-title mb-0" style="font-family: 'Marcellus', Georgia, serif; font-size: 20px; color: #FFFFFF;">
+                        <i class="fa-solid fa-gift me-2" style="color: var(--dusty-pink);"></i>{{ date('M Y') }} Special Promotion
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white close-august-popup" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" style="padding: 0; background: #FFFFFF;">
+                    <div class="row g-0 align-items-stretch">
+                        <div class="col-md-6 d-flex align-items-center justify-content-center" style="background: var(--warm-ivory); padding: 12px; border-right: 1px solid #ECEAE4;">
+                            <img src="{{ asset('august-new-order.jpg') }}" alt="Special Promotion" style="width: 100%; max-height: min(465px, 68vh); object-fit: contain; border-radius: 10px; box-shadow: 0 8px 20px rgba(48, 54, 50, 0.12);">
                         </div>
-                        <div class="modal-body" style="padding: 0; background: #FFFFFF;">
-                            <div class="row g-0 align-items-stretch">
-                                <div class="col-md-6 d-flex align-items-center justify-content-center" style="background: var(--warm-ivory); padding: 12px; border-right: 1px solid #ECEAE4;">
-                                    <img src="{{ asset('august-new-order.jpg') }}" alt="Special Promotion" style="width: 100%; max-height: min(465px, 68vh); object-fit: contain; border-radius: 10px; box-shadow: 0 8px 20px rgba(48, 54, 50, 0.12);">
+                        <div class="col-md-6 d-flex flex-column justify-content-center" style="padding: 26px 28px;">
+                            <span style="display: inline-block; align-self: flex-start; background: #FAF2F4; color: #87374D; font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;">
+                                10% OFF First Order
+                            </span>
+                            <h4 style="font-family: 'Marcellus', Georgia, serif; color: #292725; margin: 0 0 8px; font-size: 23px; line-height: 1.2;">Welcome to Shadows!</h4>
+                            <p style="color: #55605A; margin-bottom: 16px; font-size: 14px; line-height: 1.55;">
+                                Enter your email address below and we'll send your exclusive 10% discount coupon code instantly.
+                            </p>
+                            <form id="augustPromotionForm">
+                                <div class="form-group mb-3">
+                                    <input type="email" class="form-control" id="promotionEmail" placeholder="Enter your email address" required style="padding: 10px 12px; border-radius: 6px; border: 1px solid #D3D8D3; font-size: 14px; color: #303632;">
                                 </div>
-                                <div class="col-md-6 d-flex flex-column justify-content-center" style="padding: 26px 28px;">
-                                    <span style="display: inline-block; align-self: flex-start; background: #FAF2F4; color: #87374D; font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;">
-                                        10% OFF First Order
-                                    </span>
-                                    <h4 style="font-family: 'Marcellus', Georgia, serif; color: #292725; margin: 0 0 8px; font-size: 23px; line-height: 1.2;">Welcome to Shadows!</h4>
-                                    <p style="color: #55605A; margin-bottom: 16px; font-size: 14px; line-height: 1.55;">
-                                        Enter your email address below and we'll send your exclusive 10% discount coupon code instantly.
-                                    </p>
-                                    <form id="augustPromotionForm">
-                                        <div class="form-group mb-3">
-                                            <input type="email" class="form-control" id="promotionEmail" placeholder="Enter your email address" required style="padding: 10px 12px; border-radius: 6px; border: 1px solid #D3D8D3; font-size: 14px; color: #303632;">
-                                        </div>
-                                        <button type="submit" class="btn w-100" style="background: var(--eucalyptus); border: none; padding: 11px 20px; border-radius: 6px; font-weight: 600; color: #FFFFFF; font-size: 14px;">
-                                            <i class="fa-solid fa-paper-plane me-1"></i> Send Me My Coupon
-                                        </button>
-                                    </form>
-                                    <div id="successMessage" style="display: none; background: #E3EAE4; color: #1F4A37; padding: 10px 12px; border-radius: 6px; margin-top: 14px; font-size: 13.5px;">
-                                        <i class="fa-solid fa-circle-check me-1"></i>
-                                        <strong>Success!</strong> Your coupon code has been sent to your email.
-                                    </div>
-                                    <div id="errorMessage" style="display: none; background: #FAF2F4; color: #87374D; padding: 10px 12px; border-radius: 6px; margin-top: 14px; font-size: 13.5px;">
-                                        <i class="fa-solid fa-circle-exclamation me-1"></i>
-                                        <strong>Error!</strong> <span id="errorText"></span>
-                                    </div>
-                                    <p class="mb-0 mt-3" style="color: #7A827C; font-size: 12px;">
-                                        <i class="fa-solid fa-circle-info me-1"></i> Valid for first-time customers only.
-                                    </p>
-                                </div>
+                                <button type="submit" class="btn w-100" style="background: var(--eucalyptus); border: none; padding: 11px 20px; border-radius: 6px; font-weight: 600; color: #FFFFFF; font-size: 14px;">
+                                    <i class="fa-solid fa-paper-plane me-1"></i> Send Me My Coupon
+                                </button>
+                            </form>
+                            <div id="successMessage" style="display: none; background: #E3EAE4; color: #1F4A37; padding: 10px 12px; border-radius: 6px; margin-top: 14px; font-size: 13.5px;">
+                                <i class="fa-solid fa-circle-check me-1"></i>
+                                <strong>Success!</strong> Your coupon code has been sent to your email.
                             </div>
+                            <div id="errorMessage" style="display: none; background: #FAF2F4; color: #87374D; padding: 10px 12px; border-radius: 6px; margin-top: 14px; font-size: 13.5px;">
+                                <i class="fa-solid fa-circle-exclamation me-1"></i>
+                                <strong>Error!</strong> <span id="errorText"></span>
+                            </div>
+                            <p class="mb-0 mt-3" style="color: #7A827C; font-size: 12px;">
+                                <i class="fa-solid fa-circle-info me-1"></i> Valid for first-time customers only.
+                            </p>
                         </div>
                     </div>
                 </div>
             </div>
-        @endif
+        </div>
+    </div>
+    @endif
     @endauth
 </body>
 
