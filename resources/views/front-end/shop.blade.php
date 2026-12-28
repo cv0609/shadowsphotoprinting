@@ -12,6 +12,14 @@
                     padding: 40px 0 36px !important;
                 }
 
+                section.instructions > .container,
+                section.kad_product_wrapper > .container {
+                    width: 100% !important;
+                    max-width: 1600px !important;
+                    margin: 0 auto !important;
+                    padding: 0 clamp(24px, 5vw, 96px) !important;
+                }
+
                 .shop-v3-header {
                     margin-bottom: 28px;
                     padding-bottom: 18px;
@@ -291,6 +299,11 @@
                 }
 
                 @media (max-width: 767px) {
+                    section.instructions > .container,
+                    section.kad_product_wrapper > .container {
+                        padding: 0 18px !important;
+                    }
+
                     section.instructions {
                         padding: 28px 0 24px !important;
                     }
