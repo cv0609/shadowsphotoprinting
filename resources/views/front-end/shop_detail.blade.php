@@ -1132,15 +1132,15 @@ $CartService = app(App\Services\CartService::class);
         // Use cart data that's already available on the page
         @php
         $cartItemsData = [];
-        if ($cart && $cart - > items) {
-            foreach($cart - > items as $item) {
+        if ($cart && $cart->items) {
+            foreach($cart->items as $item) {
                 $cartItemsData[] = [
-                    'product_id' => $item - > product_id,
-                    'quantity' => $item - > quantity,
-                    'is_package' => $item - > is_package ?? 0,
-                    'package_product_id' => $item - > package_product_id ?? null,
-                    'category_id' => $item - > product - > category_id ?? null,
-                    'product_type' => $item - > product_type ?? null
+                    'product_id' => $item->product_id,
+                    'quantity' => $item->quantity,
+                    'is_package' => $item->is_package ?? 0,
+                    'package_product_id' => $item->package_product_id ?? null,
+                    'category_id' => $item->product->category_id ?? null,
+                    'product_type' => $item->product_type ?? null
                 ];
             }
         }
