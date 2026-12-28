@@ -997,37 +997,77 @@ $hasPhysicalItems = $cart && $cart->items && $cart->items->contains(function ($i
     <div class="container">
         <div class="coupon-inner">
 
-            @if(Session::has('success') || Session::has('error'))
             <div id="cart-toast-container" class="toast-container p-3">
                 <div id="cart_session_toast" class="toast align-items-center border-0 v3-cart-toast {{ Session::has('error') ? 'v3-cart-toast--error' : '' }}" role="alert" aria-live="assertive" aria-atomic="true">
                     <div class="d-flex">
-                        <div class="toast-body">
-                            {{ Session::get('success') ?? Session::get('error') }}
+                        <div class="toast-body" id="cart_session_toast_body">
+                            {{ Session::get('success') ?? Session::get('error') ?? '' }}
                         </div>
                         <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
                     </div>
                 </div>
             </div>
             <script>
-                document.addEventListener('DOMContentLoaded', function() {
-                    var toastContainer = document.getElementById('cart-toast-container');
-                    var toastEl = document.getElementById('cart_session_toast');
-                    if (toastContainer && document.body && toastContainer.parentNode !== document.body) {
-                        document.body.appendChild(toastContainer);
+                (function() {
+                    var toastHideTimer = null;
+
+                    window.showV3CartToast = function(message, isError) {
+                        if (!message) return;
+                        var toastContainer = document.getElementById('cart-toast-container');
+                        var toastEl = document.getElementById('cart_session_toast');
+                        var toastBody = document.getElementById('cart_session_toast_body');
+                        if (!toastEl || !toastBody) return;
+
+                        if (toastContainer && document.body && toastContainer.parentNode !== document.body) {
+                            document.body.appendChild(toastContainer);
+                        }
+
+                        toastBody.textContent = message;
+                        toastEl.classList.toggle('v3-cart-toast--error', !!isError);
+
+                        if (window.bootstrap && bootstrap.Toast) {
+                            var toast = bootstrap.Toast.getOrCreateInstance
+                                ? bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 4000 })
+                                : new bootstrap.Toast(toastEl, { delay: 4000 });
+                            toast.show();
+                        } else {
+                            toastEl.classList.add('show');
+                            if (toastHideTimer) clearTimeout(toastHideTimer);
+                            toastHideTimer = setTimeout(function() {
+                                toastEl.classList.remove('show');
+                            }, 4000);
+                        }
+                    };
+
+                    function initCartToast() {
+                        var serverMsg = @json(Session::get('success') ?? Session::get('error'));
+                        var serverIsError = @json(Session::has('error'));
+
+                        if (serverMsg) {
+                            try { sessionStorage.removeItem('v3_cart_toast'); } catch (e) {}
+                            window.showV3CartToast(serverMsg, serverIsError);
+                            return;
+                        }
+
+                        try {
+                            var stored = sessionStorage.getItem('v3_cart_toast');
+                            if (stored) {
+                                sessionStorage.removeItem('v3_cart_toast');
+                                var parsed = JSON.parse(stored);
+                                if (parsed && parsed.message) {
+                                    window.showV3CartToast(parsed.message, parsed.type === 'error');
+                                }
+                            }
+                        } catch (e) {}
                     }
-                    if (!toastEl) return;
-                    if (window.bootstrap && bootstrap.Toast) {
-                        var toast = new bootstrap.Toast(toastEl, { delay: 4000 });
-                        toast.show();
+
+                    if (document.readyState === 'loading') {
+                        document.addEventListener('DOMContentLoaded', initCartToast);
                     } else {
-                        toastEl.classList.add('show');
-                        setTimeout(function() {
-                            toastEl.classList.remove('show');
-                        }, 4000);
+                        initCartToast();
                     }
-                });
+                })();
             </script>
-            @endif
 
             <div class="coupon-wrapper d-none" id="qty-validation">
                 <p class="text-center"></p>
@@ -2165,6 +2205,12 @@ function checkPackageValidationForCart(callback){
                             $('#qty-validation p').text(data.message);
                             return false;
                         } else {
+                            try {
+                                sessionStorage.setItem('v3_cart_toast', JSON.stringify({
+                                    type: 'success',
+                                    message: data.message || 'Cart updated successfully.'
+                                }));
+                            } catch (e) {}
                             location.reload();
                         }
                     });
@@ -2222,6 +2268,12 @@ function checkPackageValidationForCart(callback){
                             $('#qty-validation p').text(data.message);
                             return false;
                         } else {
+                            try {
+                                sessionStorage.setItem('v3_cart_toast', JSON.stringify({
+                                    type: 'success',
+                                    message: (data && data.message) || 'Cart is cleared.'
+                                }));
+                            } catch (e) {}
                             location.reload();
                         }
                     });
