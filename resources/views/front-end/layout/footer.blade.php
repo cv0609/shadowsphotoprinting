@@ -1,7 +1,7 @@
 <style>
     .container-v3 {
         width: 100%;
-        max-width: 100%;
+        max-width: 1600px;
         margin: 0 auto;
         padding: 0 clamp(24px, 5vw, 96px);
     }
@@ -334,17 +334,173 @@
 
 <!-- Login / Register Modal -->
 <style>
+    #login-form .modal-dialog {
+        max-width: 820px !important;
+        width: 94% !important;
+        margin: 1rem auto !important;
+    }
+    #login-form .modal-content {
+        border-radius: 16px !important;
+        border: 1px solid #E4DEC9 !important;
+        box-shadow: 0 24px 60px rgba(20, 26, 22, 0.32) !important;
+        padding: 0 !important;
+        background: #FAF7F0 !important;
+        color: #303632 !important;
+        font-family: 'Figtree', 'DM Sans', sans-serif !important;
+        overflow: hidden !important;
+    }
     #login-form .modal-header {
+        border-bottom: 3px solid #E1B1BA !important;
+        padding: 14px 22px !important;
+        background: #506B5B !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
         position: relative;
         z-index: 10;
     }
+    #login-form .v3-login-modal-title {
+        margin: 0 !important;
+        font-family: 'Marcellus', Georgia, serif !important;
+        font-size: 20px !important;
+        font-weight: 400 !important;
+        color: #FFFFFF !important;
+        letter-spacing: 0.01em;
+    }
     #login-form .btn-close {
-        width: 34px;
-        height: 34px;
-        padding: 0;
+        width: 32px !important;
+        height: 32px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border-radius: 50% !important;
+        background-color: rgba(255, 255, 255, 0.16) !important;
+        filter: invert(1) grayscale(100%) brightness(200%) !important;
+        opacity: 0.92 !important;
         cursor: pointer;
         position: relative;
         z-index: 11;
+        transition: background-color 0.2s ease, opacity 0.2s ease;
+    }
+    #login-form .btn-close:hover {
+        background-color: rgba(255, 255, 255, 0.28) !important;
+        opacity: 1 !important;
+    }
+    #login-form .woocommerce-notices-wrapper {
+        padding: 24px 26px 26px !important;
+        background: #FAF7F0 !important;
+    }
+    #login-form .customer_login {
+        background: #FFFFFF !important;
+        border: 1px solid #E4DEC9 !important;
+        border-radius: 12px !important;
+        padding: 22px 24px !important;
+        height: 100% !important;
+        box-shadow: 0 4px 14px rgba(48, 54, 50, 0.04) !important;
+    }
+    #login-form .customer_login h2 {
+        font-family: 'Marcellus', Georgia, serif !important;
+        font-size: 25px !important;
+        font-weight: 400 !important;
+        color: #292725 !important;
+        margin: 0 0 16px !important;
+        padding-bottom: 10px !important;
+        border-bottom: 1px solid #F0EBE0 !important;
+    }
+    #login-form .woocommerce-wrapper {
+        margin-bottom: 14px !important;
+    }
+    #login-form .woocommerce-wrapper label {
+        display: block !important;
+        font-family: 'Figtree', 'DM Sans', sans-serif !important;
+        font-size: 13.5px !important;
+        font-weight: 600 !important;
+        color: #303632 !important;
+        margin-bottom: 6px !important;
+    }
+    #login-form .woocommerce-wrapper input[type="text"],
+    #login-form .woocommerce-wrapper input[type="email"],
+    #login-form .woocommerce-wrapper input[type="password"] {
+        width: 100% !important;
+        padding: 10px 12px !important;
+        border: 1px solid #C8D2CB !important;
+        border-radius: 8px !important;
+        font-size: 14.5px !important;
+        color: #303632 !important;
+        background: #FFFFFF !important;
+        box-shadow: none !important;
+        transition: border-color 0.2s ease !important;
+    }
+    #login-form .woocommerce-wrapper input[type="text"]:focus,
+    #login-form .woocommerce-wrapper input[type="email"]:focus,
+    #login-form .woocommerce-wrapper input[type="password"]:focus {
+        outline: none !important;
+        border-color: #506B5B !important;
+    }
+    #login-form .woocommerce-wrapper input[type="checkbox"] {
+        accent-color: #506B5B !important;
+        width: auto !important;
+        margin-right: 6px !important;
+        vertical-align: middle !important;
+    }
+    #login-form .woocommerce-wrapper span {
+        color: #4F5852 !important;
+        font-size: 13.5px !important;
+    }
+    #login-form .v3-remember-row {
+        display: flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+    }
+    #login-form .v3-remember-row input[type="checkbox"] {
+        width: 16px !important;
+        height: 16px !important;
+        margin: 0 !important;
+        flex-shrink: 0 !important;
+    }
+    #login-form .v3-remember-row span {
+        display: inline-block !important;
+        width: auto !important;
+        margin: 0 !important;
+        line-height: 1.3 !important;
+    }
+    #login-form .login-btn {
+        width: 100% !important;
+        background-color: #526F60 !important;
+        color: #FFFFFF !important;
+        border: none !important;
+        border-radius: 8px !important;
+        padding: 11px 24px !important;
+        font-size: 14.5px !important;
+        font-weight: 600 !important;
+        cursor: pointer !important;
+        transition: background-color 0.2s ease !important;
+    }
+    #login-form .login-btn:hover {
+        background-color: #354D40 !important;
+    }
+    #login-form .lost_password {
+        margin: 6px 0 0 !important;
+    }
+    #login-form .lost_password a {
+        color: #506B5B !important;
+        font-size: 13.5px !important;
+        font-weight: 500 !important;
+        text-decoration: none !important;
+    }
+    #login-form .lost_password a:hover {
+        color: #87374D !important;
+        text-decoration: underline !important;
+    }
+    @media (max-width: 991px) {
+        #login-form .row {
+            row-gap: 16px;
+        }
+        #login-form .woocommerce-notices-wrapper {
+            padding: 18px 16px 20px !important;
+        }
+        #login-form .customer_login {
+            padding: 18px 18px !important;
+        }
     }
 </style>
 <div class="login-popup">
@@ -352,7 +508,8 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <button type="button" class="btn-close mfp-close" data-bs-dismiss="modal"></button>
+                    <h5 class="v3-login-modal-title">Welcome to Shadows</h5>
+                    <button type="button" class="btn-close mfp-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="woocommerce-notices-wrapper">
                     <div class="row">
@@ -376,7 +533,7 @@
                                         <div class="woocommerce-wrapper">
                                             <button type="button" id="login" class="login-btn">Login</button>
                                         </div>
-                                        <div class="woocommerce-wrapper">
+                                        <div class="woocommerce-wrapper v3-remember-row">
                                             <input type="checkbox">
                                             <span>Remember me</span>
                                         </div>

@@ -140,6 +140,12 @@ $CartCount = $cartModel::getCartCount();
         transform: scaleX(1);
     }
 
+    .v3-mob-icon,
+    .v3-mob-chevron,
+    .v3-mob-upload-icon {
+        display: none;
+    }
+
     /* My Account Dropdown */
     .v3-account-item {
         position: relative;
@@ -306,25 +312,29 @@ $CartCount = $cartModel::getCartCount();
     }
 
     .v3-header .v3-cart-badge,
-    .v3-header .kt-cart-total {
+    .v3-header span.kt-cart-total.v3-cart-badge {
         position: absolute !important;
-        top: 1px !important;
-        right: 0 !important;
+        top: -2px !important;
+        right: -5px !important;
         transform: none !important;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-width: 19px;
-        height: 19px;
-        padding: 0 5px;
-        border-radius: 999px;
-        background-color: var(--eucalyptus, #506B5B);
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: auto !important;
+        min-width: 20px !important;
+        height: 20px !important;
+        padding: 0 6px !important;
+        border-radius: 999px !important;
+        background-color: var(--eucalyptus, #506B5B) !important;
         color: var(--white, #FFFFFF) !important;
-        font-family: 'DM Sans', 'Figtree', sans-serif;
-        font-size: 11px;
-        font-weight: 700;
-        line-height: 1;
-        border: 2px solid var(--white, #FFFFFF);
+        font-family: 'DM Sans', 'Figtree', sans-serif !important;
+        font-size: 10.5px !important;
+        font-weight: 700 !important;
+        letter-spacing: -0.02em !important;
+        line-height: 1 !important;
+        white-space: nowrap !important;
+        box-sizing: border-box !important;
+        border: 2px solid var(--white, #FFFFFF) !important;
     }
 
     .v3-upload-btn {
@@ -455,12 +465,22 @@ $CartCount = $cartModel::getCartCount();
     }
 
     @media (max-width: 1024px) {
+        .v3-header.v3-menu-open {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            width: 100%;
+            z-index: 1060;
+        }
+
         .container-v3-header {
             padding: 0 24px;
         }
 
         .v3-header-inner {
             padding: 6px 0;
+            position: static;
         }
 
         .v3-logo-brand-img {
@@ -481,45 +501,115 @@ $CartCount = $cartModel::getCartCount();
             left: 0;
             right: 0;
             width: 100%;
-            max-height: calc(100dvh - var(--v3-header-bottom, 108px) - 10px);
-            overflow-y: auto;
-            overscroll-behavior: contain;
-            -webkit-overflow-scrolling: touch;
+            max-width: 100%;
+            max-height: calc(100dvh - var(--v3-header-bottom, 108px) - 8px);
+            overflow: hidden;
             z-index: 1055;
             background: var(--white);
             border-top: 1px solid #EAECE9;
             border-bottom: 2px solid var(--eucalyptus);
             border-radius: 0 0 12px 12px;
-            padding: 16px 24px 20px;
+            padding: 0;
             box-shadow: 0 18px 34px rgba(0, 0, 0, 0.14);
         }
 
         .v3-nav-wrap.open {
-            display: block;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
         }
 
         .v3-nav {
+            flex: 1 1 auto;
+            width: 100%;
+            min-height: 0;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
             flex-direction: column;
+            flex-wrap: nowrap;
             align-items: stretch;
-            gap: 4px;
+            justify-content: flex-start;
+            gap: 0;
+            padding: 10px 20px 10px;
+            margin: 0;
+        }
+
+        .v3-nav > li {
+            width: 100%;
+            border-bottom: 1px solid #EAECE9;
+        }
+
+        .v3-nav > li:last-child {
+            border-bottom: none;
         }
 
         .v3-nav-link {
             width: 100%;
-            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 4px;
             font-size: 15px;
+            font-weight: 500;
+            line-height: 1.35;
+        }
+
+        .v3-nav-link::after {
+            display: none;
+        }
+
+        .v3-desk-caret {
+            display: none !important;
+        }
+
+        .v3-mob-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+            color: var(--eucalyptus, #526F60);
+        }
+
+        .v3-mob-chevron {
+            display: inline-flex;
+            align-items: center;
+            margin-left: auto;
+            color: #6B746E;
+            font-size: 13px;
         }
 
         .v3-header-actions {
-            margin-top: 12px;
+            flex-shrink: 0;
+            position: sticky;
+            bottom: 0;
+            background: var(--white);
+            margin-top: 0;
+            padding: 12px 20px 14px;
+            border-top: 1px solid #EAECE9;
             width: 100%;
             gap: 14px;
+            align-items: center;
+        }
+
+        .v3-cart-icon-link {
+            padding-right: 14px;
+            border-right: 1px solid #EAECE9;
+        }
+
+        .v3-mob-upload-icon {
+            display: inline-flex;
+            align-items: center;
+            margin-right: 7px;
         }
 
         .v3-upload-btn {
             flex: 1;
             justify-content: center;
-            padding: 12px 20px;
+            padding: 10px 18px;
+            border-radius: 8px;
         }
 
         .v3-mega-back-wrap {
@@ -578,19 +668,46 @@ $CartCount = $cartModel::getCartCount();
 
             <div class="v3-nav-wrap" id="v3NavWrap">
                 <ul class="v3-nav">
-                    <li><a href="{{ url('shop') }}" class="v3-nav-link">Photo Prints</a></li>
-                    <li><a href="{{ url('get-a-quote') }}" class="v3-nav-link">Bulk Quotes</a></li>
-                    <li><a href="{{ url('/#camera-clubs') }}" class="v3-nav-link">Camera Clubs</a></li>
-                    <li><a href="{{ url('our-products/scrapbook-page-printing') }}" class="v3-nav-link">Scrapbook Printing</a></li>
+                    <li>
+                        <a href="{{ url('shop') }}" class="v3-nav-link">
+                            <span class="v3-mob-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-4.5-4.5L7 20"/></svg></span>
+                            <span>Photo Prints</span>
+                            <span class="v3-mob-chevron" aria-hidden="true"><i class="fa-solid fa-chevron-right"></i></span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url('get-a-quote') }}" class="v3-nav-link">
+                            <span class="v3-mob-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 4.5-9 4.5-9-4.5Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg></span>
+                            <span>Bulk Quotes</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url('/#camera-clubs') }}" class="v3-nav-link">
+                            <span class="v3-mob-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+                            <span>Camera Clubs</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url('our-products/scrapbook-page-printing') }}" class="v3-nav-link">
+                            <span class="v3-mob-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6s1.5-2 5-2 5 2 5 2v14s-1.5-1-5-1-5 1-5 1V6Z"/><path d="M12 6s1.5-2 5-2 5 2 5 2v14s-1.5-1-5-1-5 1-5 1V6Z"/></svg></span>
+                            <span>Scrapbook Printing</span>
+                        </a>
+                    </li>
                     <li>
                         <a href="javascript:void(0);" class="v3-nav-link" id="v3MenuToggle">
-                            Menu <i class="fa-solid fa-caret-down" style="font-size: 11px;"></i>
+                            <span class="v3-mob-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+                            <span>Menu</span>
+                            <i class="fa-solid fa-caret-down v3-desk-caret" style="font-size: 11px;"></i>
+                            <span class="v3-mob-chevron" aria-hidden="true"><i class="fa-solid fa-chevron-down"></i></span>
                         </a>
                     </li>
                     @if(Auth::check())
                     <li class="v3-account-item" id="v3AccountItem">
                         <a href="javascript:void(0);" class="v3-nav-link" id="v3AccountToggle">
-                            My Account <i class="fa-solid fa-caret-down" style="font-size: 11px;"></i>
+                            <span class="v3-mob-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+                            <span>My Account</span>
+                            <i class="fa-solid fa-caret-down v3-desk-caret" style="font-size: 11px;"></i>
+                            <span class="v3-mob-chevron" aria-hidden="true"><i class="fa-solid fa-chevron-down"></i></span>
                         </a>
                         <div class="v3-account-dropdown">
                             <div class="v3-account-user">
@@ -622,7 +739,12 @@ $CartCount = $cartModel::getCartCount();
                         </div>
                     </li>
                     @else
-                    <li><a href="javascript:void(0);" class="v3-nav-link" data-bs-toggle="modal" data-bs-target="#login-form">Login</a></li>
+                    <li>
+                        <a href="javascript:void(0);" class="v3-nav-link" data-bs-toggle="modal" data-bs-target="#login-form">
+                            <span class="v3-mob-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+                            <span>Login</span>
+                        </a>
+                    </li>
                     @endif
                 </ul>
 
@@ -633,6 +755,7 @@ $CartCount = $cartModel::getCartCount();
                     </a>
 
                     <a href="{{ route('design-your-prints') }}" class="v3-upload-btn">
+                        <span class="v3-mob-upload-icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.24"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/></svg></span>
                         Upload &amp; Order
                     </a>
                 </div>
@@ -716,10 +839,27 @@ $CartCount = $cartModel::getCartCount();
             document.documentElement.style.setProperty('--v3-header-bottom', Math.max(0, Math.round(rect.bottom)) + 'px');
         }
 
+        function updateToggleIcon(anyOpen) {
+            if (!mobileToggle) return;
+            if (anyOpen && window.innerWidth <= 1024) {
+                mobileToggle.innerHTML = '<i class="fa-solid fa-xmark" aria-hidden="true"></i>';
+                mobileToggle.setAttribute('aria-expanded', 'true');
+                mobileToggle.setAttribute('aria-label', 'Close menu');
+            } else {
+                mobileToggle.innerHTML = '<i class="fa-solid fa-bars" aria-hidden="true"></i> Menu';
+                mobileToggle.setAttribute('aria-expanded', 'false');
+                mobileToggle.setAttribute('aria-label', 'Open menu');
+            }
+        }
+
         function syncOverlay() {
-            if (!overlay) return;
             var anyOpen = (navWrap && navWrap.classList.contains('open')) ||
                 (megaMenu && megaMenu.classList.contains('open'));
+            updateToggleIcon(anyOpen);
+            if (header) {
+                header.classList.toggle('v3-menu-open', window.innerWidth <= 1024 && anyOpen);
+            }
+            if (!overlay) return;
             if (window.innerWidth <= 1024 && anyOpen) {
                 updateHeaderBottom();
                 overlay.classList.add('open');
@@ -732,6 +872,8 @@ $CartCount = $cartModel::getCartCount();
             if (navWrap) navWrap.classList.remove('open');
             if (megaMenu) megaMenu.classList.remove('open');
             if (overlay) overlay.classList.remove('open');
+            if (header) header.classList.remove('v3-menu-open');
+            updateToggleIcon(false);
         }
 
         if (megaBackBtn && megaMenu && navWrap) {
@@ -744,9 +886,15 @@ $CartCount = $cartModel::getCartCount();
 
         if (mobileToggle && navWrap) {
             mobileToggle.addEventListener('click', function() {
-                if (megaMenu) megaMenu.classList.remove('open');
-                navWrap.classList.toggle('open');
-                syncOverlay();
+                var isCurrentlyOpen = navWrap.classList.contains('open') ||
+                    (megaMenu && megaMenu.classList.contains('open'));
+                if (isCurrentlyOpen) {
+                    closeAllMenus();
+                } else {
+                    if (megaMenu) megaMenu.classList.remove('open');
+                    navWrap.classList.add('open');
+                    syncOverlay();
+                }
             });
         }
 

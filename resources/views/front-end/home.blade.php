@@ -152,6 +152,12 @@
             transform: scaleX(1);
         }
 
+        .v3-mob-icon,
+        .v3-mob-chevron,
+        .v3-mob-upload-icon {
+            display: none;
+        }
+
         /* My Account Dropdown */
         .v3-account-item {
             position: relative;
@@ -319,21 +325,24 @@
 
         .v3-cart-badge {
             position: absolute;
-            top: 1px;
-            right: 0;
+            top: -2px;
+            right: -5px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            min-width: 19px;
-            height: 19px;
-            padding: 0 5px;
+            min-width: 20px;
+            height: 20px;
+            padding: 0 6px;
             border-radius: 999px;
             background-color: var(--eucalyptus);
             color: var(--white);
             font-family: 'DM Sans', 'Figtree', sans-serif;
-            font-size: 11px;
+            font-size: 10.5px;
             font-weight: 700;
+            letter-spacing: -0.02em;
             line-height: 1;
+            white-space: nowrap;
+            box-sizing: border-box;
             border: 2px solid var(--white);
         }
 
@@ -1330,12 +1339,28 @@
             padding: 0 0 56px;
         }
 
+        .v3-scrap-img-wrap {
+            overflow: hidden;
+            border-radius: 6px;
+            box-shadow: 0 10px 26px rgba(48, 54, 50, 0.08);
+            transition: transform 0.28s ease, box-shadow 0.28s ease;
+        }
+
+        .v3-scrap-img-wrap:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 18px 38px rgba(48, 54, 50, 0.14);
+        }
+
         .v3-scrap-img {
             width: 100%;
             aspect-ratio: 558 / 418.5;
             object-fit: cover;
             display: block;
-            border-radius: 6px;
+            transition: transform 0.35s ease;
+        }
+
+        .v3-scrap-img-wrap:hover .v3-scrap-img {
+            transform: scale(1.03);
         }
 
         .v3-scrap-title {
@@ -2383,6 +2408,14 @@
 
         /* Tablet & Mobile Navigation (<= 1024px) */
         @media (max-width: 1024px) {
+            .v3-header.v3-menu-open {
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                width: 100%;
+                z-index: 1060;
+            }
 
             .container-v3-header,
             .container-v3 {
@@ -2391,6 +2424,7 @@
 
             .v3-header-inner {
                 padding: 6px 0;
+                position: static;
             }
 
             .v3-logo-brand-img {
@@ -2410,45 +2444,115 @@
                 left: 0;
                 right: 0;
                 width: 100%;
-                max-height: calc(100dvh - var(--v3-header-bottom, 108px) - 10px);
-                overflow-y: auto;
-                overscroll-behavior: contain;
-                -webkit-overflow-scrolling: touch;
+                max-width: 100%;
+                max-height: calc(100dvh - var(--v3-header-bottom, 108px) - 8px);
+                overflow: hidden;
                 z-index: 1055;
                 background: var(--white);
                 border-top: 1px solid #EAECE9;
                 border-bottom: 2px solid var(--eucalyptus);
                 border-radius: 0 0 12px 12px;
-                padding: 16px 24px 20px;
+                padding: 0;
                 box-shadow: 0 18px 34px rgba(0, 0, 0, 0.14);
             }
 
             .v3-nav-wrap.open {
-                display: block;
+                display: flex;
+                flex-direction: column;
+                align-items: stretch;
             }
 
             .v3-nav {
+                flex: 1 1 auto;
+                width: 100%;
+                min-height: 0;
+                overflow-y: auto;
+                overscroll-behavior: contain;
+                -webkit-overflow-scrolling: touch;
                 flex-direction: column;
+                flex-wrap: nowrap;
                 align-items: stretch;
-                gap: 4px;
+                justify-content: flex-start;
+                gap: 0;
+                padding: 10px 20px 10px;
+                margin: 0;
+            }
+
+            .v3-nav > li {
+                width: 100%;
+                border-bottom: 1px solid #EAECE9;
+            }
+
+            .v3-nav > li:last-child {
+                border-bottom: none;
             }
 
             .v3-nav-link {
                 width: 100%;
-                padding: 10px 12px;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                padding: 13px 4px;
                 font-size: 15px;
+                font-weight: 500;
+                line-height: 1.35;
+            }
+
+            .v3-nav-link::after {
+                display: none;
+            }
+
+            .v3-desk-caret {
+                display: none !important;
+            }
+
+            .v3-mob-icon {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                width: 20px;
+                height: 20px;
+                flex-shrink: 0;
+                color: var(--eucalyptus, #526F60);
+            }
+
+            .v3-mob-chevron {
+                display: inline-flex;
+                align-items: center;
+                margin-left: auto;
+                color: #6B746E;
+                font-size: 13px;
             }
 
             .v3-header-actions {
-                margin-top: 12px;
+                flex-shrink: 0;
+                position: sticky;
+                bottom: 0;
+                background: var(--white);
+                margin-top: 0;
+                padding: 12px 20px 14px;
+                border-top: 1px solid #EAECE9;
                 width: 100%;
                 gap: 14px;
+                align-items: center;
+            }
+
+            .v3-cart-icon-link {
+                padding-right: 14px;
+                border-right: 1px solid #EAECE9;
+            }
+
+            .v3-mob-upload-icon {
+                display: inline-flex;
+                align-items: center;
+                margin-right: 7px;
             }
 
             .v3-upload-btn {
                 flex: 1;
                 justify-content: center;
-                padding: 12px 20px;
+                padding: 10px 18px;
+                border-radius: 8px;
             }
 
             .v3-mega-back-wrap {
@@ -2677,19 +2781,46 @@
 
                 <div class="v3-nav-wrap" id="v3NavWrap">
                     <ul class="v3-nav">
-                        <li><a href="{{ url('shop') }}" class="v3-nav-link">Photo Prints</a></li>
-                        <li><a href="{{ url('get-a-quote') }}" class="v3-nav-link">Bulk Quotes</a></li>
-                        <li><a href="#camera-clubs" class="v3-nav-link">Camera Clubs</a></li>
-                        <li><a href="{{ url('shop') }}" class="v3-nav-link">Scrapbook Printing</a></li>
+                        <li>
+                            <a href="{{ url('shop') }}" class="v3-nav-link">
+                                <span class="v3-mob-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-4.5-4.5L7 20"/></svg></span>
+                                <span>Photo Prints</span>
+                                <span class="v3-mob-chevron" aria-hidden="true"><i class="fa-solid fa-chevron-right"></i></span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ url('get-a-quote') }}" class="v3-nav-link">
+                                <span class="v3-mob-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 4.5-9 4.5-9-4.5Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg></span>
+                                <span>Bulk Quotes</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#camera-clubs" class="v3-nav-link">
+                                <span class="v3-mob-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+                                <span>Camera Clubs</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ url('shop') }}" class="v3-nav-link">
+                                <span class="v3-mob-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6s1.5-2 5-2 5 2 5 2v14s-1.5-1-5-1-5 1-5 1V6Z"/><path d="M12 6s1.5-2 5-2 5 2 5 2v14s-1.5-1-5-1-5 1-5 1V6Z"/></svg></span>
+                                <span>Scrapbook Printing</span>
+                            </a>
+                        </li>
                         <li>
                             <a href="javascript:void(0);" class="v3-nav-link" id="v3MenuToggle">
-                                Menu <i class="fa-solid fa-caret-down" style="font-size: 11px;"></i>
+                                <span class="v3-mob-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+                                <span>Menu</span>
+                                <i class="fa-solid fa-caret-down v3-desk-caret" style="font-size: 11px;"></i>
+                                <span class="v3-mob-chevron" aria-hidden="true"><i class="fa-solid fa-chevron-down"></i></span>
                             </a>
                         </li>
                         @auth
                         <li class="v3-account-item" id="v3AccountItem">
                             <a href="javascript:void(0);" class="v3-nav-link" id="v3AccountToggle">
-                                My Account <i class="fa-solid fa-caret-down" style="font-size: 11px;"></i>
+                                <span class="v3-mob-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+                                <span>My Account</span>
+                                <i class="fa-solid fa-caret-down v3-desk-caret" style="font-size: 11px;"></i>
+                                <span class="v3-mob-chevron" aria-hidden="true"><i class="fa-solid fa-chevron-down"></i></span>
                             </a>
                             <div class="v3-account-dropdown">
                                 <div class="v3-account-user">
@@ -2721,7 +2852,12 @@
                             </div>
                         </li>
                         @else
-                        <li><a href="javascript:void(0);" class="v3-nav-link" data-bs-toggle="modal" data-bs-target="#login-form">Login</a></li>
+                        <li>
+                            <a href="javascript:void(0);" class="v3-nav-link" data-bs-toggle="modal" data-bs-target="#login-form">
+                                <span class="v3-mob-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+                                <span>Login</span>
+                            </a>
+                        </li>
                         @endauth
                     </ul>
 
@@ -2735,6 +2871,7 @@
                         </a>
 
                         <a href="{{ route('design-your-prints') }}" class="v3-upload-btn">
+                            <span class="v3-mob-upload-icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.24"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/></svg></span>
                             Upload &amp; Order
                         </a>
                     </div>
@@ -3151,7 +3288,9 @@
         <div class="container-v3">
             <div class="row align-items-center g-4 g-lg-5">
                 <div class="col-lg-6">
-                    <img src="{{ asset('assets/images/scrapbook-prints-v3.jpg') }}" alt="Digital Scrapbook Printing" class="v3-scrap-img" loading="lazy">
+                    <div class="v3-scrap-img-wrap">
+                        <img src="{{ asset('assets/images/scrapbook-prints-v3.jpg') }}?v=2" alt="Digital Scrapbook Printing" class="v3-scrap-img" loading="lazy">
+                    </div>
                 </div>
                 <div class="col-lg-6">
                     <h2 class="v3-scrap-title">Scrapbook Printing</h2>
@@ -3439,10 +3578,27 @@
                 document.documentElement.style.setProperty('--v3-header-bottom', Math.max(0, Math.round(rect.bottom)) + 'px');
             }
 
+            function updateToggleIcon(anyOpen) {
+                if (!mobileToggle) return;
+                if (anyOpen && window.innerWidth <= 1024) {
+                    mobileToggle.innerHTML = '<i class="fa-solid fa-xmark" aria-hidden="true"></i>';
+                    mobileToggle.setAttribute('aria-expanded', 'true');
+                    mobileToggle.setAttribute('aria-label', 'Close menu');
+                } else {
+                    mobileToggle.innerHTML = '<i class="fa-solid fa-bars" aria-hidden="true"></i> Menu';
+                    mobileToggle.setAttribute('aria-expanded', 'false');
+                    mobileToggle.setAttribute('aria-label', 'Open menu');
+                }
+            }
+
             function syncOverlay() {
-                if (!overlay) return;
                 var anyOpen = (navWrap && navWrap.classList.contains('open')) ||
                     (megaMenu && megaMenu.classList.contains('open'));
+                updateToggleIcon(anyOpen);
+                if (header) {
+                    header.classList.toggle('v3-menu-open', window.innerWidth <= 1024 && anyOpen);
+                }
+                if (!overlay) return;
                 if (window.innerWidth <= 1024 && anyOpen) {
                     updateHeaderBottom();
                     overlay.classList.add('open');
@@ -3455,6 +3611,8 @@
                 if (navWrap) navWrap.classList.remove('open');
                 if (megaMenu) megaMenu.classList.remove('open');
                 if (overlay) overlay.classList.remove('open');
+                if (header) header.classList.remove('v3-menu-open');
+                updateToggleIcon(false);
             }
 
             if (megaBackBtn && megaMenu && navWrap) {
@@ -3467,9 +3625,15 @@
 
             if (mobileToggle && navWrap) {
                 mobileToggle.addEventListener('click', function() {
-                    if (megaMenu) megaMenu.classList.remove('open');
-                    navWrap.classList.toggle('open');
-                    syncOverlay();
+                    var isCurrentlyOpen = navWrap.classList.contains('open') ||
+                        (megaMenu && megaMenu.classList.contains('open'));
+                    if (isCurrentlyOpen) {
+                        closeAllMenus();
+                    } else {
+                        if (megaMenu) megaMenu.classList.remove('open');
+                        navWrap.classList.add('open');
+                        syncOverlay();
+                    }
                 });
             }
 
@@ -3680,32 +3844,51 @@
 
     <style>
         #login-form .modal-dialog {
-            max-width: 760px;
+            max-width: 820px !important;
+            width: 94% !important;
+            margin: 1rem auto !important;
         }
 
         #login-form .modal-content {
-            border-radius: 14px;
-            border: 1px solid #E2E6E1;
-            box-shadow: 0 24px 54px rgba(48, 54, 50, 0.22);
-            padding: 20px 26px 28px;
-            background: var(--white);
+            border-radius: 16px !important;
+            border: 1px solid #E4DEC9 !important;
+            box-shadow: 0 24px 60px rgba(20, 26, 22, 0.32) !important;
+            padding: 0 !important;
+            background: #FAF7F0 !important;
+            color: #303632 !important;
+            font-family: 'Figtree', 'DM Sans', sans-serif !important;
+            overflow: hidden !important;
         }
 
         #login-form .modal-header {
-            border-bottom: none;
-            padding: 0 0 8px;
-            justify-content: flex-end;
+            border-bottom: 3px solid #E1B1BA !important;
+            padding: 14px 22px !important;
+            background: #506B5B !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
             position: relative;
             z-index: 10;
         }
 
+        #login-form .v3-login-modal-title {
+            margin: 0 !important;
+            font-family: 'Marcellus', Georgia, serif !important;
+            font-size: 20px !important;
+            font-weight: 400 !important;
+            color: #FFFFFF !important;
+            letter-spacing: 0.01em;
+        }
+
         #login-form .btn-close {
-            width: 34px;
-            height: 34px;
-            padding: 0;
-            border-radius: 50%;
-            background-color: #FAF7F0;
-            opacity: 0.9;
+            width: 32px !important;
+            height: 32px !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            border-radius: 50% !important;
+            background-color: rgba(255, 255, 255, 0.16) !important;
+            filter: invert(1) grayscale(100%) brightness(200%) !important;
+            opacity: 0.92 !important;
             cursor: pointer;
             position: relative;
             z-index: 11;
@@ -3713,77 +3896,146 @@
         }
 
         #login-form .btn-close:hover {
-            background-color: var(--pale-eucalyptus);
-            opacity: 1;
+            background-color: rgba(255, 255, 255, 0.28) !important;
+            opacity: 1 !important;
+        }
+
+        #login-form .woocommerce-notices-wrapper {
+            padding: 24px 26px 26px !important;
+            background: #FAF7F0 !important;
+        }
+
+        #login-form .customer_login {
+            background: #FFFFFF !important;
+            border: 1px solid #E4DEC9 !important;
+            border-radius: 12px !important;
+            padding: 22px 24px !important;
+            height: 100% !important;
+            box-shadow: 0 4px 14px rgba(48, 54, 50, 0.04) !important;
         }
 
         #login-form .customer_login h2 {
-            font-family: 'Marcellus', Georgia, serif;
-            font-size: 26px;
-            color: #292725;
-            margin: 0 0 14px;
+            font-family: 'Marcellus', Georgia, serif !important;
+            font-size: 25px !important;
+            font-weight: 400 !important;
+            color: #292725 !important;
+            margin: 0 0 16px !important;
+            padding-bottom: 10px !important;
+            border-bottom: 1px solid #F0EBE0 !important;
         }
 
         #login-form .woocommerce-wrapper {
-            margin-bottom: 14px;
+            margin-bottom: 14px !important;
         }
 
         #login-form .woocommerce-wrapper label {
-            display: block;
-            font-family: 'Figtree', 'DM Sans', sans-serif;
-            font-size: 13.5px;
-            font-weight: 600;
-            color: var(--charcoal);
-            margin-bottom: 5px;
+            display: block !important;
+            font-family: 'Figtree', 'DM Sans', sans-serif !important;
+            font-size: 13.5px !important;
+            font-weight: 600 !important;
+            color: #303632 !important;
+            margin-bottom: 6px !important;
         }
 
         #login-form .woocommerce-wrapper input[type="text"],
+        #login-form .woocommerce-wrapper input[type="email"],
         #login-form .woocommerce-wrapper input[type="password"] {
-            width: 100%;
-            padding: 10px 12px;
-            border: 1px solid #D3D8D3;
-            border-radius: 6px;
-            font-size: 14.5px;
-            color: var(--charcoal);
-            background: #FFFFFF;
+            width: 100% !important;
+            padding: 10px 12px !important;
+            border: 1px solid #C8D2CB !important;
+            border-radius: 8px !important;
+            font-size: 14.5px !important;
+            color: #303632 !important;
+            background: #FFFFFF !important;
+            box-shadow: none !important;
+            transition: border-color 0.2s ease !important;
         }
 
         #login-form .woocommerce-wrapper input[type="text"]:focus,
+        #login-form .woocommerce-wrapper input[type="email"]:focus,
         #login-form .woocommerce-wrapper input[type="password"]:focus {
-            outline: none;
-            border-color: var(--eucalyptus);
+            outline: none !important;
+            border-color: #506B5B !important;
+        }
+
+        #login-form .woocommerce-wrapper input[type="checkbox"] {
+            accent-color: #506B5B !important;
+            width: auto !important;
+            margin-right: 6px !important;
+            vertical-align: middle !important;
+        }
+
+        #login-form .woocommerce-wrapper span {
+            color: #4F5852 !important;
+            font-size: 13.5px !important;
+        }
+
+        #login-form .v3-remember-row {
+            display: flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+        }
+
+        #login-form .v3-remember-row input[type="checkbox"] {
+            width: 16px !important;
+            height: 16px !important;
+            margin: 0 !important;
+            flex-shrink: 0 !important;
+        }
+
+        #login-form .v3-remember-row label,
+        #login-form .v3-remember-row span {
+            display: inline-block !important;
+            width: auto !important;
+            margin: 0 !important;
+            font-weight: 400 !important;
+            color: #4F5852 !important;
+            font-size: 13.5px !important;
+            line-height: 1.3 !important;
         }
 
         #login-form .login-btn {
-            background-color: var(--eucalyptus);
-            color: var(--white);
-            border: none;
-            border-radius: 6px;
-            padding: 10px 24px;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background-color 0.2s ease;
+            width: 100% !important;
+            background-color: #526F60 !important;
+            color: #FFFFFF !important;
+            border: none !important;
+            border-radius: 8px !important;
+            padding: 11px 24px !important;
+            font-size: 14.5px !important;
+            font-weight: 600 !important;
+            cursor: pointer !important;
+            transition: background-color 0.2s ease !important;
         }
 
         #login-form .login-btn:hover {
-            background-color: var(--deep-eucalyptus);
+            background-color: #354D40 !important;
+        }
+
+        #login-form .lost_password {
+            margin: 6px 0 0 !important;
         }
 
         #login-form .lost_password a {
-            color: var(--eucalyptus);
-            font-size: 13.5px;
-            text-decoration: underline;
+            color: #506B5B !important;
+            font-size: 13.5px !important;
+            font-weight: 500 !important;
+            text-decoration: none !important;
         }
 
-        @media (min-width: 992px) {
-            #login-form .row>.col-lg-6:first-child {
-                border-right: 1px solid #ECEAE4;
-                padding-right: 26px;
-            }
+        #login-form .lost_password a:hover {
+            color: #87374D !important;
+            text-decoration: underline !important;
+        }
 
-            #login-form .row>.col-lg-6:last-child {
-                padding-left: 26px;
+        @media (max-width: 991px) {
+            #login-form .row {
+                row-gap: 16px;
+            }
+            #login-form .woocommerce-notices-wrapper {
+                padding: 18px 16px 20px !important;
+            }
+            #login-form .customer_login {
+                padding: 18px 18px !important;
             }
         }
     </style>
@@ -3794,6 +4046,7 @@
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header">
+                        <h5 class="v3-login-modal-title">Welcome to Shadows</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="woocommerce-notices-wrapper">
@@ -3818,9 +4071,9 @@
                                             <div class="woocommerce-wrapper">
                                                 <button type="button" id="login" class="login-btn">Login</button>
                                             </div>
-                                            <div class="woocommerce-wrapper">
+                                            <div class="woocommerce-wrapper v3-remember-row">
                                                 <input type="checkbox" id="v3RememberMe">
-                                                <label for="v3RememberMe" style="display:inline; font-weight:400;">Remember me</label>
+                                                <label for="v3RememberMe">Remember me</label>
                                             </div>
                                             <p class="woocommerce-LostPassword lost_password mb-0">
                                                 <a href="{{ route('forgot-password') }}">Lost your password?</a>

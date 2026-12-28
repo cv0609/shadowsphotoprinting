@@ -2,15 +2,528 @@
 @section('styles')
 <link rel="stylesheet" href="{{ asset('css/cart-shipping.css') }}?v=5">
 <style>
+:root {
+    --v3-eucalyptus: #506B5B;
+    --v3-deep-eucalyptus: #354D40;
+    --v3-warm-ivory: #FAF7F0;
+    --v3-pale-eucalyptus: #E3EAE4;
+    --v3-dusty-pink: #E1B1BA;
+    --v3-charcoal: #303632;
+    --v3-muted: #4F5852;
+}
+
+body,
+.main-page,
+section.coupon-main,
+.coupon-inner {
+    background-color: #FFFFFF !important;
+    color: var(--v3-charcoal) !important;
+    font-family: 'Figtree', 'DM Sans', sans-serif;
+}
+
+section.coupon-main > .container {
+    max-width: 1600px !important;
+    margin: 0 auto !important;
+    padding: 0 clamp(24px, 5vw, 96px) !important;
+}
+
+.coupon-inner {
+    padding: 32px 0 56px !important;
+}
+
+.coupon-wrapper {
+    background-color: var(--v3-pale-eucalyptus) !important;
+    border: 1px solid rgba(80, 107, 91, 0.35) !important;
+    border-radius: 10px !important;
+    color: #1F4A37 !important;
+}
+
+/* Headings */
+.cart-summary h2,
+.cart_totals h2 {
+    font-family: 'Marcellus', Georgia, serif !important;
+    font-size: clamp(26px, 2.2vw, 32px) !important;
+    font-weight: 400 !important;
+    color: #292725 !important;
+}
+
+/* Cart Table */
+.kt-woo-cart-form-wrap table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #FFFFFF !important;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.kt-woo-cart-form-wrap thead th {
+    color: #87374D !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border-bottom: 1px solid #E4DEC9 !important;
+    padding: 12px 10px !important;
+    background: var(--v3-warm-ivory) !important;
+}
+
+.kt-woo-cart-form-wrap tbody td {
+    color: var(--v3-charcoal) !important;
+    border-bottom: 1px solid #ECE7DC !important;
+    padding: 14px 10px !important;
+    vertical-align: middle !important;
+}
+
+.main-page .coupon-main .kt-woo-cart-form-wrap tbody td a,
+.main-page .coupon-main .kt-woo-cart-form-wrap tbody td.product-name a {
+    color: #292725 !important;
+    font-weight: 500 !important;
+}
+
+.main-page .coupon-main .kt-woo-cart-form-wrap .package-item-text {
+    color: #4F5852 !important;
+    font-weight: 500 !important;
+}
+
+.main-page .coupon-main .kt-woo-cart-form-wrap .package-info {
+    background: transparent !important;
+    color: #292725 !important;
+}
+
+.main-page .coupon-main .kt-woo-cart-form-wrap .package-name {
+    color: #87374D !important;
+}
+
+.main-page .coupon-main .kt-woo-cart-form-wrap .package-price {
+    color: var(--v3-deep-eucalyptus) !important;
+}
+
+.main-page .coupon-main .kt-woo-cart-form-wrap tr.package-separator td {
+    height: 34px !important;
+    background: #F7F6F0 !important;
+    border-top: none !important;
+    border-bottom: none !important;
+    position: relative !important;
+    padding: 0 16px !important;
+    vertical-align: middle !important;
+}
+
+.main-page .coupon-main .kt-woo-cart-form-wrap tr.package-separator td::before {
+    content: none !important;
+    display: none !important;
+}
+
+.v3-package-divider {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    height: 34px;
+    pointer-events: none;
+    user-select: none;
+}
+
+.v3-package-divider-line {
+    flex: 1;
+    height: 1px;
+    background-color: #DED7C8;
+}
+
+.v3-package-divider-label {
+    background-color: #526F60;
+    color: #FFFFFF;
+    font-family: 'Figtree', 'DM Sans', sans-serif;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.9px;
+    line-height: 1;
+    padding: 4px 10px;
+    border-radius: 12px;
+    white-space: nowrap;
+}
+
+.kt-woo-cart-form-wrap tbody td.product-thumbnail img {
+    border-radius: 8px !important;
+    border: 1px solid #E4DEC9 !important;
+    background: var(--v3-warm-ivory);
+}
+
+.main-page .coupon-main .kt-woo-cart-form-wrap tbody td.product-remove a,
+.kt-woo-cart-form-wrap .product-remove a.remove {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 26px !important;
+    height: 26px !important;
+    border-radius: 6px !important;
+    border: 1px solid #D8CFC0 !important;
+    background: var(--v3-warm-ivory) !important;
+    color: #87374D !important;
+    font-size: 16px !important;
+    line-height: 1 !important;
+    text-decoration: none !important;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease !important;
+}
+
+.main-page .coupon-main .kt-woo-cart-form-wrap tbody td.product-remove a:hover,
+.kt-woo-cart-form-wrap .product-remove a.remove:hover {
+    background: #87374D !important;
+    border-color: #87374D !important;
+    color: #FFFFFF !important;
+}
+
+.kt-woo-cart-form-wrap .quantity input.qty,
+.kt-woo-cart-form-wrap input[type="number"] {
+    background-color: #FFFFFF !important;
+    color: var(--v3-charcoal) !important;
+    border: 1px solid #C8D2CB !important;
+    border-radius: 6px !important;
+    padding: 6px 10px !important;
+    font-weight: 600 !important;
+}
+
+.kt-woo-cart-form-wrap .quantity input.qty:focus,
+.kt-woo-cart-form-wrap input[type="number"]:focus,
+#coupon_code:focus,
+#gift_card_code:focus {
+    border-color: var(--v3-eucalyptus) !important;
+    box-shadow: 0 0 0 3px rgba(80, 107, 91, 0.16) !important;
+    outline: none !important;
+}
+
+/* Promo & Gift Card Toggles */
+.toggle-discount-link {
+    color: var(--v3-deep-eucalyptus) !important;
+}
 .toggle-discount-link:hover {
-    color: #e5b95c !important;
+    color: #87374D !important;
 }
 .toggle-discount-link .toggle-chevron {
     transition: transform 0.2s ease;
 }
-.cart_totals .cart-discount th,
-.cart_totals .cart-discount td {
-    color: #FFC205 !important;
+
+#coupon_code,
+#gift_card_code {
+    background: #FFFFFF !important;
+    border: 1px solid #C8D2CB !important;
+    color: var(--v3-charcoal) !important;
+    border-radius: 6px !important;
+}
+
+/* Buttons */
+.button.satay3,
+#apply_coupon,
+#apply_gift_card,
+.wc-proceed-to-checkout .checkout-button {
+    background-color: var(--v3-eucalyptus) !important;
+    border: 1px solid var(--v3-eucalyptus) !important;
+    color: #FFFFFF !important;
+    border-radius: 6px !important;
+    font-weight: 600 !important;
+    transition: background-color 0.2s ease, border-color 0.2s ease !important;
+}
+
+.button.satay3:hover,
+#apply_coupon:hover,
+#apply_gift_card:hover,
+.wc-proceed-to-checkout .checkout-button:hover {
+    background-color: var(--v3-deep-eucalyptus) !important;
+    border-color: var(--v3-deep-eucalyptus) !important;
+    color: #FFFFFF !important;
+}
+
+#clear_cart_top,
+#clear_cart {
+    background-color: var(--v3-warm-ivory) !important;
+    border: 1px solid #C8D2CB !important;
+    color: var(--v3-charcoal) !important;
+}
+
+#clear_cart_top:hover,
+#clear_cart:hover {
+    background-color: #FAF2F4 !important;
+    border-color: #C94A4A !important;
+    color: #A83838 !important;
+}
+
+/* Right Order Summary Sidebar */
+.cart-collaterals {
+    background-color: #FAF7F0 !important;
+    border: 1px solid #E4DEC9 !important;
+    border-radius: 12px !important;
+    padding: 20px !important;
+    box-shadow: 0 10px 28px rgba(48, 54, 50, 0.06) !important;
+    color: var(--v3-charcoal) !important;
+}
+
+.cart-collaterals .cart_totals {
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+}
+
+.cart-collaterals .cart_totals h2 {
+    margin: 0 0 16px !important;
+    font-size: 26px !important;
+    line-height: 1.2 !important;
+}
+
+.main-page .coupon-main .coupon-inner .cart-collaterals table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    margin: 0 !important;
+}
+
+.main-page .coupon-main .coupon-inner .cart-collaterals table,
+.main-page .coupon-main .coupon-inner .cart-collaterals table tr,
+.main-page .coupon-main .coupon-inner .cart-collaterals table th,
+.main-page .coupon-main .coupon-inner .cart-collaterals table td,
+.main-page .coupon-main .coupon-inner .cart-collaterals p,
+.main-page .coupon-main .coupon-inner .cart-collaterals label,
+.main-page .coupon-main .coupon-inner .cart-collaterals span,
+.main-page .coupon-main .coupon-inner .cart-collaterals strong,
+.main-page .coupon-main .coupon-inner .cart-collaterals .test-total-label,
+.main-page .coupon-main .coupon-inner .cart-collaterals .test-total-amount,
+.main-page .coupon-main .coupon-inner .cart-collaterals .choose-prefered-option-heading {
+    background-color: transparent !important;
+    color: var(--v3-charcoal) !important;
+    border-color: #E4DEC9 !important;
+}
+
+.main-page .coupon-main .coupon-inner .cart-collaterals table th {
+    text-align: left !important;
+    font-weight: 500 !important;
+    font-size: 14.5px !important;
+    padding: 10px 0 !important;
+}
+
+.main-page .coupon-main .coupon-inner .cart-collaterals table td {
+    text-align: right !important;
+    font-weight: 600 !important;
+    font-size: 14.5px !important;
+    padding: 10px 0 !important;
+}
+
+.main-page .coupon-main .coupon-inner .cart-collaterals tr.cart-subtotal,
+.main-page .coupon-main .coupon-inner .cart-collaterals tr.shipping-cost-row,
+.main-page .coupon-main .coupon-inner .cart-collaterals tr.cart-discount {
+    border-bottom: 1px solid #E4DEC9 !important;
+}
+
+.main-page .coupon-main .coupon-inner .cart-collaterals .order-total {
+    border-top: 1px solid #D8CFC0 !important;
+}
+
+.main-page .coupon-main .coupon-inner .cart-collaterals .order-total th,
+.main-page .coupon-main .coupon-inner .cart-collaterals .order-total td,
+.main-page .coupon-main .coupon-inner .cart-collaterals .order-total strong,
+.main-page .coupon-main .coupon-inner .cart-collaterals .order-total span,
+.main-page .coupon-main .coupon-inner .cart-collaterals .order-total bdi {
+    color: #292725 !important;
+    font-size: 22px !important;
+    font-weight: 600 !important;
+    padding-top: 14px !important;
+    padding-bottom: 14px !important;
+}
+
+.main-page .coupon-main .coupon-inner .cart-collaterals .cart-discount th {
+    color: var(--v3-charcoal) !important;
+    font-weight: 500 !important;
+    padding: 11px 0 !important;
+    vertical-align: middle !important;
+}
+
+.main-page .coupon-main .coupon-inner .cart-collaterals .cart-discount td {
+    color: #2E5A44 !important;
+    font-weight: 600 !important;
+    padding: 11px 0 !important;
+    vertical-align: middle !important;
+}
+
+.main-page .coupon-main .coupon-inner .cart-collaterals .cart-discount td span {
+    color: #2E5A44 !important;
+}
+
+/* Shipping & Pickup Compact Selectable Cards */
+.main-page .coupon-main .coupon-inner .cart-collaterals .rad-btns-box {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 10px !important;
+    width: 100% !important;
+    margin: 6px 0 4px !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+}
+
+.main-page .coupon-main .coupon-inner .cart-collaterals .rad-btns {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    background: #FFFFFF !important;
+    border: 1.5px solid #D8CFC0 !important;
+    border-radius: 10px !important;
+    padding: 9px 12px !important;
+    cursor: pointer !important;
+    transition: background-color 0.2s ease, border-color 0.2s ease !important;
+}
+
+.main-page .coupon-main .coupon-inner .cart-collaterals .rad-btns:hover {
+    border-color: #526F60 !important;
+}
+
+.main-page .coupon-main .coupon-inner .cart-collaterals .rad-btns:has(input:checked) {
+    background: #E3EAE4 !important;
+    border-color: #526F60 !important;
+}
+
+.main-page .coupon-main .coupon-inner .cart-collaterals .rad-btns label {
+    margin: 0 !important;
+    cursor: pointer !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    flex: 1;
+    text-align: left !important;
+}
+
+/* Shipping Methods (Snail / Express) */
+.main-page .coupon-main .coupon-inner .cart-collaterals tr.shipping-section td {
+    text-align: left !important;
+    padding: 10px 0 12px !important;
+}
+
+.main-page .coupon-main .coupon-inner .cart-collaterals .shipping-options {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 6px 0 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+}
+
+.main-page .coupon-main .coupon-inner .cart-collaterals .shipping-option {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    padding: 8px 12px !important;
+    margin: 0 !important;
+    background: #FFFFFF !important;
+    border: 1.5px solid #E4DEC9 !important;
+    border-radius: 10px !important;
+    font-size: 13.5px !important;
+    cursor: pointer !important;
+    transition: background-color 0.2s ease, border-color 0.2s ease !important;
+}
+
+.main-page .coupon-main .coupon-inner .cart-collaterals .shipping-option:hover {
+    border-color: #526F60 !important;
+}
+
+.main-page .coupon-main .coupon-inner .cart-collaterals .shipping-option:has(input:checked) {
+    background: #E3EAE4 !important;
+    border-color: #526F60 !important;
+}
+
+.main-page .coupon-main .coupon-inner .cart-collaterals .choose-prefered-option-heading {
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    margin-bottom: 6px !important;
+    display: block !important;
+}
+
+.wc-proceed-to-checkout {
+    margin-top: 16px !important;
+}
+
+.wc-proceed-to-checkout .checkout-button {
+    width: 100% !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 13px 20px !important;
+    font-size: 15px !important;
+    font-weight: 600 !important;
+    border-radius: 10px !important;
+    background-color: #526F60 !important;
+    border-color: #526F60 !important;
+}
+
+.wc-proceed-to-checkout .checkout-button:hover {
+    background-color: #354D40 !important;
+    border-color: #354D40 !important;
+}
+
+.shopping_btn_cstm {
+    margin-top: 12px !important;
+}
+
+.shopping_btn_cstm a.shop_cont_button {
+    width: 100% !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 12px 20px !important;
+    font-size: 14.5px !important;
+    font-weight: 600 !important;
+    border-radius: 8px !important;
+    background-color: #FFFFFF !important;
+    color: var(--v3-deep-eucalyptus) !important;
+    border: 1.5px solid var(--v3-eucalyptus) !important;
+    text-decoration: none !important;
+    transition: background-color 0.2s ease, border-color 0.2s ease !important;
+}
+
+.shopping_btn_cstm a.shop_cont_button:hover {
+    background-color: var(--v3-pale-eucalyptus) !important;
+    border-color: var(--v3-deep-eucalyptus) !important;
+    color: var(--v3-deep-eucalyptus) !important;
+}
+
+/* V3 Cart Toast Notification (Top-Center / Mid) */
+#cart-toast-container {
+    position: fixed !important;
+    top: 116px !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+    transform: translateX(-50%) !important;
+    z-index: 999999 !important;
+    width: auto !important;
+    max-width: 92vw !important;
+}
+
+.v3-cart-toast {
+    background-color: var(--v3-deep-eucalyptus) !important;
+    color: #FFFFFF !important;
+    border: 1px solid var(--v3-eucalyptus) !important;
+    border-radius: 10px !important;
+    box-shadow: 0 12px 28px rgba(48, 54, 50, 0.24) !important;
+    font-family: 'Figtree', 'DM Sans', sans-serif !important;
+    min-width: 0 !important;
+    width: auto !important;
+    max-width: 92vw !important;
+}
+
+.v3-cart-toast--error {
+    background-color: #9B2C2C !important;
+    border-color: #742A2A !important;
+}
+
+.v3-cart-toast .toast-body {
+    color: #FFFFFF !important;
+    font-weight: 500 !important;
+    font-size: 14px !important;
+}
+
+.v3-cart-toast .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%) !important;
+    opacity: 0.9 !important;
 }
 .cart_totals .cart-discount td {
     white-space: nowrap !important;
@@ -34,6 +547,410 @@
     background-color: #ef4444 !important;
     color: #ffffff !important;
 }
+
+.cart_totals input[type="radio"] {
+    accent-color: var(--v3-eucalyptus) !important;
+}
+
+.cart_totals .shipping-option,
+.cart_totals .rad-btns-box {
+    background-color: #FFFFFF !important;
+    border-color: #E4DEC9 !important;
+    color: var(--v3-charcoal) !important;
+    border-radius: 8px !important;
+}
+
+.wc-proceed-to-checkout .checkout-button {
+    width: 100% !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 13px 20px !important;
+    font-size: 15px !important;
+    border-radius: 8px !important;
+}
+
+.v3-mob-label {
+    display: none;
+}
+
+@media (max-width: 767px) {
+    .v3-desk-label {
+        display: none;
+    }
+
+    .v3-mob-label {
+        display: inline;
+    }
+
+    section.coupon-main > .container {
+        padding: 0 14px !important;
+    }
+
+    .coupon-inner {
+        padding: 20px 0 36px !important;
+    }
+
+    .cart-summary h2,
+    .cart_totals h2 {
+        font-size: 24px !important;
+    }
+
+    .kt-woo-cart-form-wrap .col-lg-8 table {
+        display: block !important;
+        width: 100% !important;
+        background: transparent !important;
+        border-radius: 0 !important;
+        overflow: visible !important;
+    }
+
+    .kt-woo-cart-form-wrap .col-lg-8 table > thead {
+        display: none !important;
+    }
+
+    .kt-woo-cart-form-wrap .col-lg-8 table > tbody {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 12px !important;
+        width: 100% !important;
+    }
+
+    .kt-woo-cart-form-wrap .col-lg-8 table > tbody > tr[data-product-id] {
+        display: grid !important;
+        grid-template-columns: 64px minmax(0, 1fr) auto !important;
+        column-gap: 12px !important;
+        row-gap: 8px !important;
+        align-items: center !important;
+        background: #FFFFFF !important;
+        border: 1px solid #E4DEC9 !important;
+        border-radius: 12px !important;
+        padding: 12px !important;
+        width: 100% !important;
+    }
+
+    .kt-woo-cart-form-wrap .col-lg-8 table > tbody > tr[data-product-id] > td {
+        border-bottom: none !important;
+        padding: 0 !important;
+        min-width: 0 !important;
+    }
+
+    .kt-woo-cart-form-wrap .col-lg-8 table > tbody > tr[data-product-id] > td.product-thumbnail {
+        grid-row: 1 / 3;
+        grid-column: 1;
+        align-self: start;
+    }
+
+    .kt-woo-cart-form-wrap .col-lg-8 table > tbody > tr[data-product-id] > td.product-thumbnail img {
+        max-width: 64px !important;
+        max-height: 64px !important;
+        border-radius: 6px;
+        object-fit: cover;
+    }
+
+    .kt-woo-cart-form-wrap .col-lg-8 table > tbody > tr[data-product-id] > td.product-name {
+        grid-row: 1;
+        grid-column: 2;
+        font-size: 14px !important;
+        line-height: 1.35 !important;
+        word-break: break-word !important;
+        align-self: start;
+    }
+
+    .kt-woo-cart-form-wrap .col-lg-8 table > tbody > tr[data-product-id] > td.product-remove {
+        grid-row: 1;
+        grid-column: 3;
+        align-self: start;
+        justify-self: end;
+    }
+
+    .kt-woo-cart-form-wrap .col-lg-8 table > tbody > tr[data-product-id] > td.product-price {
+        display: block !important;
+        grid-row: 2;
+        grid-column: 2 / 4;
+        font-size: 13px !important;
+        color: var(--v3-muted) !important;
+        padding: 0 !important;
+    }
+
+    .kt-woo-cart-form-wrap .col-lg-8 table > tbody > tr[data-product-id] > td.product-price .package-info {
+        display: block !important;
+        margin: 2px 0 0 !important;
+    }
+
+    .kt-woo-cart-form-wrap .col-lg-8 table > tbody > tr[data-product-id] > td.product-price .package-name {
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        line-height: 1.3 !important;
+    }
+
+    .kt-woo-cart-form-wrap .col-lg-8 table > tbody > tr[data-product-id] > td.product-price .package-price {
+        font-size: 13.5px !important;
+        font-weight: 700 !important;
+        line-height: 1.3 !important;
+    }
+
+    .kt-woo-cart-form-wrap .col-lg-8 table > tbody > tr[data-product-id] > td.product-quantity {
+        grid-row: 3;
+        grid-column: 1 / 3;
+        display: flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+        width: 100% !important;
+        padding-top: 10px !important;
+        border-top: 1px solid #F0EBE0 !important;
+    }
+
+    .kt-woo-cart-form-wrap .col-lg-8 table > tbody > tr[data-product-id] > td.product-quantity::before {
+        content: "Qty:";
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--v3-muted);
+    }
+
+    .kt-woo-cart-form-wrap .col-lg-8 table > tbody > tr[data-product-id] > td.product-quantity input[type="number"] {
+        width: 46px !important;
+        height: 32px !important;
+        min-height: 0 !important;
+        padding: 3px 4px !important;
+        text-align: center !important;
+        border: 1px solid #C8D2CB !important;
+        border-radius: 6px !important;
+        font-size: 13.5px !important;
+        line-height: 1.2 !important;
+    }
+
+    .kt-woo-cart-form-wrap .col-lg-8 table > tbody > tr[data-product-id] > td.product-subtotal {
+        grid-row: 3;
+        grid-column: 3;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        width: 100% !important;
+        height: 100% !important;
+        text-align: right !important;
+        font-weight: 600 !important;
+        font-size: 14.5px !important;
+        color: var(--v3-deep-eucalyptus) !important;
+        padding-top: 10px !important;
+        border-top: 1px solid #F0EBE0 !important;
+        white-space: nowrap !important;
+    }
+
+    .kt-woo-cart-form-wrap .col-lg-8 table > tbody > tr.package-separator,
+    .kt-woo-cart-form-wrap .col-lg-8 table > tbody > tr.package-separator > td {
+        display: block !important;
+        width: 100% !important;
+        border-radius: 8px !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+    }
+
+    .kt-woo-cart-form-wrap .col-lg-8 table > tbody > tr.package-separator .v3-package-divider {
+        display: flex !important;
+        align-items: center !important;
+        gap: 10px !important;
+        width: 100% !important;
+    }
+
+    .kt-woo-cart-form-wrap .col-lg-8 table > tbody > tr.package-separator .v3-package-divider-line {
+        display: block !important;
+        flex: 1 1 auto !important;
+        height: 1px !important;
+        background-color: #DED7C8 !important;
+    }
+
+    .kt-woo-cart-form-wrap .col-lg-8 table > tbody > tr > td.actions,
+    .kt-woo-cart-form-wrap .col-lg-8 table > tbody > tr:last-child {
+        display: block !important;
+        width: 100% !important;
+        border-bottom: none !important;
+        padding: 4px 0 0 !important;
+    }
+
+    .kt-woo-cart-form-wrap .cart-action-buttons {
+        display: flex !important;
+        flex-direction: row !important;
+        gap: 10px !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        width: 100% !important;
+    }
+
+    .kt-woo-cart-form-wrap .cart-action-buttons .button {
+        flex: 1 1 0 !important;
+        width: auto !important;
+        height: auto !important;
+        min-height: 0 !important;
+        padding: 9px 14px !important;
+        font-size: 13.5px !important;
+        line-height: 1.3 !important;
+        text-align: center !important;
+        white-space: nowrap !important;
+    }
+
+    .kt-woo-cart-form-wrap .discount-input-group {
+        flex-direction: column !important;
+        align-items: stretch !important;
+    }
+
+    .kt-woo-cart-form-wrap .discount-input-group .input-text,
+    .kt-woo-cart-form-wrap .discount-input-group .button {
+        max-width: 100% !important;
+        width: 100% !important;
+    }
+
+    .cart-collaterals {
+        margin-top: 24px !important;
+        margin-bottom: 0 !important;
+        padding: 18px 14px !important;
+    }
+
+    .cart-collaterals table {
+        margin-bottom: 0 !important;
+    }
+
+    .coupon-inner {
+        padding: 16px 0 20px !important;
+    }
+
+    .v3-footer {
+        padding-bottom: 140px !important;
+    }
+
+    .v3-scroll-controls {
+        display: none !important;
+    }
+
+    #cart-toast-container {
+        top: 80px !important;
+        width: calc(100vw - 28px) !important;
+        max-width: 360px !important;
+        padding: 0 !important;
+    }
+
+    .v3-cart-toast {
+        width: 100% !important;
+    }
+
+    .v3-mobile-checkout-bar {
+        position: fixed !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        z-index: 1020 !important;
+        background: #FFFFFF !important;
+        border-top: 1px solid #E4DEC9 !important;
+        box-shadow: 0 -4px 16px rgba(48, 54, 50, 0.08) !important;
+        padding: 12px 14px calc(12px + env(safe-area-inset-bottom)) !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 12px !important;
+    }
+
+    .v3-mobile-checkout-bar .wc-proceed-to-checkout {
+        width: 100% !important;
+        margin: 0 !important;
+        order: 1 !important;
+    }
+
+    .v3-mobile-checkout-bar .shopping_btn_cstm {
+        width: 100% !important;
+        margin: 0 !important;
+        order: 2 !important;
+    }
+
+    .v3-mobile-checkout-bar .checkout-wait-msg {
+        text-align: center !important;
+        font-size: 11.5px !important;
+        margin: 6px 0 0 !important;
+    }
+
+    .wc-proceed-to-checkout .checkout-button {
+        width: 100% !important;
+        height: 44px !important;
+        min-height: 44px !important;
+        margin: 0 !important;
+        padding: 0 16px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        background-color: #526F60 !important;
+        border: 1.5px solid #526F60 !important;
+        color: #FFFFFF !important;
+        border-radius: 8px !important;
+        font-size: 14px !important;
+        font-weight: 600 !important;
+        line-height: 1.2 !important;
+        white-space: nowrap !important;
+        text-align: center !important;
+    }
+
+    .cart-collaterals .shop_cont_button {
+        width: 100% !important;
+        height: 44px !important;
+        min-height: 44px !important;
+        margin: 0 !important;
+        padding: 0 16px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        background-color: #FFFFFF !important;
+        border: 1.5px solid #C8D2CB !important;
+        color: #354D40 !important;
+        border-radius: 8px !important;
+        font-size: 14px !important;
+        font-weight: 600 !important;
+        line-height: 1.2 !important;
+        white-space: nowrap !important;
+        text-align: center !important;
+    }
+}
+
+@media (max-width: 991px) {
+    .cart-collaterals {
+        margin-top: 24px !important;
+    }
+
+    .main-page .coupon-main .coupon-inner .cart-collaterals .shipping-option {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 8px !important;
+        padding: 10px 12px !important;
+        text-align: left !important;
+    }
+
+    .main-page .coupon-main .coupon-inner .cart-collaterals .shipping-option-content {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        gap: 8px !important;
+        width: auto !important;
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+    }
+
+    .main-page .coupon-main .coupon-inner .cart-collaterals .shipping-option label {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 8px !important;
+        width: 100% !important;
+        margin: 0 !important;
+        text-align: left !important;
+    }
+
+    .main-page .coupon-main .coupon-inner .cart-collaterals .shipping-option .shipping-price,
+    .main-page .coupon-main .coupon-inner .cart-collaterals .shipping-option label .service-price {
+        align-self: center !important;
+        margin-top: 0 !important;
+        margin-left: auto !important;
+        white-space: nowrap !important;
+    }
+}
 </style>
 @endsection
 @section('content')
@@ -50,26 +967,26 @@ $hasPhysicalItems = $cart && $cart->items && $cart->items->contains(function ($i
 @endphp
 
 <!-- Package Restriction Modal -->
-<div class="modal fade" id="packageRestrictionModal" tabindex="-1" role="dialog" aria-labelledby="packageRestrictionModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg" role="document">
-        <div class="modal-content" style="border-radius: 0;">
-            <div class="modal-header" style="background-color: #f8f9fa; border-radius: 0;">
-                <h5 class="modal-title text-dark" id="packageRestrictionModalLabel">
-                    <i class="fas fa-exclamation-triangle text-danger"></i> Package Restriction Violation
+<div class="modal fade" id="packageRestrictionModal" tabindex="-1" role="dialog" aria-labelledby="packageRestrictionModalLabel" aria-hidden="true" style="z-index: 9999999;">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document" style="max-width: 600px;">
+        <div class="modal-content" style="border: 1px solid #E4DEC9; border-radius: 14px; overflow: hidden; background: #FAF7F0; box-shadow: 0 24px 60px rgba(20, 26, 22, 0.35); font-family: 'Figtree', 'DM Sans', sans-serif;">
+            <div class="modal-header" style="background: #506B5B; color: #FFFFFF; border-bottom: 3px solid #E1B1BA; padding: 14px 20px;">
+                <h5 class="modal-title" id="packageRestrictionModalLabel" style="margin: 0; color: #FFFFFF; font-family: 'Marcellus', Georgia, serif; font-size: 19px; font-weight: 400; display: flex; align-items: center; gap: 10px;">
+                    <i class="fas fa-exclamation-triangle" style="color: #E1B1BA;" aria-hidden="true"></i>
+                    <span>Package Restriction Violation</span>
                 </h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="color: #dc3545; font-size: 1.5rem;">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+                <button type="button" class="btn-close btn-close-white close" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <div class="modal-body" style="background-color: #ffffff; padding: 20px;">
-                <div class="alert alert-info" style="border-radius: 0; border-left: 4px solid #69794E;">
-                    <i class="fas fa-info-circle"></i> You cannot update these quantities because they exceed the package restrictions.
+            <div class="modal-body" style="background: #FAF7F0; padding: 20px 24px;">
+                <div style="background: #E3EAE4; color: #1F4A37; border: 1px solid rgba(80, 107, 91, 0.35); border-left: 4px solid #506B5B; border-radius: 8px; padding: 12px 14px; font-size: 14px; line-height: 1.5; display: flex; align-items: flex-start; gap: 10px;">
+                    <i class="fas fa-info-circle" style="color: #506B5B; margin-top: 3px;" aria-hidden="true"></i>
+                    <span>You cannot update these quantities because they exceed the package restrictions.</span>
                 </div>
-                <div id="restriction-message"></div>
+                <div id="restriction-message" style="margin-top: 14px; background: #FFFFFF; border: 1px solid #E4DEC9; border-radius: 10px; padding: 14px 16px; color: #303632; font-size: 14px; line-height: 1.55;"></div>
             </div>
-            <div class="modal-footer" style="background-color: #f8f9fa; border-radius: 0;">
-                <button type="button" class="btn btn-danger" data-dismiss="modal" style="border-radius: 0; padding: 8px 20px;">
-                    <i class="fas fa-times"></i> Close
+            <div class="modal-footer" style="background: #FFFFFF; border-top: 1px solid #ECE7DC; padding: 14px 22px;">
+                <button type="button" class="btn" data-dismiss="modal" data-bs-dismiss="modal" style="background: #506B5B; color: #FFFFFF; border: none; border-radius: 8px; padding: 9px 22px; font-size: 14px; font-weight: 600;">
+                    Close
                 </button>
             </div>
         </div>
@@ -80,16 +997,36 @@ $hasPhysicalItems = $cart && $cart->items && $cart->items->contains(function ($i
     <div class="container">
         <div class="coupon-inner">
 
-            @if(Session::has('success'))
-            <div class="coupon-wrapper">
-                <p class="text-center">{{Session::get('success')}}</p>
+            @if(Session::has('success') || Session::has('error'))
+            <div id="cart-toast-container" class="toast-container p-3">
+                <div id="cart_session_toast" class="toast align-items-center border-0 v3-cart-toast {{ Session::has('error') ? 'v3-cart-toast--error' : '' }}" role="alert" aria-live="assertive" aria-atomic="true">
+                    <div class="d-flex">
+                        <div class="toast-body">
+                            {{ Session::get('success') ?? Session::get('error') }}
+                        </div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                    </div>
+                </div>
             </div>
-            @endif
-
-            @if(Session::has('error'))
-            <div class="coupon-wrapper" style="border-color:#f59e0b;background:#fffbeb;">
-                <p class="text-center" style="color:#b45309;">{{ Session::get('error') }}</p>
-            </div>
+            <script>
+                document.addEventListener('DOMContentLoaded', function() {
+                    var toastContainer = document.getElementById('cart-toast-container');
+                    var toastEl = document.getElementById('cart_session_toast');
+                    if (toastContainer && document.body && toastContainer.parentNode !== document.body) {
+                        document.body.appendChild(toastContainer);
+                    }
+                    if (!toastEl) return;
+                    if (window.bootstrap && bootstrap.Toast) {
+                        var toast = new bootstrap.Toast(toastEl, { delay: 4000 });
+                        toast.show();
+                    } else {
+                        toastEl.classList.add('show');
+                        setTimeout(function() {
+                            toastEl.classList.remove('show');
+                        }, 4000);
+                    }
+                });
+            </script>
             @endif
 
             <div class="coupon-wrapper d-none" id="qty-validation">
@@ -170,7 +1107,13 @@ $hasPhysicalItems = $cart && $cart->items && $cart->items->contains(function ($i
                                     {{-- Package Separator --}}
                                     @if($show_package_separator)
                                         <tr class="package-separator">
-                                            <td colspan="6" style="height: 20px; background: #f8f9fa; border-top: 2px solid #e74c3c;"></td>
+                                            <td colspan="{{ $has_non_package_items ? 6 : 4 }}">
+                                                <div class="v3-package-divider">
+                                                    <span class="v3-package-divider-line"></span>
+                                                    <span class="v3-package-divider-label">PACKAGE {{ max(2, count($displayed_packages)) }}</span>
+                                                    <span class="v3-package-divider-line"></span>
+                                                </div>
+                                            </td>
                                         </tr>
                                     @endif
                                     
@@ -180,7 +1123,7 @@ $hasPhysicalItems = $cart && $cart->items && $cart->items->contains(function ($i
                                         @if($is_package == 1) class="package-item" @endif>
                                         <td class="product-remove">
                                             <a href="{{ route('remove-from-cart',['product_id'=>$item->id]) }}"
-                                                onclick="return confirm('Are you sure!')">×</a>
+                                                onclick="return v3ConfirmLink(event, this, 'Remove Item', 'Are you sure you want to remove this item from your cart?', 'Remove')">×</a>
                                         </td>
                                         <td class="product-thumbnail">
 
@@ -409,16 +1352,19 @@ $hasPhysicalItems = $cart && $cart->items && $cart->items->contains(function ($i
 
                                             <div class="cart-discounts-wrapper" style="margin: 20px 0 20px 0;">
                                                 <div class="discount-toggle-item" style="margin-bottom: 15px;">
-                                                    <a href="javascript:void(0)" class="toggle-discount-link" id="toggle-promo-btn" style="color: #b8cb8c; font-size: 14px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; cursor: pointer;">
-                                                        <i class="fas fa-tag"></i> <span>Have a promo code? Click here to enter</span> <i class="fas fa-chevron-down toggle-chevron" style="font-size: 11px; margin-left: 4px;"></i>
+                                                    <a href="javascript:void(0)" class="toggle-discount-link" id="toggle-promo-btn" style="color: #354D40; font-size: 14px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; cursor: pointer;">
+                                                        <i class="fas fa-tag"></i>
+                                                        <span class="v3-desk-label">Have a promo code? Click here to enter</span>
+                                                        <span class="v3-mob-label">Have a promo code?</span>
+                                                        <i class="fas fa-chevron-down toggle-chevron" style="font-size: 11px; margin-left: 4px;"></i>
                                                     </a>
                                                     <div id="promo-code-box" style="display: none; margin-top: 10px;">
                                                         <div class="discount-input-group" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-                                                            <input type="text" name="coupon_code" class="input-text" id="coupon_code" value="" placeholder="Coupon code" style="max-width: 220px; padding: 8px 12px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.25); color: #fff;">
-                                                            <button type="button" class="button" id="apply_coupon" style="background-color: #69794E; color: #fff; padding: 9px 18px; border: none; font-weight: 700; cursor: pointer;">Apply Coupon</button>
+                                                            <input type="text" name="coupon_code" class="input-text" id="coupon_code" value="" placeholder="Coupon code" style="max-width: 220px; padding: 8px 12px; background: #FFFFFF; border: 1px solid #C8D2CB; color: #303632;">
+                                                            <button type="button" class="button" id="apply_coupon" style="background-color: #506B5B; color: #fff; padding: 9px 18px; border: none; font-weight: 600; cursor: pointer;">Apply Coupon</button>
                                                         </div>
                                                         @if(Session::has('referral_code') && Session::has('coupon'))
-                                                            <small style="display: block; color: #b8cb8c; margin-top: 6px; font-size: 12px;">
+                                                            <small style="display: block; color: #4F5852; margin-top: 6px; font-size: 12px;">
                                                                 <i class="fas fa-info-circle"></i> Note: Promotional codes cannot be combined with an existing affiliate discount.
                                                             </small>
                                                         @endif
@@ -428,13 +1374,16 @@ $hasPhysicalItems = $cart && $cart->items && $cart->items->contains(function ($i
 
                                                 @if($hasPhysicalItems && !Session::has('gift_card'))
                                                 <div class="discount-toggle-item" style="margin-bottom: 15px;">
-                                                    <a href="javascript:void(0)" class="toggle-discount-link" id="toggle-giftcard-btn" style="color: #b8cb8c; font-size: 14px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; cursor: pointer;">
-                                                        <i class="fas fa-gift"></i> <span>Have an eGift Card / Gift Card? Click here to enter</span> <i class="fas fa-chevron-down toggle-chevron" style="font-size: 11px; margin-left: 4px;"></i>
+                                                    <a href="javascript:void(0)" class="toggle-discount-link" id="toggle-giftcard-btn" style="color: #354D40; font-size: 14px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; cursor: pointer;">
+                                                        <i class="fas fa-gift"></i>
+                                                        <span class="v3-desk-label">Have an eGift Card / Gift Card? Click here to enter</span>
+                                                        <span class="v3-mob-label">Have an eGift / Gift Card?</span>
+                                                        <i class="fas fa-chevron-down toggle-chevron" style="font-size: 11px; margin-left: 4px;"></i>
                                                     </a>
                                                     <div id="giftcard-code-box" style="display: none; margin-top: 10px;">
                                                         <div class="discount-input-group" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-                                                            <input type="text" name="gift_card_code" class="input-text" id="gift_card_code" value="" placeholder="Gift card code" style="max-width: 220px; padding: 8px 12px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.25); color: #fff;">
-                                                            <button type="button" class="button" id="apply_gift_card" style="background-color: #69794E; color: #fff; padding: 9px 18px; border: none; font-weight: 700; cursor: pointer;">Apply Gift Card</button>
+                                                            <input type="text" name="gift_card_code" class="input-text" id="gift_card_code" value="" placeholder="Gift card code" style="max-width: 220px; padding: 8px 12px; background: #FFFFFF; border: 1px solid #C8D2CB; color: #303632;">
+                                                            <button type="button" class="button" id="apply_gift_card" style="background-color: #506B5B; color: #fff; padding: 9px 18px; border: none; font-weight: 600; cursor: pointer;">Apply Gift Card</button>
                                                         </div>
                                                         <span class="text-danger giftcard-errors d-block mt-1" style="font-size: 13px;"></span>
                                                     </div>
@@ -442,7 +1391,7 @@ $hasPhysicalItems = $cart && $cart->items && $cart->items->contains(function ($i
                                                 @endif
                                             </div>
 
-                                            <div class="cart-action-buttons" style="margin-top: 25px; padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.12);">
+                                            <div class="cart-action-buttons" style="margin-top: 25px; padding-top: 15px; border-top: 1px solid #E4DEC9;">
                                                 <button type="button" class="button satay3" name="update_cart"
                                                     value="Update cart" id="update_cart">Update cart</button>
                                                 <button type="button" class="button satay3" name="clear_cart"
@@ -457,17 +1406,17 @@ $hasPhysicalItems = $cart && $cart->items && $cart->items->contains(function ($i
                         <div class="col-lg-4">
                             <div class="cart-collaterals">
                                 <div class="cart_totals ">
-                                    <h2>Cart totals</h2>
+                                    <h2>Order Summary</h2>
                                     @if($hasPhysicalItems)
-                                    <div style="display: flex; align-items: center; gap: 12px; margin: 0 0 18px; padding: 14px 16px; background: #f5f7fa; border: 1px solid #dbe3ea; border-radius: 8px;">
-                                        <span style="display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; flex: 0 0 38px; color: #69794E; background: #fff; border: 1px solid #dbe3ea; border-radius: 50%;">
+                                    <div style="display: flex; align-items: center; gap: 12px; margin: 0 0 16px; padding: 12px 14px; background: #FFFFFF; border: 1px solid #E4DEC9; border-radius: 10px;">
+                                        <span style="display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; flex: 0 0 36px; color: #526F60; background: #FAF7F0; border: 1px solid #E4DEC9; border-radius: 50%;">
                                             <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
                                         </span>
                                         <span style="min-width: 0; color: #555; line-height: 1.4;">
                                             <small style="display: block; color: #6c757d;">Shipping Destination</small>
                                             <strong style="display: block; color: #222;">{{ $cartCountry->name ?? 'Australia' }}</strong>
                                         </span>
-                                        <a href="{{ route('shop-detail') }}" style="margin-left: auto; color: #69794E; font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap;">
+                                        <a href="{{ route('shop-detail') }}" style="margin-left: auto; color: #526F60; font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap;">
                                             Change
                                         </a>
                                     </div>
@@ -483,7 +1432,7 @@ $hasPhysicalItems = $cart && $cart->items && $cart->items->contains(function ($i
                                         </tr>
                                         @if($hasPhysicalItems)
                                         <tr>
-                                            <td>
+                                            <td colspan="2" style="padding: 8px 0 !important;">
                                                 <div class="rad-btns-box">
                                                     @php
                                                         $order_type = 0;
@@ -493,11 +1442,11 @@ $hasPhysicalItems = $cart && $cart->items && $cart->items->contains(function ($i
                                                     @endphp
                                                     <div class="rad-btns">
                                                         <input type="radio" id="cart-shipping" name="order_type" class="orderType" value="0" @if($order_type == 0) checked @endif>
-                                                        <label for="c-shipping">Shipping</label>
+                                                        <label for="cart-shipping">Shipping</label>
                                                     </div>
                                                     <div class="rad-btns">
                                                        <input type="radio" id="cart-pickup" name="order_type" class="orderType" value="1" @if($order_type == 1) checked @endif>
-                                                        <label for="c-pickup">Pickup</label>
+                                                        <label for="cart-pickup">Pickup</label>
                                                     </div>
                                                 </div>
                                             </td>
@@ -538,13 +1487,13 @@ $hasPhysicalItems = $cart && $cart->items && $cart->items->contains(function ($i
 
                                         @if(Session::has('coupon'))
                                         <tr class="cart-discount coupon-eofy-discount">
-                                            <th style="color: #FFC205 !important; font-weight: 600; padding: 6px 0; vertical-align: middle;">
+                                            <th style="color: #354D40 !important; font-weight: 600; padding: 6px 0; vertical-align: middle;">
                                                 Coupon: {{ is_array($CartTotal['coupon_code'] ?? null) ? ($CartTotal['coupon_code']['code'] ?? '') : ($CartTotal['coupon_code'] ?? '') }} discount
                                             </th>
                                             <td data-title="Coupon discount" style="white-space: nowrap !important; text-align: right; vertical-align: middle; padding: 6px 0;">
-                                                <span style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; white-space: nowrap; color: #FFC205 !important; font-weight: 600;">
+                                                <span style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; white-space: nowrap; color: #354D40 !important; font-weight: 600;">
                                                     <span>-${{ number_format($CartTotal['coupon_discount'], 2) }}</span>
-                                                    <a class="reset-coupon" href="{{ route('reset-coupon') }}" onclick="return confirm('Are you sure you want to remove this discount?')" title="Remove Discount" style="margin: 0; display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; font-size: 11px; line-height: 1; color: #ef4444; border: 1px solid #ef4444; border-radius: 50%; text-decoration: none;">×</a>
+                                                    <a class="reset-coupon" href="{{ route('reset-coupon') }}" onclick="return v3ConfirmLink(event, this, 'Remove Discount', 'Are you sure you want to remove this discount?', 'Remove')" title="Remove Discount" style="margin: 0; display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; font-size: 11px; line-height: 1; color: #ef4444; border: 1px solid #ef4444; border-radius: 50%; text-decoration: none;">×</a>
                                                 </span>
                                             </td>
                                         </tr>
@@ -552,11 +1501,11 @@ $hasPhysicalItems = $cart && $cart->items && $cart->items->contains(function ($i
 
                                         @if(Auth::check() && !empty(Auth::user()) && Auth::user()->role == 'affiliate' && !empty($affiliate_sales) && $affiliate_sales->total_shutter_points >= 500 && (Session::get('shutter_point') == '1' || (isset($cart) && $cart->shutter_point == '1')))
                                         <tr class="cart-discount shutter-point-discount">
-                                            <th style="color: #FFC205 !important; font-weight: 600; padding: 6px 0; vertical-align: middle;">
+                                            <th style="color: #354D40 !important; font-weight: 600; padding: 6px 0; vertical-align: middle;">
                                                 Shutter Points: -{{ $affiliate_sales->total_shutter_points }} (${{ $affiliate_sales->total_commission }})
                                             </th>
                                             <td data-title="Shutter Points discount" style="white-space: nowrap !important; text-align: right; vertical-align: middle; padding: 6px 0;">
-                                                <span style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; white-space: nowrap; color: #FFC205 !important; font-weight: 600;">
+                                                <span style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; white-space: nowrap; color: #354D40 !important; font-weight: 600;">
                                                     <span>-${{ number_format($affiliate_sales->total_commission, 2) }}</span>
                                                 </span>
                                             </td>
@@ -565,11 +1514,11 @@ $hasPhysicalItems = $cart && $cart->items && $cart->items->contains(function ($i
 
                                         @if(Session::has('gift_card') && !empty($CartTotal['gift_card_code']))
                                         <tr class="cart-discount gift-card-discount">
-                                            <th style="color: #FFC205 !important; font-weight: 600; padding: 6px 0; vertical-align: middle;">Gift Card: {{ $CartTotal['gift_card_code'] }}</th>
+                                            <th style="color: #354D40 !important; font-weight: 600; padding: 6px 0; vertical-align: middle;">Gift Card: {{ $CartTotal['gift_card_code'] }}</th>
                                             <td data-title="Gift Card" style="white-space: nowrap !important; text-align: right; vertical-align: middle; padding: 6px 0;">
-                                                <span style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; white-space: nowrap; color: #FFC205 !important; font-weight: 600;">
+                                                <span style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; white-space: nowrap; color: #354D40 !important; font-weight: 600;">
                                                     <span>-${{ number_format($CartTotal['gift_card_discount'], 2) }}</span>
-                                                    <a class="reset-coupon" href="{{ route('reset-gift-card') }}" onclick="return confirm('Are you sure you want to remove this gift card?')" title="Remove Gift Card" style="margin: 0; display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; font-size: 11px; line-height: 1; color: #ef4444; border: 1px solid #ef4444; border-radius: 50%; text-decoration: none;">×</a>
+                                                    <a class="reset-coupon" href="{{ route('reset-gift-card') }}" onclick="return v3ConfirmLink(event, this, 'Remove Gift Card', 'Are you sure you want to remove this gift card?', 'Remove')" title="Remove Gift Card" style="margin: 0; display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; font-size: 11px; line-height: 1; color: #ef4444; border: 1px solid #ef4444; border-radius: 50%; text-decoration: none;">×</a>
                                                 </span>
                                             </td>
                                         </tr>
@@ -578,8 +1527,7 @@ $hasPhysicalItems = $cart && $cart->items && $cart->items->contains(function ($i
 
                                         @if($hasPhysicalItems && $shipping->status == "1")
                                         <tr class="shipping-section">
-                                            {{-- <th></th> --}}
-                                            <td>
+                                            <td colspan="2">
                                                 <!-- Category-wise Shipping Calculator -->
                                                 <div id="category-shipping-options">
                                                     <div class="shipping-loading">Calculating shipping options...</div>
@@ -623,15 +1571,17 @@ $hasPhysicalItems = $cart && $cart->items && $cart->items->contains(function ($i
                                         </tr>
                                     </tbody>
                                 </table>
-                                <div class="wc-proceed-to-checkout">
-                                    <a href="{{ route('checkout') }}" class="checkout-button button alt wc-forward @if($hasPhysicalItems) is-disabled @endif" @if($hasPhysicalItems) aria-disabled="true" style="pointer-events:none;opacity:0.55;cursor:not-allowed;" @endif>
-                                        Proceed to checkout</a>
-                                    @if($hasPhysicalItems)
-                                    <p class="checkout-wait-msg" style="margin:8px 0 0;color:#b45309;font-size:13px;">Please wait until shipping options finish loading.</p>
-                                    @endif
-                                </div>
-                                <div class="shopping_btn_cstm">
-                                    <a href="{{ $hasPhysicalItems ? url('shop') : route('gift-card') }}" class="shop_cont_button">Continue Shopping →</a>
+                                <div class="v3-mobile-checkout-bar">
+                                    <div class="wc-proceed-to-checkout">
+                                        <a href="{{ route('checkout') }}" class="checkout-button button alt wc-forward @if($hasPhysicalItems) is-disabled @endif" @if($hasPhysicalItems) aria-disabled="true" style="pointer-events:none;opacity:0.55;cursor:not-allowed;" @endif>
+                                            Proceed to checkout</a>
+                                        @if($hasPhysicalItems)
+                                        <p class="checkout-wait-msg" style="margin:8px 0 0;color:#b45309;font-size:13px;">Please wait until shipping options finish loading.</p>
+                                        @endif
+                                    </div>
+                                    <div class="shopping_btn_cstm">
+                                        <a href="{{ $hasPhysicalItems ? url('shop') : route('gift-card') }}" class="shop_cont_button">Continue Shopping →</a>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -646,43 +1596,54 @@ $hasPhysicalItems = $cart && $cart->items && $cart->items->contains(function ($i
 
 <style>
   #ImgViewer .modal-dialog {
-    width: fit-content !important;
-    max-width: 92vw !important;
-    margin: 1.5rem auto !important;
+    width: auto !important;
+    max-width: min(92vw, 860px) !important;
+    margin: 0 auto !important;
+    padding: 16px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 100dvh !important;
   }
   #ImgViewer .modal-content {
-    width: fit-content;
-    max-width: 92vw;
+    width: fit-content !important;
+    max-width: 100% !important;
     margin: 0 auto;
     background: #161616;
     border: 1px solid #363636;
-    border-radius: 6px;
+    border-radius: 8px;
     position: relative;
-    overflow: visible;
+    overflow: hidden;
   }
   #ImgViewer .modal-header {
+    position: static !important;
+    top: auto !important;
+    right: auto !important;
     border: 0 !important;
     padding: 0 !important;
     min-height: 0 !important;
   }
-  #ImgViewer #modal-close {
-    position: absolute;
-    top: -12px;
-    right: -12px;
-    z-index: 10;
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    background: #FFC205 !important;
-    color: #111111 !important;
-    border: 2px solid #161616 !important;
+  #ImgViewer .modal-header button#modal-close {
+    position: absolute !important;
+    top: 12px !important;
+    right: 12px !important;
+    z-index: 20 !important;
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 50% !important;
+    background: #506B5B !important;
+    color: #FFFFFF !important;
+    border: 2px solid #FFFFFF !important;
     opacity: 1 !important;
-    font-size: 20px;
-    font-weight: 700;
-    line-height: 24px;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 20px !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
     text-align: center;
-    padding: 0;
-    margin: 0;
+    padding: 0 !important;
+    margin: 0 !important;
     text-shadow: none;
     cursor: pointer;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
@@ -694,18 +1655,18 @@ $hasPhysicalItems = $cart && $cart->items && $cart->items->contains(function ($i
     border-radius: 6px;
   }
   #ImgViewer #modal-img {
-    max-width: 86vw;
-    max-height: 78vh;
-    width: auto;
-    height: auto;
+    max-width: 100% !important;
+    max-height: 76dvh !important;
+    width: auto !important;
+    height: auto !important;
     object-fit: contain;
     display: block;
     margin: 0 auto;
-    border-radius: 3px;
+    border-radius: 4px;
   }
 </style>
 <div id="ImgViewer" class="modal fade" role="dialog">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-centered">
         <!-- Modal content-->
         <div class="modal-content">
             <div class="modal-header">
@@ -724,6 +1685,24 @@ $hasPhysicalItems = $cart && $cart->items && $cart->items->contains(function ($i
 </div>
 
 
+<!-- V3 Cart Confirmation Modal -->
+<div class="modal fade" id="v3CartConfirmModal" tabindex="-1" aria-hidden="true" style="z-index: 9999999;">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 440px;">
+        <div class="modal-content" style="border: 1px solid #E4DEC9; border-radius: 14px; overflow: hidden; background: #FAF7F0; box-shadow: 0 24px 60px rgba(20, 26, 22, 0.35); font-family: 'Figtree', 'DM Sans', sans-serif;">
+            <div class="modal-header" style="background: #506B5B; color: #FFFFFF; border-bottom: 3px solid #E1B1BA; padding: 14px 20px;">
+                <h5 class="modal-title" id="v3CartConfirmTitle" style="margin: 0; color: #FFFFFF; font-family: 'Marcellus', Georgia, serif; font-size: 19px; font-weight: 400;">Confirm Action</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" style="padding: 22px 24px; background: #FAF7F0;">
+                <p id="v3CartConfirmMessage" style="margin: 0; color: #303632; font-size: 15.5px; line-height: 1.6;"></p>
+            </div>
+            <div class="modal-footer" style="padding: 14px 22px; background: #FFFFFF; border-top: 1px solid #ECE7DC; gap: 10px;">
+                <button type="button" class="btn" data-bs-dismiss="modal" style="background: #FAF7F0; color: #303632; border: 1px solid #C8D2CB; border-radius: 6px; padding: 8px 18px; font-size: 14px; font-weight: 600;">Cancel</button>
+                <button type="button" class="btn" id="v3CartConfirmBtn" style="background: #506B5B; color: #FFFFFF; border: 1px solid #506B5B; border-radius: 6px; padding: 8px 18px; font-size: 14px; font-weight: 600;">Confirm</button>
+            </div>
+        </div>
+    </div>
+</div>
 @endsection
 
 @section('scripts')
@@ -856,7 +1835,11 @@ $hasPhysicalItems = $cart && $cart->items && $cart->items->contains(function ($i
         const calc = window.categoryShippingCalculator;
         if (calc && !calc.canProceedToCheckout()) {
             e.preventDefault();
-            alert('Please wait until shipping options finish loading before checkout.');
+            if (typeof window.showV3Notice === 'function') {
+                window.showV3Notice('Please Wait', 'Please wait until shipping options finish loading before checkout.', 'OK');
+            } else {
+                alert('Please wait until shipping options finish loading before checkout.');
+            }
             return false;
         }
     });
@@ -1188,25 +2171,61 @@ function checkPackageValidationForCart(callback){
             });
         });
 
-        $("#clear_cart, #clear_cart_top").on('click', function () {
-            if (!confirm('Are you sure you want to clear your cart?')) {
+        window.v3ConfirmAction = function (title, message, confirmLabel, onConfirm) {
+            var modalEl = document.getElementById('v3CartConfirmModal');
+            var titleEl = document.getElementById('v3CartConfirmTitle');
+            var msgEl = document.getElementById('v3CartConfirmMessage');
+            var btnEl = document.getElementById('v3CartConfirmBtn');
+            if (!modalEl || !btnEl) {
+                if (confirm(message) && typeof onConfirm === 'function') onConfirm();
                 return;
             }
+            if (titleEl) titleEl.textContent = title || 'Confirm Action';
+            if (msgEl) msgEl.textContent = message || 'Are you sure?';
+            btnEl.textContent = confirmLabel || 'Confirm';
+            btnEl.onclick = function () {
+                if (window.bootstrap && bootstrap.Modal) {
+                    var inst = bootstrap.Modal.getInstance && bootstrap.Modal.getInstance(modalEl);
+                    if (inst) inst.hide();
+                } else if (typeof $ !== 'undefined' && $(modalEl).modal) {
+                    $(modalEl).modal('hide');
+                }
+                if (typeof onConfirm === 'function') onConfirm();
+            };
+            if (window.bootstrap && bootstrap.Modal) {
+                var inst = (bootstrap.Modal.getInstance && bootstrap.Modal.getInstance(modalEl)) || new bootstrap.Modal(modalEl);
+                inst.show();
+            } else if (typeof $ !== 'undefined' && $(modalEl).modal) {
+                $(modalEl).modal('show');
+            }
+        };
 
-            $('#qty-validation').addClass('d-none');
+        window.v3ConfirmLink = function (e, linkEl, title, message, confirmLabel) {
+            if (e && e.preventDefault) e.preventDefault();
+            var href = linkEl && linkEl.getAttribute('href');
+            window.v3ConfirmAction(title, message, confirmLabel, function () {
+                if (href) window.location.href = href;
+            });
+            return false;
+        };
 
-            $.post("{{ route('clear-cart') }}", {
-                    "_token": "{{ csrf_token() }}"
-                },
-                function (data, status) {
-                    if (data && data.error === true) {
-                        $('#qty-validation').removeClass('d-none');
-                        $('#qty-validation p').text(data.message);
-                        return false;
-                    } else {
-                        location.reload();
-                    }
-                });
+        $("#clear_cart, #clear_cart_top").on('click', function () {
+            v3ConfirmAction('Clear Cart', 'Are you sure you want to clear your cart?', 'Clear Cart', function () {
+                $('#qty-validation').addClass('d-none');
+
+                $.post("{{ route('clear-cart') }}", {
+                        "_token": "{{ csrf_token() }}"
+                    },
+                    function (data, status) {
+                        if (data && data.error === true) {
+                            $('#qty-validation').removeClass('d-none');
+                            $('#qty-validation p').text(data.message);
+                            return false;
+                        } else {
+                            location.reload();
+                        }
+                    });
+            });
         });
 
         $(".product-img").on('click', function () {
@@ -1259,5 +2278,4 @@ function checkPackageValidationForCart(callback){
     }
 </script>
 @endif
-
 @endsection

@@ -559,6 +559,91 @@
         margin: 0 auto !important;
         display: block !important;
     }
+
+    /* V3 Theme Toast Notification */
+    #toast-container {
+        z-index: 999999 !important;
+    }
+
+    #add_to_cart_toast {
+        background-color: var(--v3-deep-eucalyptus) !important;
+        color: #FFFFFF !important;
+        border: 1px solid var(--v3-eucalyptus) !important;
+        border-radius: 10px !important;
+        box-shadow: 0 12px 28px rgba(48, 54, 50, 0.24) !important;
+        font-family: 'Figtree', 'DM Sans', sans-serif !important;
+    }
+
+    #add_to_cart_toast .toast-body {
+        color: #FFFFFF !important;
+        font-weight: 500 !important;
+        font-size: 14px !important;
+    }
+
+    #add_to_cart_toast .btn-close {
+        filter: invert(1) grayscale(100%) brightness(200%) !important;
+        opacity: 0.9 !important;
+    }
+
+    @media (max-width: 767px) {
+        .v3-scroll-controls {
+            display: none !important;
+        }
+
+        .v3-footer {
+            padding-bottom: 136px !important;
+        }
+
+        .fw-buttons {
+            position: fixed !important;
+            left: 0 !important;
+            right: 0 !important;
+            bottom: 0 !important;
+            z-index: 1020 !important;
+            background: #FFFFFF !important;
+            border-top: 1px solid #E4DEC9 !important;
+            box-shadow: 0 -4px 16px rgba(48, 54, 50, 0.08) !important;
+            padding: 12px 14px calc(12px + env(safe-area-inset-bottom)) !important;
+            margin: 0 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: stretch !important;
+            gap: 10px !important;
+        }
+
+        .fw-buttons .quanti {
+            width: 100% !important;
+            margin: 0 !important;
+        }
+
+        .fw-buttons .quanti a {
+            width: 100% !important;
+            height: 42px !important;
+            min-height: 42px !important;
+            padding: 0 16px !important;
+            margin: 0 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            border-radius: 8px !important;
+            font-size: 13.5px !important;
+            font-weight: 600 !important;
+            line-height: 1.2 !important;
+            text-align: center !important;
+        }
+
+        .fw-buttons .quanti a#add-to-cart {
+            background-color: #526F60 !important;
+            border: 1.5px solid #526F60 !important;
+            color: #FFFFFF !important;
+        }
+
+        .fw-buttons .quanti a:not(#add-to-cart) {
+            background-color: #FFFFFF !important;
+            border: 1.5px solid #C8D2CB !important;
+            color: #354D40 !important;
+        }
+    }
 </style>
 @endsection
 @section('content')
@@ -795,21 +880,21 @@
             </div>
 
             <div id="countryConflictModal" role="dialog" aria-modal="true" aria-labelledby="countryConflictModalLabel"
-                style="display: none; position: fixed; inset: 0; z-index: 99999; background: rgba(0, 0, 0, 0.65);">
-                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 92%; max-width: 540px; background: #fff; color: #222; border-radius: 6px; overflow: hidden; box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);">
-                    <div style="display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; background: #f8f9fa; border-bottom: 1px solid #ddd;">
-                        <h5 id="countryConflictModalLabel" style="margin: 0; color: #222;">
-                            <i class="fas fa-exclamation-triangle" style="color: #d39e00;"></i> Different Shipping Country
+                style="display: none; position: fixed; inset: 0; z-index: 9999999; background: rgba(20, 26, 22, 0.65); backdrop-filter: blur(3px);">
+                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 92%; max-width: 520px; background: #FAF7F0; color: #303632; border: 1px solid #E4DEC9; border-radius: 14px; overflow: hidden; box-shadow: 0 24px 60px rgba(20, 26, 22, 0.35); font-family: 'Figtree', 'DM Sans', sans-serif;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; background: #506B5B; color: #FFFFFF; border-bottom: 3px solid #E1B1BA;">
+                        <h5 id="countryConflictModalLabel" style="margin: 0; color: #FFFFFF; font-family: 'Marcellus', Georgia, serif; font-size: 19px; font-weight: 400; display: flex; align-items: center; gap: 10px;">
+                            <i class="fas fa-exclamation-triangle" style="color: #E1B1BA; font-size: 16px;"></i> Different Shipping Country
                         </h5>
                         <button type="button" class="country-conflict-cancel" aria-label="Close"
-                            style="border: 0; background: transparent; color: #333; font-size: 28px; line-height: 1; cursor: pointer;">&times;</button>
+                            style="width: 32px; height: 32px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.16); color: #FFFFFF; font-size: 20px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;">&times;</button>
                     </div>
-                    <div style="padding: 24px; background: #fff;">
-                        <p id="country-conflict-message" style="color: #222; font-size: 15px; line-height: 1.6; margin: 0;"></p>
+                    <div style="padding: 22px 24px; background: #FAF7F0;">
+                        <p id="country-conflict-message" style="color: #303632; font-family: 'Figtree', 'DM Sans', sans-serif; font-size: 15.5px; line-height: 1.6; margin: 0;"></p>
                     </div>
-                    <div style="display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; padding: 15px 20px; background: #f8f9fa; border-top: 1px solid #ddd;">
-                        <button type="button" class="btn btn-secondary country-conflict-cancel">Cancel</button>
-                        <button type="button" class="btn btn-danger" id="clear-country-conflict-cart">Replace Cart</button>
+                    <div style="display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; padding: 14px 22px; background: #FFFFFF; border-top: 1px solid #ECE7DC;">
+                        <button type="button" class="btn country-conflict-cancel" style="background: #FAF7F0; color: #303632; border: 1px solid #C8D2CB; border-radius: 6px; padding: 8px 18px; font-family: 'Figtree', 'DM Sans', sans-serif; font-size: 14px; font-weight: 600;">Cancel</button>
+                        <button type="button" class="btn" id="clear-country-conflict-cart" style="background: #506B5B; color: #FFFFFF; border: 1px solid #506B5B; border-radius: 6px; padding: 8px 18px; font-family: 'Figtree', 'DM Sans', sans-serif; font-size: 14px; font-weight: 600;">Replace Cart</button>
                     </div>
                 </div>
             </div>
@@ -830,6 +915,14 @@
 @section('scripts')
 <script>
 
+
+function showShopAlert(title, message) {
+    if (typeof window.showV3Notice === 'function') {
+        window.showV3Notice(title || 'Notice', message || '', 'OK');
+    } else {
+        alert(message);
+    }
+}
 
 function check_img(counter) {
     var $input = $("#image-checkbox-" + counter);
@@ -930,7 +1023,7 @@ $(document).ready(function() {
 
         if (selectedImages === null || selectedImages.length === 0)
             {
-                alert('Please select an image');
+                showShopAlert('Select a Photo', 'Please select an image');
                 return false;
             }
 
@@ -981,7 +1074,7 @@ $(document).ready(function() {
                                 });
                             });
                         } else if (!response.country_conflict) {
-                            alert(response.message);
+                            showShopAlert('Notice', response.message);
                         }
                     }else{
                         if (response && response.ecommerce && typeof window.dypPushEcommerce === 'function') {
@@ -1009,7 +1102,7 @@ $(document).ready(function() {
                 }
             });
         } else {
-            alert('No items to add to cart!');
+            showShopAlert('No Items Selected', 'No items to add to cart!');
         }
     }
 
@@ -1349,7 +1442,7 @@ function updateCartTotals() {
         applyShopShippingCountryResponse(response);
     })
     .fail(function() {
-        alert('Unable to change the country. Please try again.');
+        showShopAlert('Country Change Failed', 'Unable to change the country. Please try again.');
         $select.val(shopShippingPreviousCountry);
         window.location.reload();
     });
