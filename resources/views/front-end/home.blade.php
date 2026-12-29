@@ -2888,10 +2888,10 @@
                         <div class="col-lg-3 col-md-6">
                             <div class="v3-mega-heading">Our Products</div>
                             <ul class="v3-mega-list">
-                                <li><a href="{{ url('shop') }}">Canvas Prints</a></li>
-                                <li><a href="{{ url('shop') }}">Photo Enlargements</a></li>
-                                <li><a href="{{ url('shop') }}">Poster Prints</a></li>
-                                <li><a href="{{ url('our-products/bulkprints') }}">Print Bundles</a></li>
+                                <li><a href="{{ url('our-products/canvas-prints') }}">Canvas Prints</a></li>
+                                <li><a href="{{ url('our-products/photo-enlargements') }}">Photo Enlargements</a></li>
+                                <li><a href="{{ url('our-products/poster-prints') }}">Poster Prints</a></li>
+                                <li><a href="{{ url('our-products/print-bundles-for-every-occasion') }}">Print Bundles</a></li>
                                 <li><a href="{{ url('our-products/photos-for-sale') }}">Photos for Sale</a></li>
                                 <li><a href="{{ url('contact-us') }}">Photo Restoration</a></li>
                                 <li><a href="{{ url('our-products/hand-craft') }}">Handcrafted Gifts</a></li>
