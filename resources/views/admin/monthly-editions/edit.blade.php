@@ -17,7 +17,7 @@
                     <div class="clearfix"></div>
                 </div>
                 <div class="x_content">
-                    <form action="{{ route('monthly-editions.update', $edition->id) }}" method="POST" enctype="multipart/form-data" class="form-horizontal form-label-left">
+                    <form action="{{ route('monthly-editions.update', $edition->id) }}" method="POST" enctype="multipart/form-data" class="form-horizontal form-label-left" data-upload-url="{{ route('monthly-editions.upload-image') }}">
                         @csrf
                         @method('PUT')
                         @include('admin.monthly-editions._form', [
@@ -40,16 +40,13 @@
 
 @section('custom-script')
 <script src="https://cdn.ckeditor.com/ckeditor5/41.3.1/classic/ckeditor.js"></script>
-<script src="{{ asset('assets/admin/js/monthly-edition-form.js') }}?v=3"></script>
+<script src="{{ asset('assets/admin/js/monthly-edition-form.js') }}?v=4"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    ['#intro', '#welcome_note', '#editor_note'].forEach(function (selector) {
-        var el = document.querySelector(selector);
-        if (el) {
-            ClassicEditor.create(el).catch(console.error);
-        }
-    });
     if (window.MonthlyEditionForm) {
+        ['#intro', '#welcome_note', '#editor_note'].forEach(function (selector) {
+            window.MonthlyEditionForm.createEditor(selector);
+        });
         window.MonthlyEditionForm.init(@json(array_map('intval', old('blog_ids', $selectedBlogIds ?? []))));
     }
 });

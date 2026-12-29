@@ -1171,6 +1171,93 @@
     margin: 1.4em 0 1.6em;
 }
 
+.sm-mag-prose::after,
+.sm-mag-letter__body::after {
+    content: "";
+    display: table;
+    clear: both;
+}
+
+.sm-mag-prose figure.image,
+.sm-mag-letter__body figure.image {
+    display: table;
+    clear: both;
+    margin: 1.4em auto;
+    max-width: 100%;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid rgba(107, 79, 58, 0.1);
+}
+
+.sm-mag-prose figure.image img,
+.sm-mag-prose img,
+.sm-mag-letter__body figure.image img,
+.sm-mag-letter__body img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border-radius: 12px;
+}
+
+.sm-mag-prose .image-inline,
+.sm-mag-letter__body .image-inline {
+    display: inline-block;
+    vertical-align: middle;
+    max-width: 100%;
+    margin: 0.25em 0.35em;
+}
+
+.sm-mag-prose .image-inline img,
+.sm-mag-prose p > img,
+.sm-mag-letter__body .image-inline img,
+.sm-mag-letter__body p > img {
+    display: inline-block;
+    vertical-align: middle;
+}
+
+.sm-mag-prose figure.image > figcaption,
+.sm-mag-letter__body figure.image > figcaption {
+    display: table-caption;
+    caption-side: bottom;
+    padding: 8px 14px;
+    font-size: 14px;
+    line-height: 1.45;
+    color: #5c534a;
+    background: #fff;
+    text-align: center;
+}
+
+.sm-mag-prose figure.image.image-style-side,
+.sm-mag-prose figure.image.image-style-align-right,
+.sm-mag-letter__body figure.image.image-style-side,
+.sm-mag-letter__body figure.image.image-style-align-right {
+    float: right;
+    clear: none;
+    max-width: min(48%, 420px);
+    margin: 0.35em 0 1.2em 1.6em;
+}
+
+.sm-mag-prose figure.image.image-style-align-left,
+.sm-mag-letter__body figure.image.image-style-align-left {
+    float: left;
+    clear: none;
+    max-width: min(48%, 420px);
+    margin: 0.35em 1.6em 1.2em 0;
+}
+
+.sm-mag-prose figure.image.image-style-block-align-left,
+.sm-mag-letter__body figure.image.image-style-block-align-left {
+    margin-left: 0;
+    margin-right: auto;
+}
+
+.sm-mag-prose figure.image.image-style-block-align-right,
+.sm-mag-letter__body figure.image.image-style-block-align-right {
+    margin-left: auto;
+    margin-right: 0;
+}
+
 .sm-mag-prose blockquote {
     margin: 1.4em 0;
     padding: 16px 20px;
@@ -1358,6 +1445,17 @@
     .sm-mag-prose {
         font-size: 17px;
         line-height: 1.8;
+    }
+
+    .sm-mag-prose figure.image.image-style-side,
+    .sm-mag-prose figure.image.image-style-align-right,
+    .sm-mag-prose figure.image.image-style-align-left,
+    .sm-mag-letter__body figure.image.image-style-side,
+    .sm-mag-letter__body figure.image.image-style-align-right,
+    .sm-mag-letter__body figure.image.image-style-align-left {
+        float: none;
+        max-width: 100%;
+        margin: 1.2em auto;
     }
 
     .sm-edition-nav {
