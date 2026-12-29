@@ -317,6 +317,22 @@
         </div>
     </div>
 </div>
+<script>
+    window.v3TogglePassword = function (btn) {
+        if (!btn) return;
+        var input = document.getElementById(btn.getAttribute('data-target'));
+        if (!input) return;
+        var isPassword = input.type === 'password';
+        input.type = isPassword ? 'text' : 'password';
+        var icon = btn.querySelector('i, svg');
+        if (icon && icon.tagName && icon.tagName.toLowerCase() === 'i') {
+            icon.classList.toggle('fa-eye', !isPassword);
+            icon.classList.toggle('fa-eye-slash', isPassword);
+        }
+        btn.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
+        btn.setAttribute('title', isPassword ? 'Hide password' : 'Show password');
+    };
+</script>
 
 <!-- Image Viewer Modal -->
 <div id="ImgViewer" class="modal fade" role="dialog">
@@ -436,6 +452,33 @@
         outline: none !important;
         border-color: #506B5B !important;
     }
+    #login-form .v3-password-wrap {
+        position: relative !important;
+        width: 100% !important;
+    }
+    #login-form .v3-password-wrap input {
+        padding-right: 42px !important;
+    }
+    #login-form .v3-password-toggle {
+        position: absolute !important;
+        right: 10px !important;
+        top: 50% !important;
+        transform: translateY(-50%) !important;
+        background: transparent !important;
+        border: 0 !important;
+        color: #506B5B !important;
+        cursor: pointer !important;
+        padding: 4px 6px !important;
+        line-height: 1 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        font-size: 15px !important;
+        z-index: 5 !important;
+    }
+    #login-form .v3-password-toggle:hover {
+        color: #354D40 !important;
+    }
     #login-form .woocommerce-wrapper input[type="checkbox"] {
         accent-color: #506B5B !important;
         width: auto !important;
@@ -526,8 +569,13 @@
                                             <span class="text-danger d-none error" id="login-name-error"></span>
                                         </div>
                                         <div class="woocommerce-wrapper">
-                                            <label for="username-pop">Password*</label>
-                                            <input type="password" name="password" id="login-password" placeholder="Enter password">
+                                            <label for="login-password">Password*</label>
+                                            <div class="v3-password-wrap">
+                                                <input type="password" name="password" id="login-password" placeholder="Enter password">
+                                                <button type="button" class="v3-password-toggle" data-target="login-password" onclick="window.v3TogglePassword && window.v3TogglePassword(this)" aria-label="Show password" title="Show password">
+                                                    <i class="fas fa-eye" aria-hidden="true"></i>
+                                                </button>
+                                            </div>
                                             <span class="text-danger d-none error" id="login-email-error"></span>
                                         </div>
                                         <div class="woocommerce-wrapper">
@@ -562,8 +610,13 @@
                                             <span class="text-danger d-none error" id="register-email-error"></span>
                                         </div>
                                         <div class="woocommerce-wrapper">
-                                            <label for="username-pop">Password *</label>
-                                            <input type="password" name="password" id="register-password" placeholder="Enter password">
+                                            <label for="register-password">Password *</label>
+                                            <div class="v3-password-wrap">
+                                                <input type="password" name="password" id="register-password" placeholder="Enter password">
+                                                <button type="button" class="v3-password-toggle" data-target="register-password" onclick="window.v3TogglePassword && window.v3TogglePassword(this)" aria-label="Show password" title="Show password">
+                                                    <i class="fas fa-eye" aria-hidden="true"></i>
+                                                </button>
+                                            </div>
                                             <span class="text-danger d-none error" id="register-password-error"></span>
                                         </div>
                                         <div class="woocommerce-wrapper">
@@ -579,3 +632,19 @@
         </div>
     </div>
 </div>
+<script>
+    window.v3TogglePassword = function (btn) {
+        if (!btn) return;
+        var input = document.getElementById(btn.getAttribute('data-target'));
+        if (!input) return;
+        var isPassword = input.type === 'password';
+        input.type = isPassword ? 'text' : 'password';
+        var icon = btn.querySelector('i, svg');
+        if (icon && icon.tagName && icon.tagName.toLowerCase() === 'i') {
+            icon.classList.toggle('fa-eye', !isPassword);
+            icon.classList.toggle('fa-eye-slash', isPassword);
+        }
+        btn.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
+        btn.setAttribute('title', isPassword ? 'Hide password' : 'Show password');
+    };
+</script>
