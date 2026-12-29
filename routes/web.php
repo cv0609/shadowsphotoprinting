@@ -114,6 +114,7 @@ Route::prefix('admin')->group(function () {
         Route::get('set-index',[AuthController::class,'setIndex'])->name('admin.index');
         Route::resource('/pages',PagesController::class);
         Route::resource('/blogs',BlogsController::class);
+        Route::post('/monthly-editions/upload-image', [MonthlyEditionsController::class, 'uploadImage'])->name('monthly-editions.upload-image');
         Route::resource('/monthly-editions', MonthlyEditionsController::class);
         Route::get('/shadows-monthly-settings', [ShadowsMonthlySettingsController::class, 'edit'])->name('shadows-monthly-settings.edit');
         Route::put('/shadows-monthly-settings', [ShadowsMonthlySettingsController::class, 'update'])->name('shadows-monthly-settings.update');

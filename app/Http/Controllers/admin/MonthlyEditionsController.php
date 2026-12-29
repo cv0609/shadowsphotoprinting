@@ -6,8 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\Blog;
 use App\Models\MonthlyEdition;
 use App\Models\MonthlyEditionSection;
+use App\Services\S3UploadService;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 
 class MonthlyEditionsController extends Controller
@@ -40,7 +42,10 @@ class MonthlyEditionsController extends Controller
         unset($data['blog_ids'], $data['cover_image'], $data['sections']);
 
         $data['slug'] = $this->uniqueSlug($data['title']);
-        $data['cover_image'] = $this->storeImage($request->file('cover_image'));
+        $data['cover_image'] = $this->storeImage($request->file('cover_image'), 'monthly-editions');
+        $data['intro'] = $this->migrateInlineImagesToS3($data['intro'] ?? null);
+        $data['welcome_note'] = $this->migrateInlineImagesToS3($data['welcome_note'] ?? null);
+        $data['editor_note'] = $this->migrateInlineImagesToS3($data['editor_note'] ?? null);
         $data['is_homepage'] = $request->boolean('is_homepage');
         $data['published_at'] = $data['status'] === 'published' ? now() : null;
 
@@ -66,7 +71,7 @@ class MonthlyEditionsController extends Controller
         $selectedBlogIds = old('blog_ids', $edition->blogs->pluck('id')->all());
         $formSections = old('sections') !== null
             ? $this->formSectionsFromOld()
-            : $edition->sections->map(fn ($section) => [
+            : $edition->sections->map(fn($section) => [
                 'id' => $section->id,
                 'title' => $section->title,
                 'icon' => $section->icon,
@@ -95,8 +100,12 @@ class MonthlyEditionsController extends Controller
         }
 
         if ($request->hasFile('cover_image')) {
-            $data['cover_image'] = $this->storeImage($request->file('cover_image'));
+            $data['cover_image'] = $this->storeImage($request->file('cover_image'), 'monthly-editions');
         }
+
+        $data['intro'] = $this->migrateInlineImagesToS3($data['intro'] ?? null);
+        $data['welcome_note'] = $this->migrateInlineImagesToS3($data['welcome_note'] ?? null);
+        $data['editor_note'] = $this->migrateInlineImagesToS3($data['editor_note'] ?? null);
 
         $data['is_homepage'] = $request->boolean('is_homepage');
 
@@ -124,6 +133,38 @@ class MonthlyEditionsController extends Controller
         return redirect()
             ->route('monthly-editions.index')
             ->with('success', 'Monthly edition deleted successfully.');
+    }
+
+    public function uploadImage(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'upload' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:10240',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'error' => [
+                    'message' => $validator->errors()->first('upload') ?: 'Invalid image file.',
+                ],
+            ], 422);
+        }
+
+        try {
+            $s3Url = S3UploadService::uploadUploadedFile(
+                $request->file('upload'),
+                'monthly-edition-inline'
+            );
+
+            return response()->json([
+                'url' => $s3Url,
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'error' => [
+                    'message' => 'Failed to upload image to AWS S3: ' . $e->getMessage(),
+                ],
+            ], 500);
+        }
     }
 
     private function validated(Request $request): array
@@ -206,18 +247,55 @@ class MonthlyEditionsController extends Controller
         }, $old, array_keys($old)));
     }
 
-    private function storeImage(?UploadedFile $file, string $destinationPath = 'assets/admin/uploads/monthly-editions'): ?string
+    private function storeImage(?UploadedFile $file, string $subFolder = 'monthly-editions'): ?string
     {
         if (!$file) {
             return null;
         }
 
-        $fileName = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)
-            . '-' . time() . '-' . Str::lower(Str::random(4))
-            . '.' . $file->getClientOriginalExtension();
-        $file->move(public_path($destinationPath), $fileName);
+        $subFolder = ltrim(str_replace('assets/admin/uploads/', '', $subFolder), '/');
 
-        return $destinationPath . '/' . $fileName;
+        return S3UploadService::uploadUploadedFile($file, $subFolder ?: 'monthly-editions');
+    }
+
+    private function migrateInlineImagesToS3(?string $html): ?string
+    {
+        if ($html === null || $html === '' || stripos($html, '<img') === false) {
+            return $html;
+        }
+
+        return preg_replace_callback('/(<img\b[^>]*\bsrc\s*=\s*)(["\'])([^"\']+)\2/i', function ($matches) {
+            $prefix = $matches[1];
+            $quote = $matches[2];
+            $src = trim($matches[3]);
+
+            if ($src === '') {
+                return $matches[0];
+            }
+
+            // Upload pasted base64 data URI images to AWS S3
+            if (preg_match('/^data:image\/(png|jpe?g|gif|webp);base64,(.+)$/is', $src, $b64)) {
+                $ext = strtolower($b64[1]) === 'jpeg' ? 'jpg' : strtolower($b64[1]);
+                $binary = base64_decode(str_replace(' ', '+', $b64[2]), true);
+                if ($binary !== false) {
+                    $tmpPath = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'me_inline_' . Str::random(8) . '.' . $ext;
+                    file_put_contents($tmpPath, $binary);
+                    try {
+                        $uploaded = new UploadedFile($tmpPath, 'inline-image.' . $ext, 'image/' . ($ext === 'jpg' ? 'jpeg' : $ext), null, true);
+                        $s3Url = S3UploadService::uploadUploadedFile($uploaded, 'monthly-edition-inline');
+                        return $prefix . $quote . $s3Url . $quote;
+                    } catch (\Throwable $e) {
+                        // Keep original if upload fails
+                    } finally {
+                        @unlink($tmpPath);
+                    }
+                }
+                return $matches[0];
+            }
+
+            // Keep all existing local or external URLs untouched
+            return $matches[0];
+        }, $html);
     }
 
     private function uniqueSlug(string $title, ?int $ignoreId = null): string
@@ -228,8 +306,8 @@ class MonthlyEditionsController extends Controller
 
         while (
             MonthlyEdition::where('slug', $slug)
-                ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
-                ->exists()
+            ->when($ignoreId, fn($q) => $q->where('id', '!=', $ignoreId))
+            ->exists()
         ) {
             $slug = $base . '-' . $i++;
         }
@@ -284,7 +362,7 @@ class MonthlyEditionsController extends Controller
             $payload = [
                 'title' => $title,
                 'icon' => $row['icon'] ?? null,
-                'content' => $row['content'] ?? null,
+                'content' => $this->migrateInlineImagesToS3($row['content'] ?? null),
                 'image_caption' => $row['image_caption'] ?? null,
                 'image_position' => $imagePosition,
                 'placement' => ($row['placement'] ?? MonthlyEditionSection::PLACEMENT_BEFORE) === MonthlyEditionSection::PLACEMENT_AFTER
@@ -297,7 +375,7 @@ class MonthlyEditionsController extends Controller
             if ($uploaded instanceof UploadedFile) {
                 $payload['image'] = $this->storeImage(
                     $uploaded,
-                    'assets/admin/uploads/monthly-edition-sections'
+                    'monthly-edition-sections'
                 );
             } elseif (!empty($row['remove_image'])) {
                 $payload['image'] = null;
