@@ -527,17 +527,25 @@ class CartController extends Controller
     {
         if (Auth::check() && !empty(Auth::user())) {
             $auth_id = Auth::user()->id;
-            $cart = Cart::where('user_id', $auth_id)->with('items.product')->first();
+            $cart = Cart::where('user_id', $auth_id)->where('session_id', null)->with('items.product')->first()
+                ?? Cart::where('user_id', $auth_id)->with('items.product')->first();
         } else {
             $session_id = Session::getId();
             $cart = Cart::where('session_id', $session_id)->with('items.product')->first();
         }
 
-        if ($cart) {
-            $CartData = CartData::where('cart_id', $cart->id)
-                ->where('id', $product_id)
-                ->delete();
+        if (!$cart) {
+            Session::forget('coupon');
+            $this->recalculateShippingAfterCartUpdate();
+            return redirect('shop');
         }
+
+        CartData::where('cart_id', $cart->id)
+            ->where('id', $product_id)
+            ->delete();
+
+        // Reload items after deletion so coupon and empty-cart checks reflect current DB state
+        $cart->load('items.product');
 
         if (!$cart->items->isEmpty()) {
             if (Session::has('coupon')) {
@@ -549,23 +557,7 @@ class CartController extends Controller
             }
 
             if (!Session::has('coupon')) {
-
-                $auth_id = Auth::check() && !empty(Auth::user()) ? Auth::user()->id : null;
-                $session_id = $auth_id ? null : Session::getId();
-
-                if ($auth_id && !empty($auth_id)) {
-                    $cart = Cart::where('user_id', $auth_id)->with('items.product')->first();
-                } else {
-                    $cart = Cart::where('session_id', $session_id)->with('items.product')->first();
-                }
-
-                $cartId = '';
-                if (isset($cart) && !empty($cart)) {
-                    $cartId = $cart->id;
-                }
-
-                $cartCount = CartData::where('cart_id', $cartId)->sum('quantity');
-                isset($cartCount) && !empty($cartCount) ? $cartCount : 0;
+                $cartCount = CartData::where('cart_id', $cart->id)->sum('quantity');
 
                 $this->applyReferralCouponIfNeeded();
 
@@ -585,12 +577,8 @@ class CartController extends Controller
                     }
                 }
             }
-
-
-        }
-
-        // Check if the cart is empty and forget the coupon if necessary
-        if ($cart->items->isEmpty()) {
+        } else {
+            // Cart is now empty, clear any applied coupon
             Session::forget('coupon');
         }
 
@@ -1235,7 +1223,7 @@ class CartController extends Controller
         $cartCount = CartData::where('cart_id', $cartId)->sum('quantity');
         isset($cartCount) && !empty($cartCount) ? $cartCount : 0;
 
-        if (!Session::has('coupon')) {
+        if (!Session::has('coupon') && $cart && !$cart->items->isEmpty()) {
             foreach ($cart->items as $item) {
                 if ($item->product_type === 'gift_card') {
                     continue;
