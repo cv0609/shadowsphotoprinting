@@ -3,6 +3,246 @@ window.MonthlyEditionForm = (function () {
     var dragEl = null;
     var sectionDragEl = null;
     var sectionEditors = {};
+    var standaloneEditors = {};
+    var activeUrlEditor = null;
+
+    function getUploadConfig() {
+        var form = document.querySelector('form[data-upload-url]') || document.querySelector('form.form-horizontal');
+        var uploadUrl = form ? (form.getAttribute('data-upload-url') || '') : '';
+        var tokenInput = form ? form.querySelector('input[name="_token"]') : document.querySelector('input[name="_token"]');
+        var csrfToken = tokenInput ? tokenInput.value : '';
+        return { uploadUrl: uploadUrl, csrfToken: csrfToken };
+    }
+
+    function MonthlyEditionUploadAdapter(loader) {
+        this.loader = loader;
+        this.xhr = null;
+    }
+
+    MonthlyEditionUploadAdapter.prototype.upload = function () {
+        var self = this;
+        return self.loader.file.then(function (file) {
+            return new Promise(function (resolve, reject) {
+                var cfg = getUploadConfig();
+                if (!cfg.uploadUrl) {
+                    reject('Image upload URL is not configured.');
+                    return;
+                }
+
+                var xhr = self.xhr = new XMLHttpRequest();
+                xhr.open('POST', cfg.uploadUrl, true);
+                xhr.responseType = 'json';
+                xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+                if (cfg.csrfToken) {
+                    xhr.setRequestHeader('X-CSRF-TOKEN', cfg.csrfToken);
+                }
+
+                xhr.addEventListener('error', function () {
+                    reject('Image upload failed. Please try again.');
+                });
+                xhr.addEventListener('abort', function () {
+                    reject();
+                });
+                xhr.addEventListener('load', function () {
+                    var response = xhr.response;
+                    if (!response && xhr.responseText) {
+                        try { response = JSON.parse(xhr.responseText); } catch (e) {}
+                    }
+                    if (xhr.status < 200 || xhr.status >= 300 || !response || response.error || !response.url) {
+                        var errMsg = (response && response.error && response.error.message)
+                            ? response.error.message
+                            : 'Couldn\'t upload file: ' + file.name + '.';
+                        reject(errMsg);
+                        return;
+                    }
+                    resolve({ default: response.url });
+                });
+
+                if (xhr.upload) {
+                    xhr.upload.addEventListener('progress', function (evt) {
+                        if (evt.lengthComputable) {
+                            self.loader.uploadTotal = evt.total;
+                            self.loader.uploaded = evt.loaded;
+                        }
+                    });
+                }
+
+                var data = new FormData();
+                data.append('upload', file);
+                if (cfg.csrfToken) {
+                    data.append('_token', cfg.csrfToken);
+                }
+                xhr.send(data);
+            });
+        });
+    };
+
+    MonthlyEditionUploadAdapter.prototype.abort = function () {
+        if (this.xhr) {
+            this.xhr.abort();
+        }
+    };
+
+    function MonthlyEditionUploadAdapterPlugin(editor) {
+        editor.plugins.get('FileRepository').createUploadAdapter = function (loader) {
+            return new MonthlyEditionUploadAdapter(loader);
+        };
+    }
+
+    function ensureImageUrlModal() {
+        var existing = document.getElementById('me-image-url-modal');
+        if (existing) return existing;
+
+        var modal = document.createElement('div');
+        modal.id = 'me-image-url-modal';
+        modal.style.cssText = 'display:none;position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,0.55);align-items:center;justify-content:center;padding:16px;';
+        modal.innerHTML =
+            '<div style="background:#fff;border-radius:8px;max-width:480px;width:100%;box-shadow:0 16px 40px rgba(0,0,0,0.25);overflow:hidden;">' +
+                '<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #e5e7eb;background:#f8f9fa;">' +
+                    '<strong style="font-size:15px;color:#222;">Insert Image by URL</strong>' +
+                    '<button type="button" id="me-url-modal-close" style="background:none;border:0;font-size:20px;line-height:1;cursor:pointer;color:#555;">&times;</button>' +
+                '</div>' +
+                '<div style="padding:18px;">' +
+                    '<div style="margin-bottom:12px;">' +
+                        '<label for="me-image-url-input" style="display:block;font-weight:600;margin-bottom:6px;font-size:13px;">Image URL *</label>' +
+                        '<input type="url" id="me-image-url-input" class="form-control" placeholder="https://example.com/photo.jpg">' +
+                    '</div>' +
+                    '<div style="margin-bottom:12px;">' +
+                        '<label for="me-image-alt-input" style="display:block;font-weight:600;margin-bottom:6px;font-size:13px;">Alt Text (optional)</label>' +
+                        '<input type="text" id="me-image-alt-input" class="form-control" placeholder="Describe the image">' +
+                    '</div>' +
+                    '<div id="me-image-url-error" style="display:none;color:#b91c1c;background:#fef2f2;border:1px solid #fecaca;border-radius:4px;padding:8px 10px;font-size:13px;margin-bottom:10px;"></div>' +
+                    '<div id="me-image-url-preview-wrap" style="display:none;text-align:center;border:1px solid #e5e7eb;border-radius:6px;padding:8px;background:#fafafa;">' +
+                        '<img id="me-image-url-preview" src="" alt="" style="max-width:100%;max-height:180px;object-fit:contain;">' +
+                    '</div>' +
+                '</div>' +
+                '<div style="display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid #e5e7eb;background:#f8f9fa;">' +
+                    '<button type="button" class="btn btn-default" id="me-url-modal-cancel">Cancel</button>' +
+                    '<button type="button" class="btn btn-success" id="me-url-modal-insert">Insert Image</button>' +
+                '</div>' +
+            '</div>';
+        document.body.appendChild(modal);
+
+        var urlInput = modal.querySelector('#me-image-url-input');
+        var altInput = modal.querySelector('#me-image-alt-input');
+        var errBox = modal.querySelector('#me-image-url-error');
+        var previewWrap = modal.querySelector('#me-image-url-preview-wrap');
+        var previewImg = modal.querySelector('#me-image-url-preview');
+
+        function closeModal() {
+            modal.style.display = 'none';
+            activeUrlEditor = null;
+        }
+
+        function isValidImageUrl(val) {
+            return /^(https?:\/\/|\/)[^\s]+$/i.test(val);
+        }
+
+        urlInput.addEventListener('input', function () {
+            var val = urlInput.value.trim();
+            errBox.style.display = 'none';
+            if (isValidImageUrl(val)) {
+                previewImg.src = val;
+                previewWrap.style.display = 'block';
+            } else {
+                previewWrap.style.display = 'none';
+                previewImg.removeAttribute('src');
+            }
+        });
+
+        previewImg.addEventListener('error', function () {
+            if (urlInput.value.trim()) {
+                previewWrap.style.display = 'none';
+            }
+        });
+
+        modal.querySelector('#me-url-modal-close').addEventListener('click', closeModal);
+        modal.querySelector('#me-url-modal-cancel').addEventListener('click', closeModal);
+        modal.addEventListener('click', function (e) {
+            if (e.target === modal) closeModal();
+        });
+
+        modal.querySelector('#me-url-modal-insert').addEventListener('click', function () {
+            var url = urlInput.value.trim();
+            var alt = altInput.value.trim();
+            if (!isValidImageUrl(url)) {
+                errBox.textContent = 'Please enter a valid image URL starting with https://, http://, or /.';
+                errBox.style.display = 'block';
+                urlInput.focus();
+                return;
+            }
+            if (activeUrlEditor) {
+                var editorRef = activeUrlEditor;
+                var source = alt ? { src: url, alt: alt } : url;
+                editorRef.focus();
+                editorRef.execute('insertImage', { source: source });
+            }
+            closeModal();
+        });
+
+        return modal;
+    }
+
+    function openImageUrlModal(editor) {
+        var modal = ensureImageUrlModal();
+        activeUrlEditor = editor;
+        var urlInput = modal.querySelector('#me-image-url-input');
+        var altInput = modal.querySelector('#me-image-alt-input');
+        var errBox = modal.querySelector('#me-image-url-error');
+        var previewWrap = modal.querySelector('#me-image-url-preview-wrap');
+        var previewImg = modal.querySelector('#me-image-url-preview');
+
+        urlInput.value = '';
+        altInput.value = '';
+        errBox.style.display = 'none';
+        previewWrap.style.display = 'none';
+        previewImg.removeAttribute('src');
+        modal.style.display = 'flex';
+        setTimeout(function () { urlInput.focus(); }, 30);
+    }
+
+    function MonthlyEditionImageByUrlPlugin(editor) {
+        editor.ui.componentFactory.add('insertImageByUrl', function (locale) {
+            var ButtonView = editor.ui.componentFactory.create('undo').constructor;
+            var view = new ButtonView(locale);
+            view.set({
+                label: 'Insert image by URL (link)',
+                icon: '<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M10.5 3.5a3.5 3.5 0 0 1 2.475 5.975l-1.5 1.5a3.5 3.5 0 0 1-4.95-4.95l.707-.707 1.06 1.06-.706.708a2 2 0 1 0 2.828 2.828l1.5-1.5a2 2 0 1 0-2.828-2.828l-.53.53-1.06-1.06.53-.53A3.5 3.5 0 0 1 10.5 3.5Zm-6 6a1.5 1.5 0 0 0-1.5 1.5v5A1.5 1.5 0 0 0 4.5 17.5h8a1.5 1.5 0 0 0 1.5-1.5v-3.5h-1.5V16h-8v-5H8V9.5H4.5Zm1.75 5.25 1.9-2.3 1.4 1.65 1.7-2.05 1.75 2.7H6.25Z"/></svg>',
+                tooltip: true
+            });
+            view.on('execute', function () {
+                openImageUrlModal(editor);
+            });
+            return view;
+        });
+    }
+
+    function editorConfig() {
+        return {
+            extraPlugins: [MonthlyEditionUploadAdapterPlugin, MonthlyEditionImageByUrlPlugin],
+            toolbar: [
+                'undo', 'redo', '|',
+                'heading', '|',
+                'bold', 'italic', 'link', '|',
+                'uploadImage', 'insertImageByUrl', '|',
+                'blockQuote', 'insertTable', 'mediaEmbed', '|',
+                'bulletedList', 'numberedList', 'outdent', 'indent'
+            ],
+            image: {
+                toolbar: [
+                    'imageStyle:inline',
+                    'imageStyle:block',
+                    'imageStyle:side',
+                    '|',
+                    'imageStyle:alignLeft',
+                    'imageStyle:alignRight',
+                    '|',
+                    'toggleImageCaption',
+                    'imageTextAlternative'
+                ]
+            }
+        };
+    }
 
     function titleFor(id) {
         var option = document.querySelector('.me-blog-option[data-blog-id="' + id + '"]');
@@ -147,8 +387,21 @@ window.MonthlyEditionForm = (function () {
         }
         if (sectionEditors[textarea.id] || textarea.dataset.ckReady === '1') return;
         textarea.dataset.ckReady = '1';
-        ClassicEditor.create(textarea).then(function (editor) {
+        ClassicEditor.create(textarea, editorConfig()).then(function (editor) {
             sectionEditors[textarea.id] = editor;
+        }).catch(console.error);
+    }
+
+    function createStandaloneEditor(selector) {
+        var el = typeof selector === 'string' ? document.querySelector(selector) : selector;
+        if (!el || typeof ClassicEditor === 'undefined') return;
+        if (!el.id) {
+            el.id = 'me-standalone-editor-' + Date.now() + '-' + Math.floor(Math.random() * 10000);
+        }
+        if (standaloneEditors[el.id] || el.dataset.ckReady === '1') return;
+        el.dataset.ckReady = '1';
+        ClassicEditor.create(el, editorConfig()).then(function (editor) {
+            standaloneEditors[el.id] = editor;
         }).catch(console.error);
     }
 
@@ -233,12 +486,14 @@ window.MonthlyEditionForm = (function () {
     }
 
     function syncEditorsToTextareas() {
-        Object.keys(sectionEditors).forEach(function (id) {
-            try {
-                if (sectionEditors[id] && typeof sectionEditors[id].updateSourceElement === 'function') {
-                    sectionEditors[id].updateSourceElement();
-                }
-            } catch (e) {}
+        [sectionEditors, standaloneEditors].forEach(function (map) {
+            Object.keys(map).forEach(function (id) {
+                try {
+                    if (map[id] && typeof map[id].updateSourceElement === 'function') {
+                        map[id].updateSourceElement();
+                    }
+                } catch (e) {}
+            });
         });
     }
 
@@ -308,5 +563,8 @@ window.MonthlyEditionForm = (function () {
         initSections();
     }
 
-    return { init: init };
+    return {
+        init: init,
+        createEditor: createStandaloneEditor
+    };
 })();

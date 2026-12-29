@@ -21,7 +21,12 @@ class S3UploadService
             throw new \RuntimeException('AWS S3 credentials are not configured in .env.');
         }
 
-        $origName = preg_replace('/[^A-Za-z0-9._-]/', '_', $file->getClientOriginalName() ?: 'image.jpg');
+        $rawName = $file->getClientOriginalName() ?: 'image.jpg';
+        $ext = pathinfo($rawName, PATHINFO_EXTENSION) ?: ($file->guessExtension() ?: 'jpg');
+        $base = pathinfo($rawName, PATHINFO_FILENAME) ?: 'image';
+        $base = substr(preg_replace('/[^A-Za-z0-9_-]/', '_', $base), 0, 60);
+        $ext = preg_replace('/[^A-Za-z0-9]/', '', $ext);
+        $origName = $base . '.' . $ext;
         $timePrefix = date('Y-m-d-H-i-s') . '-' . substr((string) microtime(true), -4);
         $folder = 'shadowsphotoprinting/raw/' . strtolower(date('F')) . '-' . date('d-Y-Y-m-d-H-i-s');
         if ($subFolder !== '') {
