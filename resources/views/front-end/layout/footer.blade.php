@@ -366,40 +366,108 @@
         overflow: hidden !important;
     }
     #login-form .modal-header {
-        border-bottom: 3px solid #E1B1BA !important;
-        padding: 14px 22px !important;
-        background: #506B5B !important;
+        border-bottom: 2px solid #C8D2CB !important;
+        padding: 16px 24px !important;
+        background: linear-gradient(135deg, #506B5B 0%, #354D40 100%) !important;
         display: flex !important;
         align-items: center !important;
         justify-content: space-between !important;
+        gap: 14px !important;
         position: relative;
         z-index: 10;
+    }
+    #login-form .v3-login-header-brand {
+        display: flex !important;
+        align-items: center !important;
+        gap: 13px !important;
+        min-width: 0;
+    }
+    #login-form .v3-login-header-icon {
+        width: 42px !important;
+        height: 42px !important;
+        border-radius: 50% !important;
+        background: rgba(255, 255, 255, 0.09) !important;
+        border: 1px solid rgba(255, 255, 255, 0.16) !important;
+        color: #FAF7F0 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        font-size: 20px !important;
+        flex: 0 0 42px !important;
+    }
+    #login-form .v3-login-header-text {
+        min-width: 0;
     }
     #login-form .v3-login-modal-title {
         margin: 0 !important;
         font-family: 'Marcellus', Georgia, serif !important;
-        font-size: 20px !important;
+        font-size: 23px !important;
         font-weight: 400 !important;
         color: #FFFFFF !important;
         letter-spacing: 0.01em;
+        line-height: 1.2 !important;
     }
-    #login-form .btn-close {
-        width: 32px !important;
-        height: 32px !important;
+    #login-form .v3-login-modal-subtitle {
+        margin: 2px 0 0 !important;
+        font-family: 'Figtree', 'DM Sans', sans-serif !important;
+        font-size: 13px !important;
+        font-weight: 400 !important;
+        color: #DCE7E0 !important;
+        line-height: 1.35 !important;
+    }
+    @media (max-width: 575px) {
+        #login-form .modal-header {
+            padding: 12px 14px !important;
+            gap: 10px !important;
+        }
+        #login-form .v3-login-header-brand {
+            gap: 10px !important;
+        }
+        #login-form .v3-login-header-icon {
+            width: 34px !important;
+            height: 34px !important;
+            flex: 0 0 34px !important;
+            font-size: 15px !important;
+        }
+        #login-form .v3-login-modal-title {
+            font-size: 16.5px !important;
+            white-space: nowrap;
+        }
+        #login-form .v3-login-modal-subtitle {
+            font-size: 11px !important;
+        }
+        #login-form .v3-login-close-btn {
+            width: 30px !important;
+            height: 30px !important;
+            flex: 0 0 30px !important;
+        }
+    }
+    #login-form .v3-login-close-btn {
+        width: 34px !important;
+        height: 34px !important;
         padding: 0 !important;
         margin: 0 !important;
+        border: 1px solid rgba(255, 255, 255, 0.22) !important;
         border-radius: 50% !important;
-        background-color: rgba(255, 255, 255, 0.16) !important;
-        filter: invert(1) grayscale(100%) brightness(200%) !important;
-        opacity: 0.92 !important;
+        background: rgba(255, 255, 255, 0.14) !important;
+        color: #FFFFFF !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
         cursor: pointer;
+        flex: 0 0 34px !important;
         position: relative;
         z-index: 11;
-        transition: background-color 0.2s ease, opacity 0.2s ease;
+        transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
     }
-    #login-form .btn-close:hover {
-        background-color: rgba(255, 255, 255, 0.28) !important;
-        opacity: 1 !important;
+    #login-form .v3-login-close-btn:hover {
+        background: rgba(107, 138, 120, 0.55) !important;
+        border-color: rgba(220, 231, 224, 0.45) !important;
+        transform: scale(1.05);
+    }
+    #login-form .v3-login-close-btn:focus-visible {
+        outline: 2px solid rgba(255, 255, 255, 0.6) !important;
+        outline-offset: 2px;
     }
     #login-form .woocommerce-notices-wrapper {
         padding: 24px 26px 26px !important;
@@ -551,8 +619,20 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="v3-login-modal-title">Welcome to Shadows</h5>
-                    <button type="button" class="btn-close mfp-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <div class="v3-login-header-brand">
+                        <span class="v3-login-header-icon" aria-hidden="true">
+                            <i class="fas fa-camera-retro"></i>
+                        </span>
+                        <div class="v3-login-header-text">
+                            <h5 class="v3-login-modal-title">Welcome to Shadows</h5>
+                            <p class="v3-login-modal-subtitle">Affordable Memories, Beautiful Prints</p>
+                        </div>
+                    </div>
+                    <button type="button" class="v3-login-close-btn mfp-close" data-bs-dismiss="modal" data-dismiss="modal" aria-label="Close">
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <path d="M2 2L12 12M12 2L2 12" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </button>
                 </div>
                 <div class="woocommerce-notices-wrapper">
                     <div class="row">
