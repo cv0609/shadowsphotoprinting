@@ -1,102 +1,134 @@
 <div id="afterpay-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="afterpayModalTitle" aria-hidden="true">
     <style>
+        #afterpay-modal .modal-dialog {
+            margin: 14px auto;
+            max-width: min(820px, calc(100vw - 24px)) !important;
+        }
+
         #afterpay-modal .modal-content {
-            width: calc(100% - 20px);
-            margin: 0 auto;
-            border-radius: 16px;
-            border: 1px solid #E4DEC9;
-            background: #FFFFFF;
-            box-shadow: 0 24px 60px rgba(0, 25, 58, 0.22);
+            width: 100% !important;
+            margin: 0 auto !important;
+            padding: 0 !important;
+            border-radius: 16px !important;
+            border: 1px solid #E4DEC9 !important;
+            background: #FFFFFF !important;
+            box-shadow: 0 24px 60px rgba(0, 25, 58, 0.22) !important;
+            max-height: calc(100vh - 28px);
+            overflow-y: auto;
         }
 
         #afterpay-modal .sail-modal-header {
             border-bottom: 0;
-            padding: 14px 18px 0;
-            display: flex;
-            justify-content: flex-end;
+            padding: 14px 16px 0 !important;
+            display: flex !important;
+            justify-content: flex-end !important;
+            position: relative;
+            z-index: 20;
         }
 
         #afterpay-modal #close-sail-modal {
-            background: #FAF7F0;
-            border: 1px solid #E4DEC9;
-            border-radius: 50%;
-            width: 36px;
-            height: 36px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
+            background: #FAF7F0 !important;
+            border: 1px solid #E4DEC9 !important;
+            border-radius: 50% !important;
+            width: 36px !important;
+            height: 36px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
             cursor: pointer;
-            padding: 0;
+            padding: 0 !important;
+            position: relative !important;
+            right: 0 !important;
+            top: 0 !important;
+            z-index: 25;
+            pointer-events: auto;
         }
 
         #afterpay-modal .modal-body.model-body-after {
-            padding: 8px 28px 28px;
+            padding: 6px 28px 28px !important;
+            text-align: center;
         }
 
         #afterpay-modal .afterpay-modal-logo {
-            margin-bottom: 8px;
+            margin: 0 auto 8px !important;
+            text-align: center !important;
         }
 
         #afterpay-modal h3.afterpay-modal-headline {
-            color: #00193a;
-            font-size: 40px;
-            font-weight: 800;
-            line-height: 1.1;
-            padding-top: 16px;
-            margin: 0;
+            color: #00193a !important;
+            font-size: clamp(24px, 4vw, 38px) !important;
+            font-weight: 800 !important;
+            line-height: 1.15 !important;
+            padding-top: 10px !important;
+            margin: 0 auto !important;
+            text-align: center !important;
         }
 
         #afterpay-modal h3.afterpay-modal-headline span {
-            color: #506B5B;
+            color: #506B5B !important;
             margin-left: 6px;
         }
 
         #afterpay-modal .modal-body.model-body-after .model-svg-flex {
-            display: flex;
-            justify-content: center;
-            align-items: flex-start;
-            gap: 16px;
-            margin-top: 26px;
+            display: flex !important;
+            flex-direction: row !important;
+            justify-content: center !important;
+            align-items: flex-start !important;
+            gap: 18px !important;
+            margin-top: 24px !important;
         }
 
         #afterpay-modal .modal-body.model-body-after .model-svg-flex img {
-            width: 64px;
-            height: 61px;
-            object-fit: contain;
+            width: 58px !important;
+            height: 56px !important;
+            object-fit: contain !important;
+            margin: 0 auto !important;
+            display: block !important;
         }
 
         #afterpay-modal .modal-body.model-body-after .model-svg-flex .model-svg-center {
-            width: calc(100% / 3);
-            text-align: center;
+            width: calc(100% / 3) !important;
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            text-align: center !important;
+            gap: 4px !important;
         }
 
         #afterpay-modal .modal-body.model-body-after .model-svg-flex .model-svg-center h4 {
-            color: #00193a;
-            font-size: 16px;
-            font-weight: 700;
-            padding-top: 10px;
-            margin: 0 0 4px;
+            color: #00193a !important;
+            font-size: 15px !important;
+            font-weight: 700 !important;
+            padding-top: 8px !important;
+            margin: 0 !important;
         }
 
         #afterpay-modal .modal-body.model-body-after .model-svg-flex .model-svg-center p {
-            padding: 0;
-            color: #4F5852;
-            font-weight: 500;
-            font-size: 14px;
-            margin: 0 auto;
+            padding: 0 !important;
+            color: #4F5852 !important;
+            font-weight: 500 !important;
+            font-size: 13.5px !important;
+            margin: 0 auto !important;
+            max-width: none !important;
+            text-align: center !important;
         }
 
         #afterpay-modal .disclaimer {
             color: #4F5852 !important;
-            font-size: 11px;
-            line-height: 1.45;
-            margin-top: 24px;
+            font-size: 11px !important;
+            line-height: 1.45 !important;
+            margin-top: 22px !important;
+            text-align: center !important;
         }
 
         @media (max-width: 767px) {
+            #afterpay-modal .modal-body.model-body-after {
+                padding: 4px 16px 22px !important;
+            }
+
             #afterpay-modal h3.afterpay-modal-headline {
-                font-size: 30px;
-                text-align: center !important;
+                font-size: 24px !important;
+                padding-top: 6px !important;
             }
 
             #afterpay-modal h3.afterpay-modal-headline span {
@@ -104,28 +136,34 @@
                 margin-left: 0;
             }
 
-            #afterpay-modal .afterpay-modal-logo {
-                text-align: center;
-            }
-
             #afterpay-modal .modal-body.model-body-after .model-svg-flex {
-                flex-direction: column;
-                align-items: center;
+                flex-direction: column !important;
+                align-items: center !important;
+                gap: 18px !important;
+                margin-top: 18px !important;
             }
 
             #afterpay-modal .modal-body.model-body-after .model-svg-flex .model-svg-center {
-                width: 100%;
+                width: 100% !important;
+                flex-direction: column !important;
+                align-items: center !important;
+            }
+
+            #afterpay-modal .modal-body.model-body-after .model-svg-flex img {
+                width: 50px !important;
+                height: 48px !important;
             }
 
             #afterpay-modal .disclaimer {
-                text-align: center !important;
+                font-size: 10.5px !important;
+                margin-top: 18px !important;
             }
         }
     </style>
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content">
             <div class="modal-header sail-modal-header">
-                <button type="button" class="close" id="close-sail-modal" data-bs-dismiss="modal" data-dismiss="modal" aria-label="Close">
+                <button type="button" class="close" id="close-sail-modal" data-bs-dismiss="modal" data-dismiss="modal" aria-label="Close" onclick="window.closeAfterpayModal && window.closeAfterpayModal()">
                     <svg xmlns="http://www.w3.org/2000/svg" focusable="false" width="16" height="16" viewBox="0 0 30 30" aria-hidden="true">
                         <line x1="2" y1="2" x2="28" y2="28" stroke="#303632" stroke-linecap="round" stroke-width="2.5"></line>
                         <line x1="2" y1="28" x2="28" y2="2" stroke="#303632" stroke-linecap="round" stroke-width="2.5"></line>
@@ -175,3 +213,30 @@
         </div>
     </div>
 </div>
+<script>
+    window.closeAfterpayModal = function () {
+        var el = document.getElementById('afterpay-modal');
+        if (!el) return;
+        try {
+            if (window.bootstrap && bootstrap.Modal) {
+                var inst = (bootstrap.Modal.getInstance && bootstrap.Modal.getInstance(el)) || bootstrap.Modal.getOrCreateInstance(el);
+                if (inst) inst.hide();
+            }
+        } catch (e) {}
+        try {
+            if (window.jQuery && jQuery.fn && jQuery.fn.modal) {
+                jQuery(el).modal('hide');
+            }
+        } catch (e) {}
+        el.classList.remove('show');
+        el.style.display = 'none';
+        el.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('modal-open');
+        document.body.style.removeProperty('overflow');
+        document.body.style.removeProperty('padding-right');
+        var backdrops = document.querySelectorAll('.modal-backdrop');
+        for (var i = 0; i < backdrops.length; i++) {
+            backdrops[i].parentNode.removeChild(backdrops[i]);
+        }
+    };
+</script>
