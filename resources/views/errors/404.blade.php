@@ -2,6 +2,7 @@
 <html>
 <head>
     <title>404 Not Found</title>
+    <link rel="icon" href="{{ asset('assets/images/favicon.jpg') }}" type="image/x-icon">
     <style>
        *{
         box-sizing: border-box;

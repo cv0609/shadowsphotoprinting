@@ -1,0 +1,177 @@
+<div id="afterpay-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="afterpayModalTitle" aria-hidden="true">
+    <style>
+        #afterpay-modal .modal-content {
+            width: calc(100% - 20px);
+            margin: 0 auto;
+            border-radius: 16px;
+            border: 1px solid #E4DEC9;
+            background: #FFFFFF;
+            box-shadow: 0 24px 60px rgba(0, 25, 58, 0.22);
+        }
+
+        #afterpay-modal .sail-modal-header {
+            border-bottom: 0;
+            padding: 14px 18px 0;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        #afterpay-modal #close-sail-modal {
+            background: #FAF7F0;
+            border: 1px solid #E4DEC9;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        #afterpay-modal .modal-body.model-body-after {
+            padding: 8px 28px 28px;
+        }
+
+        #afterpay-modal .afterpay-modal-logo {
+            margin-bottom: 8px;
+        }
+
+        #afterpay-modal h3.afterpay-modal-headline {
+            color: #00193a;
+            font-size: 40px;
+            font-weight: 800;
+            line-height: 1.1;
+            padding-top: 16px;
+            margin: 0;
+        }
+
+        #afterpay-modal h3.afterpay-modal-headline span {
+            color: #506B5B;
+            margin-left: 6px;
+        }
+
+        #afterpay-modal .modal-body.model-body-after .model-svg-flex {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 16px;
+            margin-top: 26px;
+        }
+
+        #afterpay-modal .modal-body.model-body-after .model-svg-flex img {
+            width: 64px;
+            height: 61px;
+            object-fit: contain;
+        }
+
+        #afterpay-modal .modal-body.model-body-after .model-svg-flex .model-svg-center {
+            width: calc(100% / 3);
+            text-align: center;
+        }
+
+        #afterpay-modal .modal-body.model-body-after .model-svg-flex .model-svg-center h4 {
+            color: #00193a;
+            font-size: 16px;
+            font-weight: 700;
+            padding-top: 10px;
+            margin: 0 0 4px;
+        }
+
+        #afterpay-modal .modal-body.model-body-after .model-svg-flex .model-svg-center p {
+            padding: 0;
+            color: #4F5852;
+            font-weight: 500;
+            font-size: 14px;
+            margin: 0 auto;
+        }
+
+        #afterpay-modal .disclaimer {
+            color: #4F5852 !important;
+            font-size: 11px;
+            line-height: 1.45;
+            margin-top: 24px;
+        }
+
+        @media (max-width: 767px) {
+            #afterpay-modal h3.afterpay-modal-headline {
+                font-size: 30px;
+                text-align: center !important;
+            }
+
+            #afterpay-modal h3.afterpay-modal-headline span {
+                display: block;
+                margin-left: 0;
+            }
+
+            #afterpay-modal .afterpay-modal-logo {
+                text-align: center;
+            }
+
+            #afterpay-modal .modal-body.model-body-after .model-svg-flex {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            #afterpay-modal .modal-body.model-body-after .model-svg-flex .model-svg-center {
+                width: 100%;
+            }
+
+            #afterpay-modal .disclaimer {
+                text-align: center !important;
+            }
+        }
+    </style>
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header sail-modal-header">
+                <button type="button" class="close" id="close-sail-modal" data-bs-dismiss="modal" data-dismiss="modal" aria-label="Close">
+                    <svg xmlns="http://www.w3.org/2000/svg" focusable="false" width="16" height="16" viewBox="0 0 30 30" aria-hidden="true">
+                        <line x1="2" y1="2" x2="28" y2="28" stroke="#303632" stroke-linecap="round" stroke-width="2.5"></line>
+                        <line x1="2" y1="28" x2="28" y2="2" stroke="#303632" stroke-linecap="round" stroke-width="2.5"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body model-body-after">
+                <div class="model-body-main">
+                    <div class="afterpay-modal-logo">
+                        <svg xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" width="142" height="42" viewBox="0 0 100 21">
+                            <path fill="#b2fce4" d="M89.85 20.92h-78.9a10.42 10.42 0 110-20.82h78.89a10.42 10.42 0 010 20.83v-.01z"></path>
+                            <g fill="#000000">
+                                <path d="M85.05 6.37L82.88 5.1l-2.2-1.27a2.2 2.2 0 00-3.3 1.9v.29c0 .16.08.3.22.38l1.03.58c.28.16.63-.04.63-.37v-.67c0-.34.36-.54.65-.38l2.02 1.16 2 1.15c.3.16.3.58 0 .75l-2 1.15-2.02 1.16a.43.43 0 01-.65-.38v-.33a2.2 2.2 0 00-3.28-1.9l-2.2 1.26-2.19 1.25a2.2 2.2 0 000 3.8l2.18 1.25 2.2 1.27a2.2 2.2 0 003.3-1.9v-.3c0-.15-.09-.3-.23-.37L78.02 14a.43.43 0 00-.64.37v.67c0 .34-.36.54-.65.38l-2-1.16-2-1.15a.43.43 0 010-.75l2-1.15 2-1.16c.3-.16.65.05.65.38v.33a2.2 2.2 0 003.3 1.9l2.2-1.26 2.17-1.25a2.2 2.2 0 000-3.8z"></path>
+                                <path d="M70.77 6.78l-5.1 10.53h-2.12l1.91-3.93-3-6.6h2.17l1.93 4.42 2.1-4.42h2.11z"></path>
+                                <path d="M19.8 10.5c0-1.24-.92-2.12-2.04-2.12s-2.03.9-2.03 2.14c0 1.23.91 2.14 2.03 2.14s2.03-.88 2.03-2.14m.02 3.74v-.97a3 3 0 01-2.36 1.09c-2.05 0-3.6-1.65-3.6-3.86 0-2.2 1.61-3.87 3.65-3.87.95 0 1.76.42 2.31 1.08v-.95h1.84v7.48h-1.84z"></path>
+                                <path d="M30.6 12.6c-.65 0-.84-.24-.84-.87V8.4h1.2V6.78h-1.2V4.96h-1.88v1.82h-2.43v-.74c0-.63.24-.87.9-.87h.42V3.72h-.9c-1.56 0-2.3.5-2.3 2.07v1h-1.04V8.4h1.04v5.85h1.88V8.4h2.43v3.66c0 1.53.6 2.19 2.11 2.19h.97V12.6h-.37z"></path>
+                                <path d="M37.35 9.85c-.13-.97-.93-1.56-1.86-1.56-.92 0-1.7.57-1.88 1.56h3.74zM33.6 11c.13 1.1.93 1.74 1.93 1.74.8 0 1.4-.37 1.76-.97h1.94c-.45 1.58-1.87 2.6-3.74 2.6a3.68 3.68 0 01-3.85-3.85 3.78 3.78 0 013.9-3.9 3.74 3.74 0 013.8 4.38H33.6z"></path>
+                                <path d="M51.35 10.5c0-1.2-.9-2.12-2.03-2.12-1.12 0-2.03.9-2.03 2.14 0 1.23.9 2.14 2.03 2.14 1.12 0 2.03-.93 2.03-2.14m-5.92 6.79V6.78h1.84v.97a2.97 2.97 0 012.36-1.1c2.02 0 3.6 1.65 3.6 3.85s-1.6 3.87-3.65 3.87a2.9 2.9 0 01-2.26-1v3.93h-1.9.01z"></path>
+                                <path d="M59.86 10.5c0-1.24-.9-2.12-2.03-2.12-1.12 0-2.04.9-2.04 2.14 0 1.23.92 2.14 2.04 2.14s2.03-.88 2.03-2.14m.02 3.74v-.97a3 3 0 01-2.36 1.09c-2.05 0-3.6-1.65-3.6-3.86 0-2.2 1.61-3.87 3.64-3.87.96 0 1.76.42 2.32 1.08v-.95h1.84v7.48h-1.84z"></path>
+                                <path d="M42.11 7.5s.47-.86 1.62-.86c.5 0 .8.17.8.17v1.9s-.69-.42-1.32-.33c-.64.09-1.04.67-1.04 1.45v4.42h-1.9V6.78h1.84v.73z"></path>
+                            </g>
+                        </svg>
+                    </div>
+                    <h3 class="afterpay-modal-headline" id="afterpayModalTitle">BUY NOW.<span>PAY IT IN 4</span><div>INTEREST-FREE INSTALMENTS</div></h3>
+                    <div class="model-svg-flex">
+                        <div class="model-svg-center">
+                            <span><img src="{{ asset('afterpay-1.png') }}" alt="Choose Afterpay at checkout"></span>
+                            <h4>CHOOSE AFTERPAY</h4>
+                            <p>At checkout.</p>
+                        </div>
+                        <div class="model-svg-center">
+                            <span><img src="{{ asset('afterpay-2.png') }}" alt="Login or sign up for Afterpay"></span>
+                            <h4>LOGIN OR SIGN UP</h4>
+                            <p>Free and simple to apply.</p>
+                        </div>
+                        <div class="model-svg-center">
+                            <span><img src="{{ asset('afterpay.png') }}" alt="Pay it in 4 instalments with Afterpay"></span>
+                            <h4>PAY IT IN 4</h4>
+                            <p>Approx every 2 weeks.</p>
+                        </div>
+                    </div>
+                    <div class="disclaimer">
+                        SEE YOUR PAYMENT SCHEDULE FOR FULL BREAKDOWN OF YOUR INSTALMENTS AND DUE DATES IN THE AFTERPAY APP OR WEB PORTAL AFTER YOU CHECK OUT. YOUR INSTALMENTS AND DUE DATES WILL TAKE INTO ACCOUNT YOUR PREFERRED PAYMENT DATE, AND WHETHER NO PAYMENT UPFRONT OR HIGHER UPFRONT PAYMENT APPLIES.<br><br>LATE FEES, ELIGIBILITY CRITERIA AND T&amp;CS APPLY. AUSTRALIAN CREDIT LICENCE 527911.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

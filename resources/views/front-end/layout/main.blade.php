@@ -13,6 +13,7 @@
         @include('front-end.layout.header')
         @yield('content')
         @include('front-end.layout.footer')
+        @include('front-end.layout.afterpay-modal')
     </div> 
 </body>
 @include('front-end.layout.script')

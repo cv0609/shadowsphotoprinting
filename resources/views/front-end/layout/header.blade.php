@@ -986,7 +986,7 @@ $CartCount = $cartModel::getCartCount();
     function openAugustPromotion() {
         @auth
         var el = document.getElementById('augustPromotionPopup');
-        var isClaimed = el && el.getAttribute('data-coupon-claimed') === '1';
+        var isClaimed = {{ auth()->user()->is_august_coupon == 1 ? 'true' : 'false' }} || (el && el.getAttribute('data-coupon-claimed') === '1');
         if (!isClaimed) {
             if (el) {
                 if (window.bootstrap && bootstrap.Modal) {

@@ -833,7 +833,7 @@ function bindEvents() {
       }
 
       if (data?.error) {
-        alert(data.message || 'Unable to switch shipping country.');
+        showPopupNotice('Shipping Country', data.message || 'Unable to switch shipping country.');
         el.shopShippingCountrySelect.value = prevShippingCountry;
         return;
       }
@@ -1056,7 +1056,7 @@ function bindEvents() {
       el.btnCopyJson.textContent = 'Copied!';
       setTimeout(() => (el.btnCopyJson.textContent = 'Copy JSON'), 1500);
     } catch {
-      alert('Copy failed — please select and copy the JSON manually.');
+      showPopupNotice('Copy Failed', 'Copy failed — please select and copy the JSON manually.');
     }
   });
 
@@ -1071,8 +1071,14 @@ function bindEvents() {
     el.dypToast.classList.toggle('dyp-toast-error', Boolean(isError));
     el.dypToast.classList.remove('hidden');
     if (toastTimer) clearTimeout(toastTimer);
-    if (isError) {
-      toastTimer = setTimeout(() => el.dypToast?.classList.add('hidden'), 4000);
+    toastTimer = setTimeout(() => el.dypToast?.classList.add('hidden'), 3000);
+  };
+
+  const showPopupNotice = (title, message) => {
+    if (typeof window.showV3Notice === 'function') {
+      window.showV3Notice(title || 'Notice', message || '', 'OK');
+    } else {
+      showToast(message, true);
     }
   };
 
@@ -1080,7 +1086,7 @@ function bindEvents() {
     const modal = document.getElementById('packageRestrictionModal');
     const msgEl = document.getElementById('pkg-restriction-message');
     if (!modal || !msgEl) {
-      alert(violations.join('\n'));
+      showPopupNotice('Package Restriction', violations.join('\n'));
       return;
     }
     msgEl.innerHTML = `
@@ -1168,14 +1174,12 @@ function bindEvents() {
   const handleAddAllToCart = async () => {
     if (isAddingToCart) return;
     if (getSelectedPhotosCount() === 0) {
-      showToast('Please select an image', true);
-      alert('Please select an image');
+      showPopupNotice('No Image Selected', 'Please select an image');
       return;
     }
     const payload = buildAllOrderPayloads();
     if (!payload.length) {
-      showToast('Please set a quantity of at least 1 on one or more print sizes.', true);
-      alert('Please set a quantity of at least 1 on one or more print sizes.');
+      showPopupNotice('Quantity Required', 'Please set a quantity of at least 1 on one or more print sizes.');
       return;
     }
     if (!validatePackageRestrictions()) return;
@@ -1213,8 +1217,7 @@ function bindEvents() {
           await handleAddAllToCart();
         });
       } else {
-        showToast(result?.message || 'Unable to add items to cart.', true);
-        alert(result?.message || 'Unable to add items to cart.');
+        showPopupNotice('Unable to Add to Cart', result?.message || 'Unable to add items to cart.');
       }
     } finally {
       if (!succeeded) {

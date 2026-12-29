@@ -4,6 +4,13 @@
 <link rel="stylesheet" href="{{ asset('assets/design-your-prints/css/styles.css') }}?v={{ filemtime(public_path('assets/design-your-prints/css/styles.css')) }}" />
 <style>
   /* Hide site-wide floating buttons and footer newsletter strip on this focused ordering page */
+  html,
+  body,
+  .main-page {
+    background-color: #FFFFFF !important;
+    color: #303632 !important;
+  }
+
   .newsletter-popup-button-container,
   .ambassador-button-container,
   .footer-top-strip {
@@ -326,43 +333,48 @@
     </div>
   </div>
   <div id="countryConflictModal" role="dialog" aria-modal="true" aria-labelledby="countryConflictModalLabel"
-    style="display: none; position: fixed; inset: 0; z-index: 99999; background: rgba(0, 0, 0, 0.65);">
-    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 92%; max-width: 540px; background: #fff; color: #222; border-radius: 6px; overflow: hidden; box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);">
-      <div style="display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; background: #f8f9fa; border-bottom: 1px solid #ddd;">
-        <h5 id="countryConflictModalLabel" style="margin: 0; color: #222; font-size: 18px; font-weight: 600;">
-          <i class="fas fa-exclamation-triangle" style="color: #d39e00;"></i> Different Shipping Country
+    style="display: none; position: fixed; inset: 0; z-index: 100020; background: rgba(20, 26, 22, 0.58); backdrop-filter: blur(2px);">
+    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 92%; max-width: 520px; background: #FAF7F0; color: #303632; border: 1px solid #E4DEC9; border-radius: 16px; overflow: hidden; box-shadow: 0 24px 60px rgba(20, 26, 22, 0.32); font-family: 'Figtree', 'DM Sans', sans-serif;">
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 22px; background: #506B5B; border-bottom: 3px solid #E1B1BA;">
+        <h5 id="countryConflictModalLabel" style="margin: 0; color: #FFFFFF; font-family: 'Marcellus', Georgia, serif; font-size: 20px; font-weight: 400; display: flex; align-items: center; gap: 10px;">
+          <i class="fas fa-exclamation-triangle" style="color: #E1B1BA; font-size: 17px;" aria-hidden="true"></i>
+          <span>Different Shipping Country</span>
         </h5>
         <button type="button" class="country-conflict-cancel" aria-label="Close"
-          style="border: 0; background: transparent; color: #333; font-size: 28px; line-height: 1; cursor: pointer;">&times;</button>
+          style="width: 32px; height: 32px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.16); color: #FFFFFF; font-size: 20px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;">&times;</button>
       </div>
-      <div style="padding: 24px; background: #fff;">
-        <p id="country-conflict-message" style="color: #222; font-size: 15px; line-height: 1.6; margin: 0;"></p>
+      <div style="padding: 22px 24px; background: #FAF7F0;">
+        <div style="background: #FFFFFF; border: 1px solid #E4DEC9; border-left: 4px solid #E1B1BA; border-radius: 10px; padding: 14px 16px;">
+          <p id="country-conflict-message" style="color: #303632; font-size: 14.5px; line-height: 1.6; margin: 0;"></p>
+        </div>
       </div>
-      <div style="display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; padding: 15px 20px; background: #f8f9fa; border-top: 1px solid #ddd;">
-        <button type="button" class="btn btn-secondary country-conflict-cancel">Cancel</button>
-        <button type="button" class="btn btn-danger" id="clear-country-conflict-cart">Replace Cart</button>
+      <div style="display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; padding: 14px 22px; background: #FFFFFF; border-top: 1px solid #ECE7DC;">
+        <button type="button" class="btn country-conflict-cancel" style="background: #FAF7F0; color: #303632; border: 1px solid #C8D2CB; border-radius: 8px; padding: 8px 18px; font-size: 14px; font-weight: 600;">Cancel</button>
+        <button type="button" class="btn" id="clear-country-conflict-cart" style="background: #9B2C2C; color: #FFFFFF; border: 1px solid #9B2C2C; border-radius: 8px; padding: 8px 20px; font-size: 14px; font-weight: 600;">Replace Cart</button>
       </div>
     </div>
   </div>
   <div id="packageRestrictionModal" role="dialog" aria-modal="true"
-    style="display: none; position: fixed; inset: 0; z-index: 99999; background: rgba(0, 0, 0, 0.65);">
-    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 92%; max-width: 720px; background: #fff; color: #222; border-radius: 0; overflow: hidden; box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);">
-      <div style="display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; background: #f8f9fa; border-bottom: 1px solid #ddd;">
-        <h5 style="margin: 0; color: #222; font-size: 18px; font-weight: 600;">
-          <i class="fas fa-exclamation-triangle text-danger"></i> Package Restriction Violation
+    style="display: none; position: fixed; inset: 0; z-index: 100020; background: rgba(20, 26, 22, 0.58); backdrop-filter: blur(2px);">
+    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 92%; max-width: 680px; background: #FAF7F0; color: #303632; border: 1px solid #E4DEC9; border-radius: 16px; overflow: hidden; box-shadow: 0 24px 60px rgba(20, 26, 22, 0.32); font-family: 'Figtree', 'DM Sans', sans-serif;">
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 22px; background: #506B5B; border-bottom: 3px solid #E1B1BA;">
+        <h5 style="margin: 0; color: #FFFFFF; font-family: 'Marcellus', Georgia, serif; font-size: 20px; font-weight: 400; display: flex; align-items: center; gap: 10px;">
+          <i class="fas fa-exclamation-triangle" style="color: #E1B1BA; font-size: 17px;" aria-hidden="true"></i>
+          <span>Package Restriction Violation</span>
         </h5>
         <button type="button" class="pkg-modal-close" aria-label="Close"
-          style="border: 0; background: transparent; color: #0891b2; font-size: 26px; line-height: 1; cursor: pointer;">&times;</button>
+          style="width: 32px; height: 32px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.16); color: #FFFFFF; font-size: 20px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;">&times;</button>
       </div>
-      <div style="padding: 20px; background: #fff;">
-        <div class="alert alert-info" style="border-radius: 0; border-left: 4px solid #69794E; margin-bottom: 14px;">
-          <i class="fas fa-info-circle"></i> You cannot add these items to your cart because they exceed the package restrictions.
+      <div style="padding: 20px 24px; background: #FAF7F0;">
+        <div style="background: #E3EAE4; color: #1F4A37; border: 1px solid rgba(80, 107, 91, 0.35); border-left: 4px solid #506B5B; border-radius: 8px; padding: 12px 14px; font-size: 14px; line-height: 1.5; display: flex; align-items: flex-start; gap: 10px; margin-bottom: 14px;">
+          <i class="fas fa-info-circle" style="color: #506B5B; margin-top: 3px;" aria-hidden="true"></i>
+          <span>You cannot add these items to your cart because they exceed the package restrictions.</span>
         </div>
-        <div id="pkg-restriction-message"></div>
+        <div id="pkg-restriction-message" style="background: #FFFFFF; border: 1px solid #E4DEC9; border-radius: 10px; padding: 14px 16px; color: #303632; font-size: 14px; line-height: 1.55;"></div>
       </div>
-      <div style="display: flex; justify-content: flex-end; padding: 14px 20px; background: #f8f9fa; border-top: 1px solid #ddd;">
-        <button type="button" class="btn btn-danger pkg-modal-close" style="border-radius: 0; padding: 8px 20px;">
-          <i class="fas fa-times"></i> Close
+      <div style="display: flex; justify-content: flex-end; padding: 14px 22px; background: #FFFFFF; border-top: 1px solid #ECE7DC;">
+        <button type="button" class="btn pkg-modal-close" style="background: #506B5B; color: #FFFFFF; border: none; border-radius: 8px; padding: 9px 22px; font-size: 14px; font-weight: 600;">
+          Close
         </button>
       </div>
     </div>
@@ -383,4 +395,96 @@
   window.DYP_CSRF_TOKEN = @json(csrf_token());
 </script>
 <script type="module" src="{{ asset('assets/design-your-prints/js/app.js') }}?v={{ filemtime(public_path('assets/design-your-prints/js/app.js')) }}"></script>
+<script>
+  (function () {
+    var initV3DypDropdowns = function () {
+      var enhanceSelect = function (selectEl, extraClass) {
+        if (!selectEl || selectEl.dataset.v3Enhanced === '1') return;
+        selectEl.dataset.v3Enhanced = '1';
+
+        var wrapper = document.createElement('div');
+        wrapper.className = 'v3-custom-select' + (extraClass ? ' ' + extraClass : '');
+
+        var trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.className = 'v3-custom-select-trigger';
+
+        var label = document.createElement('span');
+        var icon = document.createElement('i');
+        icon.className = 'fa-solid fa-chevron-down';
+        trigger.appendChild(label);
+        trigger.appendChild(icon);
+
+        var menu = document.createElement('div');
+        menu.className = 'v3-custom-select-menu';
+
+        var rebuildOptions = function () {
+          menu.innerHTML = '';
+          var selectedOpt = selectEl.options[selectEl.selectedIndex];
+          label.textContent = selectedOpt ? selectedOpt.textContent.trim() : '';
+
+          Array.prototype.forEach.call(selectEl.options, function (opt) {
+            var item = document.createElement('div');
+            item.className = 'v3-custom-select-option' + (opt.value === selectEl.value ? ' is-selected' : '');
+            item.textContent = opt.textContent.trim();
+            item.addEventListener('click', function (e) {
+              e.stopPropagation();
+              wrapper.classList.remove('is-open');
+              if (selectEl.value !== opt.value) {
+                selectEl.value = opt.value;
+                selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+              }
+              rebuildOptions();
+            });
+            menu.appendChild(item);
+          });
+        };
+
+        rebuildOptions();
+        selectEl.classList.add('v3-native-select-hidden');
+        selectEl.parentNode.insertBefore(wrapper, selectEl);
+        wrapper.appendChild(trigger);
+        wrapper.appendChild(menu);
+
+        trigger.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var wasOpen = wrapper.classList.contains('is-open');
+          document.querySelectorAll('.v3-custom-select.is-open').forEach(function (el) {
+            el.classList.remove('is-open');
+          });
+          if (!wasOpen) {
+            rebuildOptions();
+            wrapper.classList.add('is-open');
+          }
+        });
+
+        selectEl.addEventListener('change', rebuildOptions);
+
+        if (window.MutationObserver) {
+          new MutationObserver(rebuildOptions).observe(selectEl, {
+            childList: true,
+            subtree: true,
+            attributes: true
+          });
+        }
+      };
+
+      enhanceSelect(document.getElementById('shopShippingCountrySelect'), 'v3-custom-select--country');
+      enhanceSelect(document.getElementById('categorySelect'), 'v3-custom-select--category');
+      enhanceSelect(document.getElementById('weddingPackageSelect'), '');
+
+      document.addEventListener('click', function () {
+        document.querySelectorAll('.v3-custom-select.is-open').forEach(function (el) {
+          el.classList.remove('is-open');
+        });
+      });
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initV3DypDropdowns);
+    } else {
+      initV3DypDropdowns();
+    }
+  })();
+</script>
 @endsection

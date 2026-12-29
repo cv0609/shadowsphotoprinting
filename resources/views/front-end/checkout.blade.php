@@ -1,6 +1,6 @@
 @extends('front-end.layout.main')
 @section('styles')
-<link rel="stylesheet" href="{{ asset('assets/css/checkout.css') }}?v=8">
+<link rel="stylesheet" href="{{ asset('assets/css/checkout.css') }}?v=22">
 @endsection
 @section('content')
 @php
@@ -386,7 +386,7 @@
                                                         
                                                         {{-- Show package name in small text if multiple packages --}}
                                                         @if(count($package_groups) > 1)
-                                                            <br><small style="color: #FFC205;">Package: {{ $package->product_title }}</small>
+                                                            <br><small class="checkout-package-subnote">Package: {{ $package->product_title }}</small>
                                                         @endif
                                                     </td>
                                                     <td>
@@ -532,25 +532,25 @@
 
                             </div>
 
-                                <div class="mt-4 mb-3 dyp-discovery-box" style="background: #0f0f0f; border: 1px solid #333333; border-radius: 6px; padding: 14px 16px;">
-                                    <label for="how_did_you_hear" style="display: block; font-weight: 600; color: #FFC205; margin-bottom: 8px; font-size: 14px;">
-                                        How did you hear about us, or have you ordered from us before? <span style="color: #9ca3af; font-weight: 400;">(Optional)</span>
+                                <div class="mt-4 mb-3 dyp-discovery-box">
+                                    <label for="how_did_you_hear">
+                                        How did you hear about us, or have you ordered from us before? <span class="dyp-optional-note">(Optional)</span>
                                     </label>
-                                    <select id="how_did_you_hear" name="how_did_you_hear" class="form-control" style="background: #000000; color: #ffffff; border: 1px solid #444444; border-radius: 6px; height: 44px; padding: 8px 12px; color-scheme: dark;">
-                                        <option value="" style="background: #161616; color: #cbd5e1;">-- Please select (optional) --</option>
-                                        <option value="Returning customer" style="background: #161616; color: #ffffff;">Returning customer</option>
-                                        <option value="Google search" style="background: #161616; color: #ffffff;">Google search</option>
-                                        <option value="Facebook" style="background: #161616; color: #ffffff;">Facebook</option>
-                                        <option value="Instagram" style="background: #161616; color: #ffffff;">Instagram</option>
-                                        <option value="Scrapbooking or photography group" style="background: #161616; color: #ffffff;">Scrapbooking or photography group</option>
-                                        <option value="Recommendation from family or friends" style="background: #161616; color: #ffffff;">Recommendation from family or friends</option>
-                                        <option value="ChatGPT or another AI assistant" style="background: #161616; color: #ffffff;">ChatGPT or another AI assistant</option>
-                                        <option value="Shadows Monthly newsletter" style="background: #161616; color: #ffffff;">Shadows Monthly newsletter</option>
-                                        <option value="Visited the community gallery" style="background: #161616; color: #ffffff;">Visited the community gallery</option>
-                                        <option value="Other" style="background: #161616; color: #ffffff;">Other</option>
+                                    <select id="how_did_you_hear" name="how_did_you_hear" class="form-control">
+                                        <option value="">-- Please select (optional) --</option>
+                                        <option value="Returning customer">Returning customer</option>
+                                        <option value="Google search">Google search</option>
+                                        <option value="Facebook">Facebook</option>
+                                        <option value="Instagram">Instagram</option>
+                                        <option value="Scrapbooking or photography group">Scrapbooking or photography group</option>
+                                        <option value="Recommendation from family or friends">Recommendation from family or friends</option>
+                                        <option value="ChatGPT or another AI assistant">ChatGPT or another AI assistant</option>
+                                        <option value="Shadows Monthly newsletter">Shadows Monthly newsletter</option>
+                                        <option value="Visited the community gallery">Visited the community gallery</option>
+                                        <option value="Other">Other</option>
                                     </select>
                                     <div id="how_did_you_hear_other_wrap" style="display: none; margin-top: 10px;">
-                                        <input type="text" id="how_did_you_hear_other" name="how_did_you_hear_other" maxlength="150" placeholder="Please specify (optional)" class="form-control" style="background: #000000; color: #ffffff; border: 1px solid #444444; border-radius: 6px; height: 42px; padding: 8px 12px;" />
+                                        <input type="text" id="how_did_you_hear_other" name="how_did_you_hear_other" maxlength="150" placeholder="Please specify (optional)" class="form-control" />
                                     </div>
                                 </div>
 
@@ -592,7 +592,7 @@
                                             {{-- @if(env('STRIPE') == true)      --}}
                                                 <li>
                                                     <label for=""> Credit Card (Stripe) </label>
-                                                    <p>Pay with your credit card via Stripe.</p><br>
+                                                    <p>Pay with your credit card via Stripe.</p>
                                                     <span id="stripe-error"></span>
                                                     <div class="payment_form-wrap">
                                                         <div class="form-group">
@@ -703,6 +703,12 @@
         $(document).on('input', '#phone', function() {
             this.value = this.value.replace(/[^0-9+\s\-()]/g, '');
         });
+
+        // Clear validation highlight as user edits a field
+        $(document).on('input change', '.is-invalid-field', function() {
+            $(this).removeClass('is-invalid-field');
+            $(this).next('.error-message').remove();
+        });
     });
 
     var order_cart_total = {{$CartTotal['total']}};
@@ -716,17 +722,15 @@
         var elements = stripe.elements();
         var style =  {
             base: {
-            iconColor: '#666EE8',
-            color: '#000',
+            iconColor: '#506B5B',
+            color: '#303632',
             lineHeight: '40px',
-            fontWeight: 300,
-            fontFamily: 'Helvetica Neue',
+            fontWeight: 400,
+            fontFamily: 'Helvetica Neue, system-ui, sans-serif',
             fontSize: '15px',
-            padding:'10px',
-            background:'red',
-    
+
             '::placeholder': {
-                color: '#CFD7E0',
+                color: '#7A827D',
             },
             },
         }
@@ -778,6 +782,7 @@
         lockPlaceOrder();
 
         $('.error-message').remove();
+        $('.is-invalid-field').removeClass('is-invalid-field');
 
         var isShippingAddress = false;
 
@@ -836,7 +841,8 @@
             var $field = $(field);
             if ($field.val().trim() === '') {
                 isValid = false;
-                $field.after('<span class="error-message" style="color: red;">This field is required.</span>');
+                $field.addClass('is-invalid-field');
+                $field.after('<span class="error-message">This field is required.</span>');
             }
         });
 
@@ -847,8 +853,9 @@
             var phoneRegex = /^[+]?[(]?[0-9]{1,4}[)]?[-\s./0-9]*$/;
             if (!phoneRegex.test(phoneVal) || digitCount < 8 || digitCount > 15) {
                 isValid = false;
+                $('#phone').addClass('is-invalid-field');
                 $('#phone').next('.error-message').remove();
-                $('#phone').after('<span class="error-message" style="color: red;">Please enter a valid phone number.</span>');
+                $('#phone').after('<span class="error-message">Please enter a valid phone number.</span>');
             }
         }
 
@@ -859,12 +866,18 @@
                 var $field = $(field);
                 if ($field.val().trim() === '') {
                     isValid = false;
-                    $field.after('<span class="error-message" style="color: red;">This field is required.</span>');
+                    $field.addClass('is-invalid-field');
+                    $field.after('<span class="error-message">This field is required.</span>');
                 }
             });
         }
 
         if (!isValid) {
+            var $firstErr = $('.is-invalid-field').first();
+            if ($firstErr.length) {
+                $('html, body').animate({ scrollTop: Math.max(0, $firstErr.offset().top - 120) }, 250);
+                $firstErr.focus();
+            }
             unlockPlaceOrder();
             return;
         }
@@ -907,17 +920,17 @@
 
                 if (cardNumber._empty) {
                     isValid = false;
-                    $('#card-number-element').after('<span class="error-message" style="color: red;">Card number is required.</span>');
+                    $('#card-number-element').addClass('is-invalid-field').after('<span class="error-message">Card number is required.</span>');
                 }
         
                 if (cardExpiry._empty) {
                     isValid = false;
-                    $('#card-expiry-element').after('<span class="error-message" style="color: red;">Expiry date is required.</span>');
+                    $('#card-expiry-element').addClass('is-invalid-field').after('<span class="error-message">Expiry date is required.</span>');
                 }
         
                 if (cardCvc._empty) {
                     isValid = false;
-                    $('#card-cvc-element').after('<span class="error-message" style="color: red;">CVC is required.</span>');
+                    $('#card-cvc-element').addClass('is-invalid-field').after('<span class="error-message">CVC is required.</span>');
                 }
         
                 if (!isValid) {
@@ -1091,6 +1104,11 @@
     $('#ship_state').select2({
         placeholder: 'Select state',
         allowClear: false
+    });
+
+    $('#how_did_you_hear').select2({
+        minimumResultsForSearch: Infinity,
+        width: '100%'
     });
 
     $('#checkout-delivery-toggle').on('click', function () {
