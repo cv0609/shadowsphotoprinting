@@ -131,9 +131,23 @@ class LoginController extends Controller
                 'token' => base64_encode($user->email.'_'.Carbon::now()->toDateTimeString()), 
             ]);
 
+            $rawName = '';
+            $username = trim((string) ($user->username ?? ''));
+            if ($username !== '' && !str_contains($username, '@')) {
+                $rawName = $username;
+            }
+            if ($rawName === '') {
+                $emailLocal = strstr(trim((string) $user->email), '@', true);
+                if ($emailLocal !== false && trim($emailLocal) !== '') {
+                    $rawName = $emailLocal;
+                }
+            }
+            $firstWord = $rawName !== '' ? (preg_split('/[\s._-]+/', trim($rawName), 2)[0] ?? '') : '';
+            $displayName = $firstWord !== '' ? ucfirst($firstWord) : $user->email;
+
             $data = [
                 'resetUrl' => $resetUrl,
-                'username' => $user->username,
+                'username' => $displayName,
             ];
     
             Mail::to($user->email)->send(new ForgotPasswordMail($data));

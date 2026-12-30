@@ -212,7 +212,7 @@
         <div class="v3-footer-grid">
             <div>
                 <a href="{{ url('/') }}" class="v3-footer-logo-wrap">
-                    <img src="{{ asset('assets/images/logo-shadows-v3.png') }}?v=3" alt="Shadows Affordable Memories" class="v3-footer-logo">
+                    <img src="{{ asset('assets/images/logo-shadows-v3.png') }}?v=4" alt="Shadows Affordable Memories" class="v3-footer-logo">
                 </a>
                 <p class="v3-footer-about">
                     Family owned in Glenreagh NSW.<br>

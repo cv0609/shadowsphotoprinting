@@ -659,7 +659,7 @@ $CartCount = $cartModel::getCartCount();
     <div class="container-v3-header">
         <div class="v3-header-inner">
             <a href="{{ url('/') }}" class="v3-logo-link">
-                <img src="{{ asset('assets/images/logo-shadows-v3.png') }}?v=3" alt="Shadows Affordable Memories - Community Art, History & Creative Gallery" class="v3-logo-brand-img">
+                <img src="{{ asset('assets/images/logo-shadows-v3.png') }}?v=4" alt="Shadows Affordable Memories - Community Art, History & Creative Gallery" class="v3-logo-brand-img">
             </a>
 
             <button type="button" class="v3-mobile-toggle" id="v3MobileToggle">

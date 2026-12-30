@@ -220,6 +220,14 @@
         transform: translateY(0);
     }
 
+    .v3-forgot-section button.reset_password:disabled,
+    .v3-forgot-section button.reset_password.is-loading {
+        opacity: 0.8 !important;
+        cursor: not-allowed !important;
+        transform: none !important;
+        box-shadow: none !important;
+    }
+
     .v3-forgot-back {
         margin-top: 18px;
         padding-top: 16px;
@@ -315,7 +323,7 @@
                         </div>
 
                         <div>
-                            <button type="submit" class="reset_password" value="Reset password">Send Reset Link</button>
+                            <button type="submit" id="forgot-submit-btn" class="reset_password" value="Reset password">Send Reset Link</button>
                         </div>
 
                         <div class="v3-forgot-back">
@@ -330,4 +338,34 @@
 </section>
 @endsection
 @section('scripts')
+<script>
+    (function () {
+        var form = document.getElementById('forgot-form');
+        var btn = document.getElementById('forgot-submit-btn');
+        if (!form || !btn) return;
+
+        var isSubmitting = false;
+        var defaultHtml = btn.innerHTML;
+
+        form.addEventListener('submit', function (e) {
+            if (isSubmitting) {
+                e.preventDefault();
+                return;
+            }
+            isSubmitting = true;
+            btn.disabled = true;
+            btn.classList.add('is-loading');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true" style="margin-right: 8px;"></i>Sending...';
+        });
+
+        window.addEventListener('pageshow', function (e) {
+            if (e.persisted) {
+                isSubmitting = false;
+                btn.disabled = false;
+                btn.classList.remove('is-loading');
+                btn.innerHTML = defaultHtml;
+            }
+        });
+    })();
+</script>
 @endsection
