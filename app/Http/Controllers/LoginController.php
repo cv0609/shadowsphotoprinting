@@ -54,9 +54,23 @@ class LoginController extends Controller
                 'token' => base64_encode($request->email),
             ]);
 
+            $regRawName = '';
+            $regUsername = trim((string) ($user->username ?? ''));
+            if ($regUsername !== '' && !str_contains($regUsername, '@')) {
+                $regRawName = $regUsername;
+            }
+            if ($regRawName === '') {
+                $regEmailLocal = strstr(trim((string) $user->email), '@', true);
+                if ($regEmailLocal !== false && trim($regEmailLocal) !== '') {
+                    $regRawName = $regEmailLocal;
+                }
+            }
+            $regFirstWord = $regRawName !== '' ? (preg_split('/[\s._-]+/', trim($regRawName), 2)[0] ?? '') : '';
+            $regDisplayName = $regFirstWord !== '' ? ucfirst($regFirstWord) : $user->email;
+
             $data = [
                 'email_verify_url' => $urls,
-                'username' => $user->username,
+                'username' => $regDisplayName,
             ];
             Mail::to($request->email)->send(new RegisterMail($data));
         }

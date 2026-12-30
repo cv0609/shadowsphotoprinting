@@ -3478,7 +3478,10 @@
             }
 
             $("#user-register").on('click', function() {
+                var $btn = $(this);
+                if ($btn.prop('disabled')) return;
                 $(".error").addClass('d-none').html('');
+                $('#register-success').html('');
                 if (!$("#register-name").val()) {
                     $("#register-name-error").removeClass('d-none').html('This field is required.');
                 } else if (!$("#register-email").val()) {
@@ -3488,6 +3491,7 @@
                 } else if (!$("#register-password").val()) {
                     $("#register-password-error").removeClass('d-none').html('This field is required.');
                 } else {
+                    $btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-2" aria-hidden="true"></i>Registering...');
                     $.post("{{ route('user-register') }}", {
                             name: $("#register-name").val(),
                             email: $("#register-email").val(),
@@ -3496,18 +3500,23 @@
                         })
                         .done(function(res) {
                             if (res.status === 'success') {
-                                $('#register-success').html('Registration successful. A verification email has been sent.');
+                                $('#register-success').html('<i class="fa-solid fa-circle-check me-1"></i> Registration successful. A verification email has been sent.');
                             }
                         })
                         .fail(function(xhr) {
                             if (xhr.status === 422 && xhr.responseJSON && xhr.responseJSON.errors && xhr.responseJSON.errors.email) {
                                 $("#register-email-error").removeClass('d-none').html(xhr.responseJSON.errors.email[0]);
                             }
+                        })
+                        .always(function() {
+                            $btn.prop('disabled', false).text('Register');
                         });
                 }
             });
 
             $("#login").on('click', function() {
+                var $btn = $(this);
+                if ($btn.prop('disabled')) return;
                 $(".error").addClass('d-none').html('');
                 $("#login-error").html('');
                 $("#login-success").html('');
@@ -3516,8 +3525,7 @@
                 } else if (!$("#login-password").val()) {
                     $("#login-email-error").removeClass('d-none').html('This field is required.');
                 } else {
-                    var $btn = $(this);
-                    $btn.prop('disabled', true).text('Logging in...');
+                    $btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-2" aria-hidden="true"></i>Logging in...');
                     $.post("{{ route('user-login') }}", {
                             email: $("#login-name").val(),
                             password: $("#login-password").val(),

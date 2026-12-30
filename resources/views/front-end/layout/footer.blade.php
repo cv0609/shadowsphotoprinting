@@ -589,6 +589,10 @@
     #login-form .login-btn:hover {
         background-color: #354D40 !important;
     }
+    #login-form .login-btn:disabled {
+        opacity: 0.78 !important;
+        cursor: not-allowed !important;
+    }
     #login-form .lost_password {
         margin: 6px 0 0 !important;
     }
