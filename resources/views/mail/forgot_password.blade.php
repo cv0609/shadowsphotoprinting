@@ -16,8 +16,8 @@
                     <!-- Brand Logo Header -->
                     <tr>
                         <td align="center" style="background-color: #FFFFFF; padding: 22px 24px 18px; border-bottom: 1px solid #EFECE2;">
-                            <a href="{{ env('SITE_DOMAIN') ?: 'https://shadowsphotoprinting.com.au/' }}" target="_blank" style="text-decoration: none;">
-                                <img src="{{ rtrim(env('SITE_DOMAIN') ?: 'https://shadowsphotoprinting.com.au/', '/') }}/assets/images/logo-shadows-v3.png?v=4" alt="Shadows Affordable Memories" style="max-width: 180px; width: 100%; height: auto; display: block; border: 0;">
+                            <a href="{{ url('/') }}" target="_blank" style="text-decoration: none;">
+                                <img src="{{ asset('assets/images/logo-shadows-v3.png') }}?v=4" alt="Shadows Affordable Memories" style="max-width: 180px; width: 100%; height: auto; display: block; border: 0;">
                             </a>
                         </td>
                     </tr>
@@ -82,7 +82,7 @@
                         <td align="center" style="background-color: #FAF7F0; border-top: 1px solid #E4DEC9; padding: 18px 24px;">
                             <p style="margin: 0 0 6px; font-size: 13.5px; color: #4F5852; line-height: 1.5;">
                                 Thanks for choosing
-                                <a href="{{ env('SITE_DOMAIN') ?: 'https://shadowsphotoprinting.com.au/' }}" target="_blank" style="color: #506B5B; font-weight: 600; text-decoration: none;">shadowsphotoprinting.com.au</a>
+                                <a href="{{ url('/') }}" target="_blank" style="color: #506B5B; font-weight: 600; text-decoration: none;">{{ parse_url(url('/'), PHP_URL_HOST) ?: 'shadowsphotoprinting.com.au' }}</a>
                             </p>
                             <p style="margin: 0; font-size: 12px; color: #7A827D;">
                                 &copy; {{ date('Y') }} Shadows Photo Printing &middot; Affordable Memories
