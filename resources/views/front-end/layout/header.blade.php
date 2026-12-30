@@ -1098,5 +1098,90 @@ $CartCount = $cartModel::getCartCount();
         </div>
     </div>
 </div>
+<script>
+    (function () {
+        if (window.__augustPromoBound) return;
+        window.__augustPromoBound = true;
+
+        document.addEventListener('submit', function (e) {
+            var form = e.target;
+            if (!form || form.id !== 'augustPromotionForm') return;
+
+            e.preventDefault();
+            e.stopPropagation();
+
+            var emailInput = document.getElementById('promotionEmail');
+            var submitBtn = form.querySelector('button[type="submit"]');
+            var successBox = document.getElementById('successMessage');
+            var errorBox = document.getElementById('errorMessage');
+            var errorText = document.getElementById('errorText');
+            if (!submitBtn || submitBtn.disabled) return;
+
+            var originalHtml = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.style.opacity = '0.8';
+            submitBtn.style.cursor = 'not-allowed';
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1" aria-hidden="true"></i> Sending...';
+
+            fetch('{{ route("august.promotion.email") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                },
+                body: JSON.stringify({
+                    email: emailInput ? emailInput.value : '',
+                    _token: '{{ csrf_token() }}'
+                })
+            })
+            .then(function (res) {
+                return res.json().then(function (data) {
+                    return { ok: res.ok, data: data };
+                });
+            })
+            .then(function (result) {
+                var response = result.data || {};
+                var resetBtn = function () {
+                    submitBtn.innerHTML = originalHtml;
+                    submitBtn.disabled = false;
+                    submitBtn.style.opacity = '';
+                    submitBtn.style.cursor = '';
+                };
+                if (result.ok && response.success) {
+                    if (successBox) successBox.style.display = 'block';
+                    if (errorBox) errorBox.style.display = 'none';
+                    var popupEl = document.getElementById('augustPromotionPopup');
+                    if (popupEl) popupEl.setAttribute('data-coupon-claimed', '1');
+                    resetBtn();
+
+                    setTimeout(function () {
+                        if (!popupEl) return;
+                        if (window.bootstrap && bootstrap.Modal) {
+                            var inst = (bootstrap.Modal.getInstance && bootstrap.Modal.getInstance(popupEl)) || new bootstrap.Modal(popupEl);
+                            inst.hide();
+                        } else if (window.jQuery && jQuery.fn && jQuery.fn.modal) {
+                            jQuery(popupEl).modal('hide');
+                        }
+                    }, 3000);
+                } else {
+                    if (errorText) errorText.textContent = response.message || 'An error occurred';
+                    if (errorBox) errorBox.style.display = 'block';
+                    if (successBox) successBox.style.display = 'none';
+                    resetBtn();
+                }
+            })
+            .catch(function () {
+                if (errorText) errorText.textContent = 'An error occurred. Please try again.';
+                if (errorBox) errorBox.style.display = 'block';
+                if (successBox) successBox.style.display = 'none';
+                submitBtn.innerHTML = originalHtml;
+                submitBtn.disabled = false;
+                submitBtn.style.opacity = '';
+                submitBtn.style.cursor = '';
+            });
+        }, true);
+    })();
+</script>
 @endif
 @endauth

@@ -4,95 +4,175 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Your 10% Discount Coupon - {{date('M Y')}} Promotion</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Roboto+Serif:ital,opsz,wght@0,8..144,100..900;1,8..144,100..900&display=swap"
-        rel="stylesheet">
+    <title>Your 10% Discount Coupon - {{ date('M Y') }} Promotion</title>
+    <style>
+        @media only screen and (max-width: 620px) {
+            .email-outer {
+                padding: 16px 10px !important;
+            }
+
+            .email-body-cell {
+                padding: 24px 20px 20px !important;
+            }
+
+            .email-banner-cell {
+                padding: 22px 20px !important;
+            }
+
+            .email-footer-cell {
+                padding: 20px 18px !important;
+            }
+
+            .coupon-code-pill {
+                font-size: 22px !important;
+                letter-spacing: 2px !important;
+                padding: 12px 14px !important;
+            }
+        }
+    </style>
 </head>
 
-<body style="font-family: Roboto Serif, serif; background-color: #f9f9f9; margin: 0; padding: 0;">
-    <div
-        style="width: 100%; max-width: 600px; margin: 0 auto; background-color: #ffffff; box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);">
+<body style="margin: 0; padding: 0; background-color: #FAF7F0; font-family: 'DM Sans', 'Segoe UI', Arial, sans-serif; color: #303632; -webkit-font-smoothing: antialiased;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" class="email-outer" style="background-color: #FAF7F0; padding: 30px 14px;">
+        <tr>
+            <td align="center">
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width: 600px; width: 100%; background-color: #FFFFFF; border: 1px solid #E4DEC9; border-radius: 16px; overflow: hidden; box-shadow: 0 14px 36px rgba(48, 54, 50, 0.08);">
 
-        <!-- Header Section -->
-        <div style="background-color: #000; color: #ffd700; text-align: center; padding: 30px 20px;">
-            <!-- Logo -->
-            <div style="margin-bottom: 20px;">
-                <a href="{{env('SITE_DOMAIN')}}" target="_blank">
-                    <img src="{{ env('SITE_DOMAIN') }}assets/images/logo.png" alt="Shadows Photo Printing Logo" 
-                         style="max-width: 150px; width: 100%; height: auto;">
-                </a>
-            </div>
-            <h1 style="margin: 0; font-size: 28px; font-weight: bold;">🎉 {{date('M Y')}} Special Promotion! 🎉</h1>
-            <p style="margin: 10px 0 0 0; font-size: 16px; color: #ffffff;">Welcome to Shadows Photo Printing</p>
-        </div>
+                    <!-- 1. Email Header (Clean White + Prominent Centered Logo) -->
+                    <tr>
+                        <td align="center" style="background-color: #FFFFFF; padding: 26px 24px 22px; border-bottom: 1px solid #EFECE2;">
+                            <a href="{{ url('/') }}" target="_blank" style="text-decoration: none; display: inline-block;">
+                                <img src="{{ asset('assets/images/logo-shadows-v3.png') }}?v=4" alt="Shadows Affordable Memories" style="max-width: 195px; width: 100%; height: auto; display: block; border: 0;">
+                            </a>
+                        </td>
+                    </tr>
 
-        <!-- Main Content -->
-        <div style="padding: 40px 30px;">
-            <h2 style="color: #333; margin-bottom: 20px; font-size: 24px;">Hello!</h2>
-            
-            <p style="color: #666; font-size: 16px; line-height: 1.6; margin-bottom: 25px;">
-                Thank you for participating in our {{date('M Y')}} promotion! As a first-time customer, we're excited to offer you a special discount.
-            </p>
+                    <!-- 2. Title Section (Dark Forest-Green Banner) -->
+                    <tr>
+                        <td align="center" class="email-banner-cell" style="background-color: #354D40; background-image: linear-gradient(135deg, #506B5B 0%, #354D40 100%); border-bottom: 3px solid #E1B1BA; padding: 26px 30px;">
+                            <h1 style="margin: 0; font-family: Georgia, 'Times New Roman', serif; font-size: 27px; font-weight: 400; color: #FFFFFF; letter-spacing: 0.01em; line-height: 1.25;">
+                                {{ date('M Y') }} Special Promotion
+                            </h1>
+                            <p style="margin: 7px 0 0; font-size: 13.5px; color: #DCE7E0; letter-spacing: 0.02em; line-height: 1.4;">
+                                Affordable Memories, Beautiful Prints
+                            </p>
+                        </td>
+                    </tr>
 
-            <!-- Coupon Code Box -->
-            <div style="background-color: #16a085; color: white; padding: 25px; text-align: center; border-radius: 10px; margin: 30px 0; box-shadow: 0 4px 15px rgba(32, 201, 151, 0.3);">
-                <h3 style="margin: 0 0 15px 0; font-size: 18px; font-weight: normal;">Your Exclusive Coupon Code</h3>
-                <div style="font-size: 32px; font-weight: bold; letter-spacing: 3px; background: rgba(255,255,255,0.2); padding: 15px; border-radius: 8px; margin: 10px 0;">
-                    {{ $data['coupon_code'] }}
-                </div>
-                <p style="margin: 10px 0 0 0; font-size: 14px; opacity: 0.9;">10% OFF Your First Order</p>
-            </div>
+                    <!-- 3. Email Content -->
+                    <tr>
+                        <td class="email-body-cell" style="padding: 32px 34px 26px; background-color: #FFFFFF;">
+                            <p style="margin: 0 0 14px; font-size: 16.5px; font-weight: 600; color: #292725; line-height: 1.45;">
+                                Hello!
+                            </p>
 
-            <!-- How to Use Section -->
-            <div style="background-color: #f8f9fa; padding: 25px; border-radius: 10px; margin: 25px 0;">
-                <h3 style="color: #333; margin-bottom: 15px; font-size: 20px;">📋 How to Use Your Coupon:</h3>
-                <ol style="color: #555; font-size: 16px; line-height: 1.8; margin: 0; padding-left: 20px;">
-                    <li style="margin-bottom: 8px;">Browse our products at <a href="{{ url('/shop') }}" style="color: #16a085; text-decoration: none; font-weight: bold;">shadowsphotoprinting.com</a></li>
-                    <li style="margin-bottom: 8px;">Add items to your cart</li>
-                    <li style="margin-bottom: 8px;">At checkout, enter your coupon code: <strong style="color: #16a085;">{{ $data['coupon_code'] }}</strong></li>
-                    <li style="margin-bottom: 8px;">Enjoy your 10% discount!</li>
-                </ol>
-            </div>
+                            <p style="margin: 0 0 22px; font-size: 15px; color: #303632; line-height: 1.65;">
+                                Thank you for participating in our {{ date('M Y') }} promotion! As a first-time customer, we're excited to offer you an exclusive 10% discount on your first order.
+                            </p>
 
-            <!-- Call to Action Button -->
-            <div style="text-align: center; margin: 30px 0;">
-                <a href="{{ url('/shop') }}" 
-                   style="display: inline-block; background-color: #16a085; color: white; padding: 15px 35px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 16px; box-shadow: 0 4px 15px rgba(32, 201, 151, 0.3);">
-                    🛒 Start Shopping Now
-                </a>
-            </div>
+                            <!-- 4. Coupon Code Box -->
+                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color: #E3EAE4; border: 1px solid #C8D2CB; border-radius: 12px; margin: 0 0 22px;">
+                                <tr>
+                                    <td align="center" style="padding: 22px 20px;">
+                                        <p style="margin: 0 0 12px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #354D40;">
+                                            Your Exclusive Coupon Code
+                                        </p>
+                                        <div class="coupon-code-pill" style="display: inline-block; background-color: #FFFFFF; border: 2px dashed #506B5B; border-radius: 10px; padding: 13px 26px; font-size: 28px; font-weight: 700; letter-spacing: 3px; color: #354D40; line-height: 1.2;">
+                                            {{ $data['coupon_code'] }}
+                                        </div>
+                                        <p style="margin: 12px 0 0; font-size: 13.5px; font-weight: 600; color: #253B2F;">
+                                            10% OFF Your First Order
+                                        </p>
+                                    </td>
+                                </tr>
+                            </table>
 
-            <!-- Terms & Conditions -->
-            {{-- <div style="background-color: #fff3cd; border: 1px solid #ffeaa7; padding: 20px; border-radius: 8px; margin: 25px 0;">
-                <h4 style="color: #856404; margin-bottom: 15px; font-size: 18px;">📜 Terms & Conditions:</h4>
-                <ul style="color: #856404; font-size: 14px; line-height: 1.6; margin: 0; padding-left: 20px;">
-                    <li style="margin-bottom: 6px;">Valid only for first-time customers</li>
-                    <li style="margin-bottom: 6px;">10% discount on your entire order</li>
-                    <li style="margin-bottom: 6px;">Valid from August 1st to August 31st, 2025</li>
-                    <li style="margin-bottom: 6px;">One use per customer</li>
-                    <li style="margin-bottom: 6px;">Cannot be combined with other offers</li>
-                    <li style="margin-bottom: 6px;">Valid on all products except gift cards</li>
-                </ul>
-            </div> --}}
+                            <!-- 5. How to Use Section -->
+                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color: #FAF7F0; border: 1px solid #E4DEC9; border-radius: 10px; margin: 0 0 24px;">
+                                <tr>
+                                    <td style="padding: 18px 22px;">
+                                        <p style="margin: 0 0 12px; font-family: Georgia, 'Times New Roman', serif; font-size: 17px; color: #292725;">
+                                            How to Use Your Coupon
+                                        </p>
+                                        <ol style="margin: 0; padding-left: 20px; color: #303632; font-size: 14.5px; line-height: 1.75;">
+                                            <li style="margin-bottom: 5px;">
+                                                Browse our products at
+                                                <a href="{{ url('/shop') }}" target="_blank" style="color: #506B5B; font-weight: 600; text-decoration: underline;">{{ parse_url(url('/'), PHP_URL_HOST) ?: 'shadowsphotoprinting.com.au' }}</a>
+                                            </li>
+                                            <li style="margin-bottom: 5px;">Add your favourite photo prints or gifts to your cart</li>
+                                            <li style="margin-bottom: 5px;">
+                                                At checkout, enter your coupon code:
+                                                <strong style="color: #354D40;">{{ $data['coupon_code'] }}</strong>
+                                            </li>
+                                            <li>Enjoy 10% off your first order!</li>
+                                        </ol>
+                                    </td>
+                                </tr>
+                            </table>
 
-            <p style="color: #666; font-size: 16px; line-height: 1.6; margin-bottom: 15px;">
-                If you have any questions, please don't hesitate to contact our customer support team.
-            </p>
-            
-            <p style="color: #333; font-size: 16px; margin-bottom: 5px;">Happy shopping!</p>
-            <p style="color: #16a085; font-weight: bold; font-size: 16px; margin: 0;">The Shadows Photo Printing Team</p>
-        </div>
+                            <!-- 6. CTA Button -->
+                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin: 0 0 22px;">
+                                <tr>
+                                    <td align="center">
+                                        <a href="{{ url('/shop') }}" target="_blank" style="display: inline-block; background-color: #354D40; background-image: linear-gradient(135deg, #506B5B 0%, #354D40 100%); color: #FFFFFF; font-size: 15.5px; font-weight: 600; text-decoration: none; padding: 14px 34px; border-radius: 10px; border: 1px solid #2C4136; letter-spacing: 0.01em;">
+                                            Start Shopping Now
+                                        </a>
+                                    </td>
+                                </tr>
+                            </table>
 
-        <!-- Footer -->
-        <div style="background-color: #f8f9fa; padding: 25px 30px; text-align: center; border-top: 1px solid #e9ecef;">
-            <p style="color: #6c757d; font-size: 12px; margin: 0 0 5px 0;">© {{date('Y')}} Shadows Photo Printing. All rights reserved.</p>
-        </div>
+                            <p style="margin: 0 0 12px; font-size: 14px; color: #4F5852; line-height: 1.6;">
+                                If you have any questions, please don't hesitate to contact our customer support team.
+                            </p>
 
-    </div>
+                            <p style="margin: 0 0 4px; font-size: 14.5px; color: #292725;">
+                                Happy shopping!
+                            </p>
+                            <p style="margin: 0; font-size: 14.5px; font-weight: 600; color: #506B5B;">
+                                The Shadows Affordable Memories Team
+                            </p>
+                        </td>
+                    </tr>
+
+                    <!-- 7. Clean, Minimal Footer -->
+                    <tr>
+                        <td align="center" class="email-footer-cell" style="background-color: #FAF7F0; border-top: 1px solid #E4DEC9; padding: 24px 30px;">
+                            <p style="margin: 0 0 4px; font-size: 13.5px; font-weight: 600; color: #292725; line-height: 1.45;">
+                                Need help?
+                            </p>
+                            <p style="margin: 0 0 14px; font-size: 12.5px; color: #4F5852; line-height: 1.55;">
+                                If you need assistance with your order or coupon, simply reply to this email or visit our website.
+                            </p>
+
+                            <p style="margin: 0 0 3px; font-family: Georgia, 'Times New Roman', serif; font-size: 15px; color: #354D40; line-height: 1.4;">
+                                Shadows Affordable Memories
+                            </p>
+                            <p style="margin: 0 0 8px; font-size: 12px; color: #6B726E; line-height: 1.4;">
+                                Affordable Memories, Beautiful Prints
+                            </p>
+                            <p style="margin: 0 0 16px; font-size: 11.5px; color: #506B5B; font-weight: 600; letter-spacing: 0.02em; line-height: 1.4;">
+                                Photo Prints &middot; Canvas Prints &middot; Scrapbook Pages
+                            </p>
+
+                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-top: 1px solid #E4DEC9;">
+                                <tr>
+                                    <td align="center" style="padding-top: 14px;">
+                                        <p style="margin: 0 0 4px; font-size: 12px; color: #4F5852; line-height: 1.45;">
+                                            <a href="{{ url('/') }}" target="_blank" style="color: #506B5B; font-weight: 600; text-decoration: none;">{{ parse_url(url('/'), PHP_URL_HOST) ?: 'shadowsphotoprinting.com.au' }}</a>
+                                        </p>
+                                        <p style="margin: 0; font-size: 11.5px; color: #7A827D; line-height: 1.45;">
+                                            &copy; {{ date('Y') }} Shadows Affordable Memories &middot; Glenreagh, NSW, Australia
+                                        </p>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                </table>
+            </td>
+        </tr>
+    </table>
 </body>
 
 </html>
-
