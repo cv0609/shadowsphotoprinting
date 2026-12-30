@@ -19,12 +19,8 @@
                 padding: 22px 20px !important;
             }
 
-            .email-collage-cell {
-                padding: 16px 14px 10px !important;
-            }
-
-            .email-collage-thumb {
-                height: 68px !important;
+            .email-footer-cell {
+                padding: 20px 18px !important;
             }
         }
     </style>
@@ -109,43 +105,38 @@
                                 </td>
                             </tr>
 
-                                <!-- 7. Subtle Photo-Print Collage & Footer -->
+                                <!-- 7. Clean, Minimal Footer -->
                                 <tr>
-                                    <td class="email-collage-cell" style="background-color: #FAF7F0; border-top: 1px solid #E4DEC9; padding: 20px 26px 14px;">
-                                        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                                    <td align="center" class="email-footer-cell" style="background-color: #FAF7F0; border-top: 1px solid #E4DEC9; padding: 24px 30px;">
+                                        <p style="margin: 0 0 4px; font-size: 13.5px; font-weight: 600; color: #292725; line-height: 1.45;">
+                                            Need help?
+                                        </p>
+                                        <p style="margin: 0 0 14px; font-size: 12.5px; color: #4F5852; line-height: 1.55;">
+                                            If you need assistance with your account, simply reply to this email or visit our website.
+                                        </p>
+
+                                        <p style="margin: 0 0 3px; font-family: Georgia, 'Times New Roman', serif; font-size: 15px; color: #354D40; line-height: 1.4;">
+                                            Shadows Affordable Memories
+                                        </p>
+                                        <p style="margin: 0 0 8px; font-size: 12px; color: #6B726E; line-height: 1.4;">
+                                            Affordable Memories, Beautiful Prints
+                                        </p>
+                                        <p style="margin: 0 0 16px; font-size: 11.5px; color: #506B5B; font-weight: 600; letter-spacing: 0.02em; line-height: 1.4;">
+                                            Photo Prints &middot; Canvas Prints &middot; Scrapbook Pages
+                                        </p>
+
+                                        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-top: 1px solid #E4DEC9;">
                                             <tr>
-                                                <td width="33.33%" align="center" style="padding: 0 5px;">
-                                                    <div style="background-color: #FFFFFF; border: 1px solid #E4DEC9; border-radius: 8px; padding: 4px;">
-                                                        <img src="{{ asset('assets/images/hero-print-collection-v3.jpg') }}" alt="Photo Print Collection" class="email-collage-thumb" style="width: 100%; height: 86px; object-fit: cover; border-radius: 5px; display: block; border: 0;">
-                                                    </div>
-                                                </td>
-                                                <td width="33.33%" align="center" style="padding: 0 5px;">
-                                                    <div style="background-color: #FFFFFF; border: 1px solid #E4DEC9; border-radius: 8px; padding: 4px;">
-                                                        <img src="{{ asset('assets/images/cat-photo-prints-v3.jpg') }}?v=2" alt="Professional Photo Prints" class="email-collage-thumb" style="width: 100%; height: 86px; object-fit: cover; border-radius: 5px; display: block; border: 0;">
-                                                    </div>
-                                                </td>
-                                                <td width="33.33%" align="center" style="padding: 0 5px;">
-                                                    <div style="background-color: #FFFFFF; border: 1px solid #E4DEC9; border-radius: 8px; padding: 4px;">
-                                                        <img src="{{ asset('assets/images/cat-poster-prints-v3.jpg') }}" alt="Poster &amp; Landscape Prints" class="email-collage-thumb" style="width: 100%; height: 86px; object-fit: cover; border-radius: 5px; display: block; border: 0;">
-                                                    </div>
+                                                <td align="center" style="padding-top: 14px;">
+                                                    <p style="margin: 0 0 4px; font-size: 12px; color: #4F5852; line-height: 1.45;">
+                                                        <a href="{{ url('/') }}" target="_blank" style="color: #506B5B; font-weight: 600; text-decoration: none;">{{ parse_url(url('/'), PHP_URL_HOST) ?: 'shadowsphotoprinting.com.au' }}</a>
+                                                    </p>
+                                                    <p style="margin: 0; font-size: 11.5px; color: #7A827D; line-height: 1.45;">
+                                                        &copy; {{ date('Y') }} Shadows Affordable Memories &middot; Glenreagh, NSW, Australia
+                                                    </p>
                                                 </td>
                                             </tr>
                                         </table>
-                                        <p style="margin: 10px 0 0; text-align: center; font-size: 11.5px; color: #6B726E; letter-spacing: 0.03em;">
-                                            Photo Prints &middot; Canvas Prints &middot; Enlargements &middot; Scrapbook Pages
-                                        </p>
-                                    </td>
-                                </tr>
-
-                                <tr>
-                                    <td align="center" style="background-color: #FAF7F0; padding: 6px 24px 20px;">
-                                        <p style="margin: 0 0 4px; font-size: 13px; color: #4F5852; line-height: 1.5;">
-                                            Thanks for choosing
-                                            <a href="{{ url('/') }}" target="_blank" style="color: #506B5B; font-weight: 600; text-decoration: none;">{{ parse_url(url('/'), PHP_URL_HOST) ?: 'shadowsphotoprinting.com.au' }}</a>
-                                        </p>
-                                        <p style="margin: 0; font-size: 11.5px; color: #7A827D;">
-                                            &copy; {{ date('Y') }} Shadows Affordable Memories &middot; Glenreagh, NSW
-                                        </p>
                                     </td>
                                 </tr>
 
