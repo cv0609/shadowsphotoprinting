@@ -36,7 +36,7 @@
       margin: 0 !important;
       padding: 0 !important;
       width: 100% !important;
-      background-color: #F5EFE6;
+      background-color: #FAF7F0;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
     }
@@ -67,25 +67,25 @@
     }
   </style>
 </head>
-<body style="margin:0; padding:0; background-color:#F5EFE6; font-family:'Lora', Georgia, 'Times New Roman', serif; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;">
+<body style="margin:0; padding:0; background-color:#FAF7F0; font-family:'Lora', Georgia, 'Times New Roman', serif; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;">
 
   <!-- Outer background container -->
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F5EFE6; width:100%; margin:0; padding:36px 10px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#FAF7F0; width:100%; margin:0; padding:36px 10px;">
     <tr>
       <td align="center" style="vertical-align:top;">
 
         <!-- Main Email Card (Clean White matching mockup) -->
-        <table role="presentation" class="email-container" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px; width:100%; background-color:#FFFFFF; border-radius:18px; overflow:hidden; box-shadow:0 4px 24px rgba(0,0,0,0.04);">
+        <table role="presentation" class="email-container" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px; width:100%; background-color:#FFFFFF; border:1px solid #E4DEC9; border-radius:18px; overflow:hidden; box-shadow:0 4px 24px rgba(0,0,0,0.04);">
           
-          <!-- Header matching other order emails -->
+          <!-- Header matching v3 light theme -->
           @php
-            $siteDomain = env('SITE_DOMAIN') ?: url('/');
-            $logoUrl = !empty(env('SITE_DOMAIN')) ? rtrim(env('SITE_DOMAIN'), '/') . '/assets/images/logo.png' : asset('assets/images/logo.png');
+            $siteDomain = url('/');
+            $logoUrl = asset('assets/images/logo-shadows-v3.png') . '?v=4';
           @endphp
-          <tr style="background-color: #000000; text-align: center; background: #000000;">
-            <td style="padding: 20px 10px; text-align: center; background-color: #000000; border-top-left-radius: 18px; border-top-right-radius: 18px;">
+          <tr style="background-color: #FFFFFF; text-align: center;">
+            <td style="padding: 24px 20px 20px; text-align: center; background-color: #FFFFFF; border-bottom: 1px solid #EFECE2; border-top-left-radius: 18px; border-top-right-radius: 18px;">
               <a href="{{ $siteDomain }}" target="_blank" style="text-decoration: none; display: inline-block;">
-                <img src="{{ $logoUrl }}" alt="Shadows Photo Printing" style="max-width: 300px; width: 100%; height: auto; display: block; margin: 0 auto; border: 0;" />
+                <img src="{{ $logoUrl }}" alt="Shadows Affordable Memories" style="max-width: 195px; width: 100%; height: auto; display: block; margin: 0 auto; border: 0;" />
               </a>
             </td>
           </tr>
@@ -250,7 +250,7 @@
                 } elseif (!empty($order['is_birthday'])) {
                     $btnBgColor = '#5B7C99';
                 } else {
-                    $btnBgColor = '#617762';
+                    $btnBgColor = '#506B5B';
                 }
               @endphp
               <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto 14px auto;">
@@ -318,7 +318,7 @@
               <!-- Contact Details -->
               <p style="margin:0; font-family:'Lora', Georgia, serif; font-size:12px; line-height:19px; color:#7E8A7F; text-align:center;">
                 Shadows Photo Printing &bull; 21 Boundary Street, Glenreagh NSW 2450<br>
-                Phone: <a href="tel:0266029424" style="color:#183620; text-decoration:none; font-weight:600;">02 6602 9424</a> &bull; <a href="{{ url('/') }}" style="color:#183620; text-decoration:none; font-weight:600;">shadowsphotoprinting.com.au</a>
+                Phone: <a href="tel:0266029424" style="color:#183620; text-decoration:none; font-weight:600;">02 6602 9424</a> &bull; <a href="{{ url('/') }}" style="color:#183620; text-decoration:none; font-weight:600;">{{ parse_url(url('/'), PHP_URL_HOST) ?: 'shadowsphotoprinting.com.au' }}</a>
               </p>
 
             </td>
