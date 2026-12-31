@@ -6,13 +6,14 @@
     .v3-quote-banner {
         position: relative;
         width: 100%;
-        min-height: 260px;
+        min-height: 240px;
         display: flex;
         align-items: center;
         justify-content: center;
         overflow: hidden;
-        background: linear-gradient(135deg, #354D40 0%, #506B5B 100%);
-        padding: 56px 16px;
+        background: linear-gradient(135deg, #527364 0%, #49685A 55%, #3B5549 100%);
+        border-bottom: 3px solid #E1B1BA;
+        padding: 40px 16px;
         text-align: center;
     }
 
@@ -35,7 +36,7 @@
     .v3-quote-banner-overlay {
         position: absolute;
         inset: 0;
-        background: linear-gradient(180deg, rgba(22, 34, 27, 0.62) 0%, rgba(22, 34, 27, 0.72) 100%);
+        background: linear-gradient(135deg, rgba(73, 104, 90, 0.84) 0%, rgba(59, 85, 73, 0.88) 100%);
         z-index: 1;
     }
 
