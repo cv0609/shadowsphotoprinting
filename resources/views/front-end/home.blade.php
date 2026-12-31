@@ -3022,7 +3022,7 @@
     <section class="v3-afterpay-sec">
         <div class="container-v3">
             <div class="v3-afterpay-strip">
-                <img src="{{ asset('assets/images/afterpay-badge-v3.png') }}" alt="Afterpay" class="v3-afterpay-logo">
+                <img src="{{ asset('assets/images/afterpay-badge-v3.png') }}" alt="Afterpay" class="v3-afterpay-logo afterpayButton" role="button" tabindex="0" style="cursor: pointer;" title="Learn more about Afterpay">
                 <div>
                     <p class="v3-afterpay-title">Pay in 4 with Afterpay.</p>
                     <p class="v3-afterpay-sub">Late fees, eligibility criteria and T&amp;Cs apply.</p>
@@ -3149,7 +3149,7 @@
                     </p>
                     <div class="v3-sm-actions">
                         <a href="{{ route('shadows-monthly') }}" class="v3-sm-btn-primary">Read Shadows Monthly</a>
-                        <a href="{{ route('shadows-monthly') }}" class="v3-sm-btn-pink">Subscribe to newsletter</a>
+                        <button type="button" class="v3-sm-btn-pink" data-bs-toggle="modal" data-bs-target="#newsletter-modal" style="cursor: pointer;">Subscribe to newsletter</button>
                     </div>
                 </div>
                 <div class="v3-newsletter-divider" aria-hidden="true"></div>
@@ -3304,6 +3304,7 @@
     </section>
 
     @include('front-end.layout.footer')
+    @include('front-end.layout.afterpay-modal')
 
     <!-- Image Lightbox Preview Modal -->
     <div class="v3-lightbox" id="v3ImageLightbox" role="dialog" aria-modal="true" aria-label="Image preview">
@@ -3476,6 +3477,18 @@
             function validateEmail(email) {
                 return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
             }
+
+            $(document).on('click', '.afterpayButton', function(e) {
+                e.preventDefault();
+                var apEl = document.getElementById('afterpay-modal');
+                if (!apEl) return;
+                if (window.bootstrap && bootstrap.Modal) {
+                    var inst = (bootstrap.Modal.getInstance && bootstrap.Modal.getInstance(apEl)) || new bootstrap.Modal(apEl);
+                    inst.show();
+                } else if (typeof $ !== 'undefined' && $(apEl).modal) {
+                    $(apEl).modal('show');
+                }
+            });
 
             $("#user-register").on('click', function() {
                 var $btn = $(this);

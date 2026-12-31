@@ -1,340 +1,465 @@
 @extends('front-end.layout.main')
 @section('styles')
-<!-- <style>
-.pro-circle-sec {
-    background: #000;
-    padding: 80px 0;
-}
-.pro-hero-card {
-    max-width: 980px;
-    margin: 0 auto 48px auto;
-    background: linear-gradient(135deg, #FFC205 0%, #FFC205 100%);
-    border-radius: 14px;
-    padding: 40px 36px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.30);
-}
-.pro-hero-card h1 {
-    color: #111;
-    font-weight: 700;
-    margin-bottom: 10px;
-}
-.pro-hero-card .sub {
-    color: #1f1f1f;
-    font-size: 18px;
-    margin-bottom: 0;
-}
-.pro-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px;
-}
-.pro-card {
-    background: #0b0b0b;
-    border: 1px solid rgba(255, 194, 5, 0.45);
-    border-radius: 12px;
-    padding: 28px;
-}
-.pro-card h2 {
-    color: #FFC205;
-    font-size: 30px;
-    margin: 0 0 14px 0;
-}
-.pro-card h3 {
-    color: #FFC205;
-    font-size: 24px;
-    margin: 0 0 10px 0;
-}
-.pro-card p,
-.pro-card li {
-    color: #efefef;
-    font-size: 17px;
-    line-height: 1.7;
-}
-.pro-card ul {
-    margin: 0;
-    padding-left: 20px;
-}
-.shape-divider {
-    width: 80px;
-    height: 4px;
-    border-radius: 20px;
-    background: #69794E;
-    margin: 0 0 20px 0;
-}
-.pro-full {
-    grid-column: 1 / -1;
-}
-.pro-image-wrap img {
-    width: 100%;
-    border-radius: 12px;
-    border: 1px solid rgba(255, 194, 5, 0.45);
-}
-.pro-quote {
-    font-size: 24px;
-    color: #FFC205;
-    font-weight: 700;
-}
-.pro-cta-row {
-    margin-top: 20px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 14px;
-}
-.pro-btn {
-    display: inline-block;
-    padding: 12px 18px;
-    border-radius: 8px;
-    text-decoration: none !important;
-    font-weight: 700;
-    letter-spacing: 0.2px;
-}
-.pro-btn-primary {
-    background: #FFC205;
-    color: #121212 !important;
-}
-.pro-btn-primary:hover {
-    background: #5D6B43;
-    color: #F5F5F2 !important;
-}
-.pro-btn-outline {
-    border: 1px solid #69794E;
-    color: #69794E !important;
-}
-.pro-btn-outline:hover {
-    background: #69794E;
-    color: #F5F5F2 !important;
-}
-.pro-note {
-    color: #c9c9c9 !important;
-    font-size: 15px !important;
-}
-@media (max-width: 991px) {
-    .pro-grid {
-        grid-template-columns: 1fr;
-    }
-    .pro-card h2 {
-        font-size: 26px;
-    }
-}
-</style> -->
-
 <style>
-      .pro-circle-sec {
-        background: #000;
-        padding: 80px 0;
+      html,
+      body,
+      .main-page {
+        background-color: #FAF7F0 !important;
       }
+      .v3-header {
+        border-bottom: none !important;
+      }
+      .pro-circle-sec {
+        background: #FAF7F0;
+        padding: 40px 0 76px;
+        font-family: 'Figtree', 'DM Sans', sans-serif;
+      }
+      .pro-circle-sec .container-v3 {
+        width: 100%;
+        max-width: 1600px;
+        margin: 0 auto;
+        padding: 0 clamp(24px, 5vw, 96px);
+      }
+
+      /* 1. Hero Section */
       .pro-hero-card {
-        max-width: 100%;
-        margin: 0 auto 48px auto;
-        background: linear-gradient(135deg, #FFC205 0%, #FFC205 100%);
-        border-radius: 14px;
-        padding: 40px 36px;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 32px;
+        min-height: 215px;
+        margin: 0 auto 32px auto;
+        background: linear-gradient(135deg, #506B5B 0%, #354D40 100%);
+        border-bottom: 3px solid #E1B1BA;
+        border-radius: 16px;
+        padding: 36px 44px;
+        box-shadow: 0 14px 34px rgba(20, 26, 22, 0.10);
+      }
+      .pro-hero-left {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      .pro-hero-eyebrow {
+        display: inline-block;
+        font-family: 'Figtree', 'DM Sans', sans-serif;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: #DCE7E0;
+        background: rgba(255, 255, 255, 0.11);
+        border: 1px solid rgba(255, 255, 255, 0.20);
+        padding: 4px 12px;
+        border-radius: 999px;
+        margin-bottom: 12px;
       }
       .pro-hero-card h1 {
-        color: #111;
-        font-weight: 700;
-        margin-bottom: 10px;
+        font-family: 'Marcellus', Georgia, serif;
+        font-size: 38px;
+        font-weight: 400;
+        color: #FFFFFF !important;
+        margin: 0 0 8px 0;
+        line-height: 1.18;
       }
       .pro-hero-card .sub {
-        color: #1f1f1f;
-        font-size: 18px;
-        margin-bottom: 0;
+        color: #DCE7E0;
+        font-size: 16.5px;
+        margin: 0;
+        line-height: 1.5;
       }
+      .pro-hero-visual {
+        flex: 0 0 auto;
+        width: 136px;
+        height: 136px;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1.5px solid rgba(220, 231, 224, 0.30);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 20px rgba(0, 0, 0, 0.08);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #FFFFFF;
+      }
+
+      /* Main Grid & Cards */
       .pro-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 24px;
       }
       .pro-card {
-        background: #0b0b0b;
-        border: 1px solid rgba(255, 194, 5, 0.45);
-        border-radius: 12px;
-        padding: 28px;
+        background: #FFFFFF;
+        border: 1px solid #E4DEC9;
+        border-radius: 14px;
+        padding: 32px 34px;
+        box-shadow: 0 10px 28px rgba(20, 26, 22, 0.05);
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      }
+      .pro-card:hover {
+        border-color: #E1B1BA;
       }
       .pro-card h2 {
-        color: #FFC205;
-        font-size: 30px;
-        margin: 0 0 14px 0;
+        font-family: 'Marcellus', Georgia, serif;
+        color: #1F4A37;
+        font-size: 28px;
+        font-weight: 400;
+        margin: 0 0 12px 0;
+        line-height: 1.25;
       }
       .pro-card h3 {
-        color: #FFC205;
-        font-size: 24px;
-        margin: 0 0 10px 0;
+        font-family: 'Marcellus', Georgia, serif;
+        color: #354D40;
+        font-size: 22px;
+        font-weight: 400;
+        margin: 20px 0 10px 0;
+        line-height: 1.3;
+      }
+      .pro-card h3:first-of-type {
+        margin-top: 0;
       }
       .pro-card p,
       .pro-card li {
-        color: #efefef;
-        font-size: 17px;
+        color: #303632;
+        font-size: 15.5px;
         line-height: 1.7;
       }
+      .pro-card p:last-child {
+        margin-bottom: 0;
+      }
+      .pro-card a:not(.pro-btn) {
+        color: #506B5B;
+        text-decoration: underline;
+        font-weight: 600;
+        transition: color 0.2s ease;
+      }
+      .pro-card a:not(.pro-btn):hover {
+        color: #9C5363;
+      }
       .pro-card ul {
-        /* margin: 0; */
         padding-left: 20px;
         list-style-type: disc;
+        margin-bottom: 14px;
+      }
+      .pro-card ul:last-child {
+        margin-bottom: 0;
+      }
+      .pro-card ul li::marker {
+        color: #506B5B;
       }
       .shape-divider {
-        width: 80px;
-        height: 4px;
-        border-radius: 20px;
-        background: #69794E;
-        margin: 0 0 20px 0;
+        width: 56px;
+        height: 3px;
+        border-radius: 999px;
+        background: #506B5B;
+        margin: 0 0 16px 0;
       }
       .pro-full {
         grid-column: 1 / -1;
       }
-      .pro-image-wrap img {
-        width: 100%;
-        border-radius: 12px;
-        border: 1px solid rgba(255, 194, 5, 0.45);
+
+      /* 2. Why Join Benefits Grid */
+      .pro-benefits-grid {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: stretch;
+        gap: 14px;
+        margin-top: 18px;
       }
+      .pro-benefit-item {
+        flex: 0 1 calc((100% - 28px) / 3);
+        min-height: 78px;
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        background: #FAF7F0;
+        border: 1px solid #ECE7DC;
+        border-radius: 10px;
+        padding: 15px 16px;
+        transition: border-color 0.2s ease, background-color 0.2s ease;
+      }
+      .pro-benefit-item:hover {
+        border-color: #E1B1BA;
+        background: #FFFFFF;
+      }
+      .pro-benefit-icon {
+        flex: 0 0 auto;
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: #E9F2EC;
+        color: #354D40;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .pro-card p.pro-benefit-text,
+      .pro-benefit-text {
+        font-size: 14.5px;
+        font-weight: 500;
+        color: #303632;
+        line-height: 1.45;
+        margin: 0 !important;
+      }
+
+      /* 3. Community Introduction (Balanced 2-Column + 4:3 Image) */
+      .pro-image-wrap {
+        padding: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .pro-image-frame {
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        overflow: hidden;
+        border-radius: 10px;
+        border: 1px solid #E4DEC9;
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
+      }
+      .pro-image-frame img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+        display: block;
+        transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .pro-image-wrap:hover .pro-image-frame {
+        border-color: #E1B1BA;
+        box-shadow: 0 12px 26px rgba(53, 77, 64, 0.14);
+      }
+      .pro-image-wrap:hover .pro-image-frame img {
+        transform: scale(1.04);
+      }
+      .pro-community-copy {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        padding: 32px;
+      }
+      .pro-community-copy h3 {
+        margin: 0 0 14px 0;
+      }
+      .pro-community-copy p {
+        margin: 0 0 14px 0;
+      }
+      .pro-community-copy p:last-child {
+        margin-bottom: 0;
+      }
+
+      /* Quote & Buttons */
       .pro-quote {
-        font-size: 24px;
-        color: #FFC205;
-        font-weight: 700;
+        display: inline-block;
+        font-family: 'Marcellus', Georgia, serif;
+        font-size: 21px !important;
+        color: #1F4A37 !important;
+        font-weight: 400;
+        background: #E9F2EC;
+        border-left: 4px solid #506B5B;
+        padding: 12px 18px;
+        border-radius: 8px;
+        margin-top: 6px;
       }
       .pro-cta-row {
-        margin-top: 20px;
+        margin-top: 16px;
         display: flex;
         flex-wrap: wrap;
         gap: 14px;
       }
       .pro-btn {
-        display: inline-block;
-        padding: 12px 18px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 13px 24px;
         border-radius: 8px;
         text-decoration: none !important;
-        font-weight: 700;
+        font-size: 14.5px;
+        font-weight: 600;
         letter-spacing: 0.2px;
+        transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
       }
       .pro-btn-primary {
-        background: #FFC205;
-        color: #121212 !important;
+        background: #506B5B;
+        border: 1px solid #506B5B;
+        color: #FFFFFF !important;
       }
       .pro-btn-primary:hover {
-        background: #5D6B43;
-        color: #F5F5F2 !important;
+        background: #354D40;
+        border-color: #354D40;
+        color: #FFFFFF !important;
       }
       .pro-btn-outline {
-        border: 1px solid #69794E;
-        color: #69794E !important;
+        background: #FBEDF1;
+        border: 1px solid #506B5B;
+        color: #1F4A37 !important;
       }
       .pro-btn-outline:hover {
-        background: #69794E;
-        color: #F5F5F2 !important;
-      }
-      .pro-note {
-        color: #c9c9c9 !important;
-        font-size: 15px !important;
+        background: #F4DCE3;
+        border-color: #354D40;
+        color: #1F4A37 !important;
       }
       .list-bottom-margin {
         margin-bottom: 16px;
+      }
+
+      /* Tablet */
+      @media (max-width: 1024px) {
+        .pro-benefit-item {
+          flex: 0 1 calc((100% - 14px) / 2);
+        }
       }
       @media (max-width: 991px) {
         .pro-grid {
           grid-template-columns: 1fr;
         }
         .pro-card h2 {
-          font-size: 26px;
+          font-size: 25px;
+        }
+        .pro-hero-card {
+          padding: 32px 30px;
+          min-height: 195px;
+        }
+        .pro-hero-visual {
+          width: 108px;
+          height: 108px;
         }
       }
+
+      /* Mobile */
       @media (max-width: 767px) {
         .pro-circle-sec {
-          padding: 60px 0;
+          padding: 28px 0 52px;
         }
-      }
-      @media (max-width: 575px) {
+        .pro-circle-sec .container-v3 {
+          padding: 0 18px;
+        }
         .pro-hero-card {
-          margin: 0 auto 30px auto;
+          flex-direction: column;
+          align-items: flex-start;
+          min-height: auto;
+          padding: 28px 22px;
+          margin-bottom: 24px;
+          gap: 18px;
         }
-        .pro-circle-sec {
-          padding: 40px 0;
+        .pro-hero-card h1 {
+          font-size: 29px;
+        }
+        .pro-hero-visual {
+          display: none;
+        }
+        .pro-benefit-item {
+          flex: 1 1 100%;
+          min-height: auto;
         }
       }
       @media (max-width: 480px) {
         .pro-circle-sec {
-          padding: 30px 0;
+          padding: 22px 0 42px;
         }
-
+        .pro-hero-card {
+          padding: 24px 18px;
+          border-radius: 12px;
+        }
+        .pro-hero-card h1 {
+          font-size: 25px;
+        }
+        .pro-hero-card .sub {
+          font-size: 15px;
+        }
+        .pro-card {
+          padding: 22px 18px;
+          border-radius: 12px;
+        }
+        .pro-image-wrap {
+          padding: 12px;
+        }
+        .pro-card h2 {
+          font-size: 22px;
+        }
         .pro-card h3 {
-          font-size: 20px;
-          margin: 0 0 10px 0;
+          font-size: 19px;
         }
         .pro-card p,
         .pro-card li {
-          color: #efefef;
-          font-size: 16px;
-          line-height: 1.5;
+          font-size: 15px;
+          line-height: 1.6;
         }
-        .pro-hero-card {
-          padding: 20px 20px;
-        }
-        .pro-hero-card h1 {
-            font-size: 25px;
-        }
-        .pro-hero-card .sub {
-            font-size: 17px;
-            line-height: normal;
-        }
-        .pro-card h2 {
-    font-size: 21px;
-}
-      }
-      @media (max-width: 380px) {
-        .pro-hero-card h1 {
-          margin-bottom: 10px;
-          font-size: 23px;
-        }
-        .pro-hero-card {
-          padding: 20px 20px;
-        }
-        .pro-card {
-          padding: 20px;
-        }
-        .pro-card h2 {
-          font-size: 20px;
-        }
-        .pro-btn-primary,
-        .pro-btn-outline {
+        .pro-btn {
+          width: 100%;
           font-size: 14px;
-          line-height: normal;
-        }
-        .pro-hero-card .sub {
-          line-height: normal;
-          font-size: 16px;
         }
       }
     </style>
-
-
 @endsection
+
 @section('content')
 <section class="pro-circle-sec">
-    <div class="container">
+    <div class="container-v3">
+        <!-- 1. Hero Section -->
         <div class="pro-hero-card">
-            <h1>Join the Shadows Pro Circle</h1>
-            <p class="sub">Supporting Photographers Across Australia</p>
+            <div class="pro-hero-left">
+                <span class="pro-hero-eyebrow">Photography Community</span>
+                <h1>Join the Shadows Pro Circle</h1>
+                <p class="sub">Supporting Photographers Across Australia</p>
+            </div>
+            <div class="pro-hero-visual" aria-hidden="true">
+                <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+                    <circle cx="12" cy="13" r="3.5"/>
+                    <path d="M17.5 10.5h.01"/>
+                </svg>
+            </div>
         </div>
 
         <div class="pro-grid">
+            <!-- 3. Why Join Section -->
             <div class="pro-card pro-full">
                 <div class="shape-divider"></div>
                 <h2>Why Join the Shadows Pro Circle?</h2>
                 <p>Join a supportive community of photographers and enjoy:</p>
-                <ul class="list-bottom-margin">
-                    <li>Reliable, professional printing you can trust</li>
-                    <li>Your work featured on our website with links to your portfolio</li>
-                    <li>Exclusive print discounts and Shutter Bucks rewards</li>
-                    <li>Opportunities to be shared across our blog and social media</li>
-                    <li>A simple way to grow your photography presence</li>
-                </ul>
+                <div class="pro-benefits-grid">
+                    <div class="pro-benefit-item">
+                        <div class="pro-benefit-icon" aria-hidden="true">
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                        </div>
+                        <p class="pro-benefit-text">Reliable, professional printing you can trust</p>
+                    </div>
+                    <div class="pro-benefit-item">
+                        <div class="pro-benefit-icon" aria-hidden="true">
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                        </div>
+                        <p class="pro-benefit-text">Your work featured on our website with links to your portfolio</p>
+                    </div>
+                    <div class="pro-benefit-item">
+                        <div class="pro-benefit-icon" aria-hidden="true">
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+                        </div>
+                        <p class="pro-benefit-text">Exclusive print discounts and Shutter Bucks rewards</p>
+                    </div>
+                    <div class="pro-benefit-item">
+                        <div class="pro-benefit-icon" aria-hidden="true">
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                        </div>
+                        <p class="pro-benefit-text">Opportunities to be shared across our blog and social media</p>
+                    </div>
+                    <div class="pro-benefit-item">
+                        <div class="pro-benefit-icon" aria-hidden="true">
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                        </div>
+                        <p class="pro-benefit-text">A simple way to grow your photography presence</p>
+                    </div>
+                </div>
             </div>
 
+            <!-- 2. Community Introduction Section -->
             <div class="pro-card pro-image-wrap">
-                <img src="{{ asset('assets/images/SPBAs2.jpg') }}" alt="Shadows Pro Circle photographers">
+                <div class="pro-image-frame">
+                    <img src="{{ asset('assets/images/SPBAs2.jpg') }}" alt="Shadows Pro Circle photographers">
+                </div>
             </div>
 
-            <div class="pro-card">
+            <div class="pro-card pro-community-copy">
                 <div class="shape-divider"></div>
                 <h3>A Community Built for Photographers</h3>
                 <p>The Shadows Pro Circle is a community for photographers across Australia who believe their images deserve to be printed.</p>
@@ -455,4 +580,3 @@
     </div>
 </section>
 @endsection
-

@@ -29,7 +29,7 @@ class NewAmbassadorAdminNotification extends Mailable
     public function build()
     {
         return$this->from(env('APP_MAIL'))
-                   ->subject('New Ambassador Sign-Up')
+                   ->subject('New Pro Circle Member Sign-Up')
                     ->view('mail.new-ambassador')
                     ->with('ambassador', $this->ambassador);
     }

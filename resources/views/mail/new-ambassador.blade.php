@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>New Ambassador Request Submitted - Shadows Affordable Memories</title>
+    <title>New Pro Circle Member Request Submitted - Shadows Affordable Memories</title>
     <style>
         @media only screen and (max-width: 620px) {
             .email-outer {
@@ -45,7 +45,7 @@
                     <tr>
                         <td align="center" class="email-banner-cell" style="background-color: #354D40; background-image: linear-gradient(135deg, #506B5B 0%, #354D40 100%); border-bottom: 3px solid #E1B1BA; padding: 26px 30px;">
                             <h1 style="margin: 0; font-family: Georgia, 'Times New Roman', serif; font-size: 26px; font-weight: 400; color: #FFFFFF; letter-spacing: 0.01em; line-height: 1.25;">
-                                New Ambassador Request Submitted
+                                New Pro Circle Member Request Submitted
                             </h1>
                             <p style="margin: 7px 0 0; font-size: 13.5px; color: #DCE7E0; letter-spacing: 0.02em; line-height: 1.4;">
                                 Shadows Pro Circle &middot; Admin Notification
@@ -61,7 +61,7 @@
                             </p>
 
                             <p style="margin: 0 0 22px; font-size: 15px; color: #303632; line-height: 1.65;">
-                                A new ambassador request has just been submitted on the website. Here are the applicant details:
+                                A new Pro Circle member request has just been submitted on the website. Here are the applicant details:
                             </p>
 
                             <!-- Applicant Details Card -->
@@ -97,7 +97,7 @@
                                 <tr>
                                     <td align="center">
                                         <a href="{{ route('brand.requests') }}" target="_blank" style="display: inline-block; background-color: #354D40; background-image: linear-gradient(135deg, #506B5B 0%, #354D40 100%); color: #FFFFFF; font-size: 15px; font-weight: 600; text-decoration: none; padding: 13px 30px; border-radius: 10px; border: 1px solid #2C4136;">
-                                            Review Ambassador Requests
+                                            Review Pro Circle Member Requests
                                         </a>
                                     </td>
                                 </tr>

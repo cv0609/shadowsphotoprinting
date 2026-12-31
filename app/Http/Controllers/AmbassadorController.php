@@ -44,9 +44,20 @@ class AmbassadorController extends Controller
         'other' => 'Other'
       ];
 
-      $ambassadors = Ambassador::where('is_approved',1)->paginate(10);
+      $ambassadors = Ambassador::with('user')->where('is_approved', 1)->paginate(10);
+      $emailsMissingUser = $ambassadors->getCollection()
+          ->filter(fn ($a) => !$a->user && !empty($a->email))
+          ->pluck('email')
+          ->unique()
+          ->values();
+      $fallbackImagesByEmail = $emailsMissingUser->isNotEmpty()
+          ? \App\Models\User::whereIn('email', $emailsMissingUser)
+              ->whereNotNull('image')
+              ->where('image', '!=', '')
+              ->pluck('image', 'email')
+          : collect();
 
-    return view('front-end.featured-photographers',compact('page_content','specialtyMap','ambassadors'));
+    return view('front-end.featured-photographers',compact('page_content','specialtyMap','ambassadors','fallbackImagesByEmail'));
   }
 
   public function photographerBrandAmbassador()

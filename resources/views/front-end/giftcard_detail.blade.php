@@ -183,26 +183,26 @@
 <!-- Gift Card Recipient Email Live Preview Modal -->
 <div class="modal fade" id="giftcardPreviewModal" tabindex="-1" role="dialog" aria-labelledby="giftcardPreviewModalLabel" aria-hidden="true" style="z-index: 9999999;">
     <div class="modal-dialog modal-dialog-centered" role="document" style="max-width: 560px; width: 94%; margin: 1.5rem auto;">
-        <div class="modal-content" style="background: #141414; border: 1px solid rgba(184, 203, 140, 0.3); box-shadow: 0 16px 48px rgba(0,0,0,0.65); border-radius: 16px; overflow: hidden;">
+        <div class="modal-content" style="background: #FFFFFF; border: 1px solid #E4DEC9; box-shadow: 0 24px 60px rgba(48, 54, 50, 0.24); border-radius: 16px; overflow: hidden;">
             
             <!-- Modal Header -->
-            <div style="background: #0d0d0d; padding: 13px 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.08);">
-                <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #b8cb8c; letter-spacing: 0.5px; text-transform: uppercase;">
-                    <i class="fa fa-eye" style="color: #b8cb8c;"></i> Recipient eGift Card Preview
+            <div style="background: linear-gradient(135deg, #506B5B 0%, #354D40 100%); padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #C8D2CB;">
+                <div style="display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 600; color: #FFFFFF; letter-spacing: 0.5px; text-transform: uppercase;">
+                    <i class="fa fa-eye" style="color: #DCE7E0;"></i> Recipient eGift Card Preview
                 </div>
-                <button type="button" class="close" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Close" style="color: #ffffff; background: transparent; border: none; font-size: 24px; line-height: 1; cursor: pointer; opacity: 0.8; padding: 0;">
+                <button type="button" class="close" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Close" style="width: 32px; height: 32px; border-radius: 50%; color: #ffffff; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22); font-size: 20px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0;">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
 
             <!-- Modal Body (Email Card Replica) -->
-            <div class="modal-body" style="background-color: #F5EFE6; padding: 20px 16px; max-height: 76vh; overflow-y: auto;">
+            <div class="modal-body" style="background-color: #FAF7F0; padding: 20px 16px; max-height: 76vh; overflow-y: auto;">
                 
-                <div style="background-color: #FFFFFF; border-radius: 14px; padding: 26px 20px 28px 20px; text-align: center; font-family: 'Lora', Georgia, 'Times New Roman', serif; box-shadow: 0 4px 20px rgba(0,0,0,0.05); max-width: 480px; margin: 0 auto;">
+                <div style="background-color: #FFFFFF; border: 1px solid #E4DEC9; border-radius: 14px; padding: 24px 20px 28px 20px; text-align: center; font-family: 'Lora', Georgia, 'Times New Roman', serif; box-shadow: 0 4px 20px rgba(0,0,0,0.04); max-width: 480px; margin: 0 auto;">
                     
                     <!-- Shadows Header Logo -->
-                    <div style="background: #000000; padding: 14px 10px; border-radius: 10px; margin-bottom: 20px;">
-                        <img src="{{ asset('assets/images/logo.png') }}" alt="Shadows Photo Printing" style="max-width: 220px; width: 100%; height: auto; display: block; margin: 0 auto; border: 0;">
+                    <div style="background: #FFFFFF; padding: 4px 10px 16px; border-bottom: 1px solid #EFECE2; margin-bottom: 18px;">
+                        <img src="{{ asset('assets/images/logo-shadows-v3.png') }}?v=4" alt="Shadows Affordable Memories" style="max-width: 175px; width: 100%; height: auto; display: block; margin: 0 auto; border: 0;">
                     </div>
 
                     <!-- Brand Subtitle -->
@@ -296,7 +296,7 @@ Love, Alysha
                         } elseif (!empty($isBirthday)) {
                             $btnColor = '#5B7C99';
                         } else {
-                            $btnColor = '#617762';
+                            $btnColor = '#506B5B';
                         }
                     @endphp
                     <div style="margin: 0 auto 12px auto;">
@@ -346,11 +346,11 @@ Love, Alysha
             </div>
 
             <!-- Modal Footer -->
-            <div style="background: #0d0d0d; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid rgba(255,255,255,0.08);">
-                <span style="color: #9ca3af; font-size: 12px;">
-                    <i class="fa fa-info-circle" style="color: #b8cb8c;"></i> Live preview from your entered form details
+            <div style="background: #FAF7F0; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #E4DEC9;">
+                <span style="color: #4F5852; font-size: 12px;">
+                    <i class="fa fa-info-circle" style="color: #506B5B;"></i> Live preview from your entered form details
                 </span>
-                <button type="button" class="btn" data-dismiss="modal" data-bs-dismiss="modal" style="background: #24452C; color: #ffffff; border: 1px solid #365e3f; padding: 6px 18px; border-radius: 6px; font-size: 13px; font-weight: 500;">
+                <button type="button" class="btn" data-dismiss="modal" data-bs-dismiss="modal" style="background: #506B5B; color: #ffffff; border: 1px solid #506B5B; padding: 7px 18px; border-radius: 8px; font-size: 13px; font-weight: 600;">
                     Close Preview
                 </button>
             </div>
