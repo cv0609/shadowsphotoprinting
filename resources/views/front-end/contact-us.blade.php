@@ -78,7 +78,7 @@
     /* Main Content */
     .v3-contact-section {
         background: #FAF7F0;
-        padding: 48px 0 72px;
+        padding: 48px 0 54px;
         font-family: 'Figtree', 'DM Sans', sans-serif;
     }
 
@@ -95,12 +95,7 @@
         border-radius: 14px;
         padding: 30px 34px;
         box-shadow: 0 10px 28px rgba(20, 26, 22, 0.05);
-        transition: border-color 0.2s ease;
         height: 100%;
-    }
-
-    .v3-contact-card:hover {
-        border-color: #E1B1BA;
     }
 
     .v3-contact-divider {
@@ -141,12 +136,56 @@
     }
 
     .v3-time-highlight {
-        display: inline-block;
+        display: inline-flex;
+        align-items: center;
         background: #E9F2EC;
         color: #1F4A37;
         font-weight: 700;
         padding: 1px 8px;
         border-radius: 6px;
+        cursor: default;
+        transition: background-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .v3-time-highlight:hover {
+        background: #DCE9E1;
+        transform: scale(1.04);
+        box-shadow: 0 4px 12px rgba(53, 77, 64, 0.14);
+    }
+
+    .v3-free-highlight {
+        display: inline-flex;
+        align-items: center;
+        font-weight: 700;
+        color: #1F4A37;
+        border-radius: 6px;
+        padding: 1px 4px;
+        cursor: default;
+        transition: background-color 0.25s ease, padding 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .v3-free-highlight:hover {
+        background: #E9F2EC;
+        padding: 1px 8px;
+        box-shadow: 0 4px 10px rgba(53, 77, 64, 0.12);
+    }
+
+    .v3-inline-hover-icon {
+        display: inline-block;
+        max-width: 0;
+        opacity: 0;
+        overflow: hidden;
+        font-size: 12px;
+        color: #354D40;
+        margin-right: 0;
+        transition: max-width 0.25s ease, opacity 0.2s ease, margin-right 0.25s ease;
+    }
+
+    .v3-time-highlight:hover .v3-inline-hover-icon,
+    .v3-free-highlight:hover .v3-inline-hover-icon {
+        max-width: 18px;
+        opacity: 1;
+        margin-right: 5px;
     }
 
     .v3-contact-card h3 {
@@ -180,6 +219,7 @@
         border: 1px solid #ECE7DC;
         border-radius: 10px;
         padding: 18px 20px;
+        transition: border-color 0.22s ease, box-shadow 0.22s ease;
     }
 
     .v3-rate-box h3 {
@@ -204,6 +244,7 @@
         border: 1px solid #E4DEC9;
         border-radius: 8px;
         padding: 10px 14px;
+        transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
     }
 
     .v3-rate-tier {
@@ -228,6 +269,7 @@
         padding: 4px 10px;
         border-radius: 999px;
         white-space: nowrap;
+        transition: background-color 0.22s ease, border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
     }
 
     .v3-rate-badge-std {
@@ -242,6 +284,28 @@
         border: 1px solid #E1B1BA;
     }
 
+    @media (hover: hover) and (min-width: 768px) {
+        .v3-rate-row:hover {
+            transform: translateY(-2px);
+            border-color: #506B5B;
+            box-shadow: 0 6px 16px rgba(53, 77, 64, 0.10);
+        }
+
+        .v3-rate-row:hover .v3-rate-badge-std,
+        .v3-rate-badge-std:hover {
+            background: #D5E6DC;
+            border-color: #506B5B;
+            transform: scale(1.03);
+        }
+
+        .v3-rate-row:hover .v3-rate-badge-exp,
+        .v3-rate-badge-exp:hover {
+            background: #F7D9E2;
+            border-color: #D494A1;
+            transform: scale(1.03);
+        }
+    }
+
     .v3-policy-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -249,36 +313,50 @@
         margin-top: 24px;
     }
 
-    /* Contact Info Cards */
+    /* Contact Info Heading & Cards */
+    .v3-contact-help-head {
+        text-align: center;
+        margin: 40px 0 22px;
+    }
+
+    .v3-contact-help-head h3 {
+        font-family: 'Marcellus', Georgia, serif;
+        font-size: 24px;
+        font-weight: 400;
+        color: #1F4A37;
+        margin: 0 0 6px 0;
+    }
+
+    .v3-contact-help-head p {
+        font-size: 15px;
+        color: #5E6862;
+        margin: 0;
+    }
+
     .v3-contact-info-grid {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
+        align-items: stretch;
         gap: 22px;
-        margin-top: 26px;
     }
 
     .v3-info-card {
         display: flex;
         align-items: center;
         gap: 16px;
+        height: 100%;
         background: #FFFFFF;
         border: 1px solid #E4DEC9;
-        border-radius: 14px;
+        border-radius: 15px;
         padding: 24px 26px;
         text-decoration: none !important;
         box-shadow: 0 10px 28px rgba(20, 26, 22, 0.05);
-        transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .v3-info-card:hover {
-        border-color: #E1B1BA;
-        transform: translateY(-2px);
-        box-shadow: 0 14px 32px rgba(20, 26, 22, 0.08);
+        transition: border-color 0.24s ease, transform 0.24s ease, box-shadow 0.24s ease;
     }
 
     .v3-info-icon {
-        width: 48px;
-        height: 48px;
+        width: 50px;
+        height: 50px;
         border-radius: 12px;
         background: #E9F2EC;
         color: #354D40;
@@ -287,6 +365,17 @@
         justify-content: center;
         font-size: 19px;
         flex-shrink: 0;
+        transition: background-color 0.24s ease, color 0.24s ease;
+    }
+
+    .v3-info-icon i {
+        transition: transform 0.24s ease;
+    }
+
+    .v3-info-card-fb .v3-info-icon {
+        background: #DCE9E1;
+        color: #1F4A37;
+        font-size: 21px;
     }
 
     .v3-info-body h4 {
@@ -298,10 +387,47 @@
     }
 
     .v3-info-value {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
         font-size: 14.5px;
         color: #303632;
         font-weight: 500;
         word-break: break-word;
+    }
+
+    .v3-fb-arrow {
+        font-size: 12px;
+        color: #506B5B;
+        opacity: 0;
+        transform: translateX(-4px);
+        transition: opacity 0.24s ease, transform 0.24s ease;
+    }
+
+    @media (hover: hover) and (min-width: 768px) {
+        .v3-info-card:hover {
+            border-color: #E1B1BA;
+            transform: translateY(-4px);
+            box-shadow: 0 16px 34px rgba(53, 77, 64, 0.12);
+        }
+
+        .v3-info-card-phone:hover .v3-info-icon i {
+            transform: rotate(-12deg) scale(1.06);
+        }
+
+        .v3-info-card-email:hover .v3-info-icon i {
+            transform: translateY(-2px) scale(1.08);
+        }
+
+        .v3-info-card-fb:hover .v3-info-icon i {
+            transform: scale(1.08);
+        }
+
+        .v3-info-card-fb:hover .v3-fb-arrow {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
     }
 
     /* Tablet & Mobile */
@@ -425,8 +551,8 @@
                     <span class="v3-card-icon" aria-hidden="true"><i class="fa-solid fa-box-open"></i></span>
                     <h2>{{ $page_content['shipping_policy_title'] }}</h2>
                 </div>
-                <p class="subtitle">We print your order within <span class="v3-time-highlight">1–4 days</span>.<br>
-                Delivery may take <span class="v3-time-highlight">up to 14 days</span>, depending on your location.<br>
+                <p class="subtitle">We print your order within <span class="v3-time-highlight"><i class="fa-solid fa-truck-fast v3-inline-hover-icon" aria-hidden="true"></i>1–4 days</span>.<br>
+                Delivery may take <span class="v3-time-highlight"><i class="fa-solid fa-truck-fast v3-inline-hover-icon" aria-hidden="true"></i>up to 14 days</span>, depending on your location.<br>
                 If anything comes up during printing or delivery, we’ll let you know straight away.<br>
                 You’ll receive tracking details once your parcel is on the way.</p>
             </div>
@@ -439,13 +565,18 @@
                 </div>
                 <p class="subtitle">Because every print is custom-made to order, we’re unable to offer change-of-mind refunds.<br>
                 However, if something arrives damaged or faulty, just send us an email with a photo.<br>
-                If the issue is visible, we’ll reprint your image <b>free of charge</b> — if we stuff up, we pay for it!</p>
+                If the issue is visible, we’ll reprint your image <span class="v3-free-highlight"><i class="fa-solid fa-circle-check v3-inline-hover-icon" aria-hidden="true"></i>free of charge</span> — if we stuff up, we pay for it!</p>
             </div>
         </div>
 
         <!-- Contact Channels -->
+        <div class="v3-contact-help-head">
+            <h3>We’re Always Happy to Help</h3>
+            <p>Have a question? Get in touch with our friendly team.</p>
+        </div>
+
         <div class="v3-contact-info-grid">
-            <a href="tel:0266029424" class="v3-info-card">
+            <a href="tel:{{ preg_replace('/\s+/', '', $page_content['contact_us_number'] ?? '0266029424') }}" class="v3-info-card v3-info-card-phone">
                 <div class="v3-info-icon" aria-hidden="true">
                     <i class="fa-solid fa-phone"></i>
                 </div>
@@ -455,7 +586,7 @@
                 </div>
             </a>
 
-            <a href="mailto:shadowsphotoprinting@outlook.com" class="v3-info-card">
+            <a href="mailto:{{ trim($page_content['email'] ?? 'shadowsphotoprinting@outlook.com') }}" class="v3-info-card v3-info-card-email">
                 <div class="v3-info-icon" aria-hidden="true">
                     <i class="fa-regular fa-envelope"></i>
                 </div>
@@ -465,13 +596,16 @@
                 </div>
             </a>
 
-            <a href="https://www.facebook.com" target="_blank" rel="noopener" class="v3-info-card">
+            <a href="https://www.facebook.com" target="_blank" rel="noopener" class="v3-info-card v3-info-card-fb">
                 <div class="v3-info-icon" aria-hidden="true">
                     <i class="fa-brands fa-facebook-f"></i>
                 </div>
                 <div class="v3-info-body">
                     <h4>{{ $page_content['facebook_page_title'] }}</h4>
-                    <span class="v3-info-value">Follow us on Facebook</span>
+                    <span class="v3-info-value">
+                        <span>Follow us on Facebook</span>
+                        <i class="fa-solid fa-arrow-right v3-fb-arrow" aria-hidden="true"></i>
+                    </span>
                 </div>
             </a>
         </div>
