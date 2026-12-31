@@ -343,7 +343,18 @@
 @endsection
 
 @section('content')
-<section class="v3-contact-banner">
+@php
+    $contactBannerImg = null;
+    if (!empty($page_content['contact_us_banner'])) {
+        $contactBannerImg = is_array($page_content['contact_us_banner'])
+            ? reset($page_content['contact_us_banner'])
+            : $page_content['contact_us_banner'];
+    }
+    $contactBannerUrl = $contactBannerImg
+        ? asset($contactBannerImg)
+        : asset('assets/images/Shayona-Banner-Page-Banner-Contact-us.jpg');
+@endphp
+<section class="v3-contact-banner" style="background-image: url('{{ $contactBannerUrl }}');">
     <div class="v3-contact-banner-inner">
         <span class="v3-contact-eyebrow">We’re Here to Help</span>
         <h1>{{ $page_content['contact_us_banner_title'] }}</h1>
