@@ -428,7 +428,6 @@
             transform: translateX(0);
         }
     }
-    }
 
     /* Tablet & Mobile */
     @media (max-width: 991px) {
@@ -442,27 +441,51 @@
     @media (max-width: 767px) {
         .v3-contact-banner {
             min-height: 195px;
-            padding: 40px 16px;
+            padding: 36px 16px;
         }
         .v3-contact-banner h1 {
             font-size: 30px;
         }
         .v3-contact-section {
-            padding: 28px 0 52px;
+            padding: 28px 0 44px;
         }
         .v3-contact-section .container-v3 {
-            padding: 0 18px;
+            padding: 0 16px;
         }
         .v3-contact-card {
-            padding: 24px 20px;
+            padding: 22px 18px;
             border-radius: 12px;
         }
         .v3-contact-card h2 {
+            font-size: 21px;
+        }
+        .v3-rate-box {
+            padding: 16px 14px;
+        }
+        .v3-rate-row {
+            padding: 10px 12px;
+        }
+        .v3-contact-help-head {
+            margin: 30px 0 18px;
+        }
+        .v3-contact-help-head h3 {
             font-size: 22px;
         }
         .v3-info-card {
-            padding: 20px;
+            padding: 18px;
             border-radius: 12px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .v3-rate-row {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        .v3-rate-badge {
+            font-size: 12.5px;
+            padding: 4px 9px;
         }
     }
 </style>
