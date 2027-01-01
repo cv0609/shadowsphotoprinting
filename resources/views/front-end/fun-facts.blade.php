@@ -1897,35 +1897,54 @@ $guideBannerUrl = $guideBannerImg
                         <span class="v3-spec-label">Colour Profile</span>
                         <span class="v3-spec-value">sRGB</span>
                     </div>
+                    <div class="v3-spec-grid v3-spec-grid-4">
+                        <div class="v3-spec-item">
+                            <span class="v3-spec-label">Canvas Setup</span>
+                            <span class="v3-spec-value">Custom Size (in / px)</span>
+                        </div>
+                        <div class="v3-spec-item">
+                            <span class="v3-spec-label">Export Format</span>
+                            <span class="v3-spec-value">JPG (Highest Quality)</span>
+                        </div>
+                        <div class="v3-spec-item">
+                            <span class="v3-spec-label">Resolution</span>
+                            <span class="v3-spec-value">300 PPI Recommended</span>
+                        </div>
+                        <div class="v3-spec-item">
+                            <span class="v3-spec-label">Colour Profile</span>
+                            <span class="v3-spec-value">sRGB</span>
+                        </div>
+                    </div>
+
+                    <p class="v3-guide-subhead">Creating your design</p>
+                    <ol class="v3-steps-list">
+                        <li><span class="v3-step-num">1</span><span>Open Canva.</span></li>
+                        <li><span class="v3-step-num">2</span><span>Select <strong>Create a Design</strong>.</span></li>
+                        <li><span class="v3-step-num">3</span><span>Choose <strong>Custom Size</strong>.</span></li>
+                        <li><span class="v3-step-num">4</span><span>Select inches or pixels.</span></li>
+                        <li><span class="v3-step-num">5</span><span>Enter the dimensions required for your finished print.</span></li>
+                        <li><span class="v3-step-num">6</span><span>Upload your photographs.</span></li>
+                        <li><span class="v3-step-num">7</span><span>Arrange your photographs and design elements.</span></li>
+                        <li><span class="v3-step-num">8</span><span>Check that your design fills the page as intended.</span></li>
+                        <li><span class="v3-step-num">9</span><span>Keep important details away from the outer edges.</span></li>
+                    </ol>
+
+                    <p class="v3-guide-subhead">Downloading your finished design</p>
+                    <ol class="v3-steps-list">
+                        <li><span class="v3-step-num">1</span><span>Select <strong>Share</strong>.</span></li>
+                        <li><span class="v3-step-num">2</span><span>Select <strong>Download</strong>.</span></li>
+                        <li><span class="v3-step-num">3</span><span>Choose <strong>JPG</strong>.</span></li>
+                        <li><span class="v3-step-num">4</span><span>Select the highest available quality.</span></li>
+                        <li><span class="v3-step-num">5</span><span>Check your exported pixel dimensions.</span></li>
+                        <li><span class="v3-step-num">6</span><span>Download your finished design.</span></li>
+                        <li><span class="v3-step-num">7</span><span>Upload the completed JPEG to our website.</span></li>
+                    </ol>
+                    <p>For greater control over your finished resolution, we recommend creating your Canva design using the recommended pixel dimensions provided in this guide.</p>
+                    <p>You can also use <a href="{{ route('design-your-prints') }}">Design Your Prints</a> to check your completed layouts before placing your order.</p>
                 </div>
-
-                <p class="v3-guide-subhead">Creating your design</p>
-                <ol class="v3-steps-list">
-                    <li><span class="v3-step-num">1</span><span>Open Canva.</span></li>
-                    <li><span class="v3-step-num">2</span><span>Select <strong>Create a Design</strong>.</span></li>
-                    <li><span class="v3-step-num">3</span><span>Choose <strong>Custom Size</strong>.</span></li>
-                    <li><span class="v3-step-num">4</span><span>Select inches or pixels.</span></li>
-                    <li><span class="v3-step-num">5</span><span>Enter the dimensions required for your finished print.</span></li>
-                    <li><span class="v3-step-num">6</span><span>Upload your photographs.</span></li>
-                    <li><span class="v3-step-num">7</span><span>Arrange your photographs and design elements.</span></li>
-                    <li><span class="v3-step-num">8</span><span>Check that your design fills the page as intended.</span></li>
-                    <li><span class="v3-step-num">9</span><span>Keep important details away from the outer edges.</span></li>
-                </ol>
-
-                <p class="v3-guide-subhead">Downloading your finished design</p>
-                <ol class="v3-steps-list">
-                    <li><span class="v3-step-num">1</span><span>Select <strong>Share</strong>.</span></li>
-                    <li><span class="v3-step-num">2</span><span>Select <strong>Download</strong>.</span></li>
-                    <li><span class="v3-step-num">3</span><span>Choose <strong>JPG</strong>.</span></li>
-                    <li><span class="v3-step-num">4</span><span>Select the highest available quality.</span></li>
-                    <li><span class="v3-step-num">5</span><span>Check your exported pixel dimensions.</span></li>
-                    <li><span class="v3-step-num">6</span><span>Download your finished design.</span></li>
-                    <li><span class="v3-step-num">7</span><span>Upload the completed JPEG to our website.</span></li>
-                </ol>
-                <p>For greater control over your finished resolution, we recommend creating your Canva design using the recommended pixel dimensions provided in this guide.</p>
-                <p>You can also use <a href="{{ route('design-your-prints') }}">Design Your Prints</a> to check your completed layouts before placing your order.</p>
             </div>
 
+            <!-- Design Your Prints -->
             <!-- Design Your Prints -->
             <div class="v3-guide-card" id="design-your-prints">
                 <div class="v3-guide-divider"></div>
