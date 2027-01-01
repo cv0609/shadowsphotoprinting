@@ -637,10 +637,32 @@ class PagesController extends Controller
             ],
         ];
 
+        $page_info = Page::where('slug', 'faqs')->with('pageSections')->first();
         $page_content = [
             'meta_title' => config('constant.pages_meta.faqs.meta_title', 'Help & FAQs | Shadows Photo Printing'),
-            'meta_description' => config('constant.pages_meta.faqs.meta_description', 'Find answers to frequently asked questions about photo printing, canvas prints, ordering, delivery, and more. Learn how Shadows Photo Printing helps you turn favourite images into lasting prints.')
+            'meta_description' => config('constant.pages_meta.faqs.meta_description', 'Find answers to frequently asked questions about photo printing, canvas prints, ordering, delivery, and more. Learn how Shadows Photo Printing helps you turn favourite images into lasting prints.'),
+            'faqs_banner_title' => 'Frequently Asked Questions',
+            'faqs_banner_subtitle' => 'Answers to common questions about our printing process, ordering, shipping, and care.',
+            'slug' => 'faqs',
         ];
+
+        if ($page_info && !empty($page_info->pageSections)) {
+            $cms = json_decode($page_info->pageSections['content'], true) ?: [];
+            $page_content = array_merge($page_content, $cms);
+            if (empty($page_content['meta_title'])) {
+                $page_content['meta_title'] = config('constant.pages_meta.faqs.meta_title', 'Help & FAQs | Shadows Photo Printing');
+            }
+            if (empty($page_content['meta_description'])) {
+                $page_content['meta_description'] = config('constant.pages_meta.faqs.meta_description', 'Find answers to frequently asked questions about photo printing, canvas prints, ordering, delivery, and more. Learn how Shadows Photo Printing helps you turn favourite images into lasting prints.');
+            }
+            if (empty($page_content['faqs_banner_title'])) {
+                $page_content['faqs_banner_title'] = 'Frequently Asked Questions';
+            }
+            if (empty($page_content['faqs_banner_subtitle'])) {
+                $page_content['faqs_banner_subtitle'] = 'Answers to common questions about our printing process, ordering, shipping, and care.';
+            }
+            $page_content['slug'] = 'faqs';
+        }
 
         return view('front-end.faq', compact('items', 'page_content'));
     }

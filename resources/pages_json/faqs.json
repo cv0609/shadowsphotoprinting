@@ -1,0 +1,49 @@
+{
+    "title": "faqs",
+    "name": "faqs",
+    "upload_pointer": "file-upload-paths.faqsPage",
+    "sections": [
+        {
+            "title": "meta_data",
+            "layout_type": "row",
+            "fields": [
+                {
+                    "title": "meta_title",
+                    "type": "text",
+                    "required": false,
+                    "name": "meta_title"
+                },
+                {
+                    "title": "meta_description",
+                    "type": "text",
+                    "required": false,
+                    "name": "meta_description"
+                }
+            ]
+        },
+        {
+            "title": "faqs_banner",
+            "layout_type": "row",
+            "fields": [
+                {
+                    "title": "faqs_banner",
+                    "type": "image",
+                    "required": false,
+                    "name": "faqs_banner"
+                },
+                {
+                    "title": "faqs_banner_title",
+                    "type": "text",
+                    "required": false,
+                    "name": "faqs_banner_title"
+                },
+                {
+                    "title": "faqs_banner_subtitle",
+                    "type": "text",
+                    "required": false,
+                    "name": "faqs_banner_subtitle"
+                }
+            ]
+        }
+    ]
+}
