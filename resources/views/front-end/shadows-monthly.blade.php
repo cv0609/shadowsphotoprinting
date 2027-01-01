@@ -3,7 +3,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ asset('assets/css/shadows-monthly.css') }}?v=23">
+<link rel="stylesheet" href="{{ asset('assets/css/shadows-monthly.css') }}?v=50">
 @endsection
 @section('content')
 @php
@@ -15,17 +15,18 @@
     $libraryBlogs = $PageDataService->getLibraryBlogsExcludingEdition($latestEdition);
     $activeCategory = request('category');
     $editionWelcome = $latestEdition
-        ? ($latestEdition->welcome_note ?: $latestEdition->intro)
+        ? ($latestEdition->welcome_note ?: ($latestEdition->intro ?: $latestEdition->editor_note))
         : null;
     $categoryIcons = [
-        'photography-tips' => '📷',
-        'printing-advice' => '🖨️',
-        'product-guides' => '📦',
-        'family-stories' => '❤️',
-        'community-stories' => '🤝',
-        'behind-the-scenes' => '🎬',
-        'helpful-information' => '💡',
-        'inspiration' => '🌿',
+        'photography-tips' => 'fa-solid fa-camera',
+        'printing-advice' => 'fa-solid fa-print',
+        'product-guides' => 'fa-solid fa-box-open',
+        'family-stories' => 'fa-solid fa-heart',
+        'community-stories' => 'fa-solid fa-users',
+        'behind-the-scenes' => 'fa-solid fa-clapperboard',
+        'helpful-information' => 'fa-regular fa-lightbulb',
+        'inspiration' => 'fa-solid fa-leaf',
+        'general-inspiration' => 'fa-solid fa-leaf',
     ];
 @endphp
 
@@ -71,12 +72,16 @@
                 <article class="sm-edition-card">
                     <figure class="sm-edition-card__media">
                         <img
-                            src="{{ $latestEdition->cover_image ? asset($latestEdition->cover_image) : $heroImage }}"
+                            src="{{ $PageDataService->getMonthlyEditionCoverUrl($latestEdition->cover_image, $heroImage) }}"
                             alt="{{ $latestEdition->title }}"
+                            onerror="this.onerror=null;this.src='{{ $heroImage }}';"
                         >
                     </figure>
-                    <div>
-                        <span class="sm-edition-card__meta">{{ $latestEdition->edition_label }}</span>
+                    <div class="sm-edition-card__content">
+                        <div class="sm-edition-card__badges">
+                            <span class="sm-edition-card__meta">Latest Edition</span>
+                            <span class="sm-edition-card__date">{{ $latestEdition->edition_label }}</span>
+                        </div>
                         <h3>{{ $latestEdition->title }}</h3>
                         @if ($editionWelcome)
                             <div class="sm-edition-card__intro">
@@ -84,7 +89,7 @@
                             </div>
                         @endif
                         <a class="sm-btn sm-btn--lg" href="{{ route('shadows-monthly.edition', $latestEdition->slug) }}">
-                            View Magazine <i class="fa-solid fa-arrow-right-long"></i>
+                            Read Latest Edition <i class="fa-solid fa-arrow-right-long"></i>
                         </a>
                     </div>
                 </article>
@@ -152,8 +157,9 @@
                         <article class="sm-previous-card sm-previous-card--cover">
                             <a href="{{ route('shadows-monthly.edition', $pastEdition->slug) }}" class="sm-previous-card__media">
                                 <img
-                                    src="{{ $pastEdition->cover_image ? asset($pastEdition->cover_image) : $heroImage }}"
+                                    src="{{ $PageDataService->getMonthlyEditionCoverUrl($pastEdition->cover_image, $heroImage) }}"
                                     alt="{{ $pastEdition->title }}"
+                                    onerror="this.onerror=null;this.src='{{ $heroImage }}';"
                                 >
                             </a>
                             <div class="sm-previous-card__body">
@@ -167,7 +173,7 @@
                                     </p>
                                 @endif
                                 <a class="sm-card__link" href="{{ route('shadows-monthly.edition', $pastEdition->slug) }}">
-                                    Read edition <i class="fa-solid fa-arrow-right-long"></i>
+                                    Read Edition <i class="fa-solid fa-arrow-right-long"></i>
                                 </a>
                             </div>
                         </article>
@@ -187,7 +193,10 @@
             </div>
 
             <div class="sm-filters" role="list" id="sm-library-filters">
-                <button type="button" class="sm-filter {{ !$activeCategory ? 'is-active' : '' }}" data-category="" aria-pressed="{{ !$activeCategory ? 'true' : 'false' }}">✦ All</button>
+                <button type="button" class="sm-filter {{ !$activeCategory ? 'is-active' : '' }}" data-category="" aria-pressed="{{ !$activeCategory ? 'true' : 'false' }}">
+                    <span class="sm-filter__icon"><i class="fa-solid fa-border-all" aria-hidden="true"></i></span>
+                    All
+                </button>
                 @foreach ($categories as $category)
                     <button
                         type="button"
@@ -196,7 +205,7 @@
                         data-category-name="{{ $category->name }}"
                         aria-pressed="{{ $activeCategory === $category->slug ? 'true' : 'false' }}"
                     >
-                        <span class="sm-filter__icon">{{ $categoryIcons[$category->slug] ?? '✦' }}</span>
+                        <span class="sm-filter__icon"><i class="{{ $categoryIcons[$category->slug] ?? 'fa-regular fa-bookmark' }}" aria-hidden="true"></i></span>
                         {{ $category->name }}
                     </button>
                 @endforeach
@@ -240,21 +249,22 @@
         </div>
     </section>
 
-    <section class="sm-section sm-section--cta">
+    <section class="sm-section sm-section--cta sm-newsletter-section">
         <div class="sm-container">
-            <div class="sm-cta">
-                <div class="sm-divider sm-divider--light" aria-hidden="true"><span>❦</span></div>
+            <div class="sm-cta sm-newsletter-box">
                 <h2>Never miss an edition.</h2>
-                <p>Subscribe to Shadows Monthly for warm stories, printing tips, and family memories.</p>
-                <button
-                    type="button"
-                    class="sm-btn sm-btn--gold sm-btn--lg"
-                    data-bs-toggle="modal"
-                    data-bs-target="#newsletter-modal"
-                >
-                    Subscribe
-                </button>
-                <div class="sm-divider sm-divider--light" aria-hidden="true"><span>❦</span></div>
+                <p class="sm-newsletter-desc">Subscribe to Shadows Monthly for warm stories, printing tips, and family memories.</p>
+                <div class="sm-newsletter-actions">
+                    <button
+                        type="button"
+                        class="sm-newsletter-btn"
+                        data-bs-toggle="modal"
+                        data-bs-target="#newsletter-modal"
+                    >
+                        Subscribe
+                    </button>
+                </div>
+                <p class="sm-newsletter-privacy">We respect your privacy. Unsubscribe at any time.</p>
             </div>
         </div>
     </section>

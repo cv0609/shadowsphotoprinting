@@ -126,9 +126,30 @@ class PageDataService
      */
     public function getBlogImageUrl(?string $path): string
     {
-        $fallback = asset('assets/images/logo.png');
+        $fallback = asset('assets/images/logo-shadows-v3.png');
         if (empty($path)) {
             return $fallback;
+        }
+
+        $normalized = ltrim(str_replace('\\', '/', $path), '/');
+        if (!file_exists(public_path($normalized))) {
+            return $fallback;
+        }
+
+        $encoded = implode('/', array_map('rawurlencode', explode('/', $normalized)));
+
+        return url($encoded);
+    }
+
+    public function getMonthlyEditionCoverUrl(?string $path, ?string $fallbackUrl = null): string
+    {
+        $fallback = $fallbackUrl ?: $this->getShadowsMonthlyHeroImage();
+        if (empty($path)) {
+            return $fallback;
+        }
+
+        if (preg_match('/^https?:\/\//i', $path)) {
+            return $path;
         }
 
         $normalized = ltrim(str_replace('\\', '/', $path), '/');
