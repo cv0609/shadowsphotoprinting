@@ -2065,6 +2065,381 @@
     background: linear-gradient(90deg, transparent, rgba(40, 75, 62, 0.22), transparent);
 }
 
+/* Edition detail split hero (left cream + dark green text, right sunset photo) */
+.sm-page--edition .sm-mag-hero {
+    position: relative;
+    display: block;
+    min-height: 0;
+    padding: 0;
+    background-color: #F8F6EF;
+    border-bottom: 1px solid #E5E2D6;
+    margin-top: -1px;
+    overflow: hidden;
+}
+
+.sm-page--edition .sm-mag-hero__bg {
+    width: 100%;
+    height: auto;
+    display: block;
+    margin-top: -4px;
+}
+
+.sm-page--edition .sm-mag-hero__inner {
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 44%;
+    max-width: none;
+    margin: 0;
+    padding: 20px clamp(20px, 3vw, 48px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    z-index: 2;
+}
+
+.sm-page--edition .sm-mag-hero__eyebrow {
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: #F4DFE4;
+    border: 1px solid #E8C9D0;
+    font-family: var(--sm-font-body);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: #1F4A37;
+    margin-bottom: 14px;
+}
+
+.sm-page--edition .sm-mag-hero h1 {
+    font-size: clamp(26px, 2.8vw, 38px);
+    line-height: 1.2;
+    color: #1F4A37 !important;
+    margin: 0 0 10px;
+}
+
+.sm-page--edition .sm-mag-hero__topics {
+    color: #46544B;
+    font-size: 14.5px;
+    margin: 0 0 20px;
+}
+
+.sm-page--edition .sm-mag-hero__scroll {
+    background: #426354;
+    border: 1px solid #426354;
+    color: #FFFFFF !important;
+    padding: 10px 22px;
+    border-radius: 12px;
+    font-weight: 600;
+}
+
+.sm-page--edition .sm-mag-hero__scroll:hover {
+    background: #304638;
+    border-color: #304638;
+    color: #FFFFFF !important;
+}
+
+.sm-page--edition .sm-mag-hero__mobile-media {
+    display: none;
+}
+
+.sm-page--edition .sm-mag-hero__mobile-media img {
+    width: 185%;
+    max-width: none;
+    margin-left: -85%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center bottom;
+    display: block;
+}
+
+@media (max-width: 1240px) and (min-width: 992px) {
+    .sm-page--edition .sm-mag-hero h1 {
+        font-size: 24px;
+    }
+
+    .sm-page--edition .sm-mag-hero__topics {
+        font-size: 13px;
+        margin-bottom: 12px;
+    }
+
+    .sm-page--edition .sm-mag-hero__eyebrow {
+        margin-bottom: 8px;
+    }
+}
+
+@media (max-width: 991px) {
+    .sm-page--edition .sm-mag-hero {
+        display: grid;
+        grid-template-columns: 1fr;
+    }
+
+    .sm-page--edition .sm-mag-hero__bg {
+        display: none;
+    }
+
+    .sm-page--edition .sm-mag-hero__inner {
+        position: static;
+        width: 100%;
+        padding: 28px 20px 24px;
+        background: #F8F6EF;
+    }
+
+    .sm-page--edition .sm-mag-hero__mobile-media {
+        display: block;
+        height: 260px;
+        overflow: hidden;
+    }
+}
+
+.sm-page--edition .sm-meta-row li i {
+    color: #426354;
+    margin-right: 4px;
+}
+
+/* ===== Compact Split Hero Banner (Full Uncropped Image + Separate Text) ===== */
+.sm-page--magazine .sm-hero-split {
+    position: relative;
+    display: block;
+    background-color: #F8F6EF;
+    border-top: none !important;
+    border-bottom: 1px solid #E5E2D6;
+    margin-top: -1px;
+    overflow: hidden;
+}
+
+.sm-page--magazine .sm-hero-split__bg {
+    width: 100%;
+    height: auto;
+    display: block;
+    margin-top: -5px;
+}
+
+.sm-page--magazine .sm-hero-split__text {
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 44%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px clamp(20px, 3vw, 48px);
+    background: transparent;
+    z-index: 2;
+}
+
+.sm-page--magazine .sm-hero-split__content {
+    max-width: 460px;
+    text-align: center;
+}
+
+.sm-page--magazine .sm-hero-split__title {
+    margin: 0 0 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1;
+}
+
+.sm-page--magazine .sm-hero-split__brand {
+    font-family: var(--sm-font-display);
+    font-size: clamp(38px, 4.4vw, 56px);
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #1F4A37;
+}
+
+.sm-page--magazine .sm-hero-split__monthly {
+    font-family: 'Caveat', cursive;
+    font-size: clamp(34px, 3.8vw, 46px);
+    font-weight: 700;
+    color: #A85B6E;
+    margin-top: -6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.sm-page--magazine .sm-hero-split__monthly i {
+    font-size: 0.72em;
+}
+
+.sm-page--magazine .sm-hero-split__family {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 4px 0 4px;
+    font-family: var(--sm-font-display);
+    font-size: clamp(16px, 1.6vw, 20px);
+    font-weight: 600;
+    color: #1F4A37;
+}
+
+.sm-page--magazine .sm-hero-split__family::before,
+.sm-page--magazine .sm-hero-split__family::after {
+    content: "";
+    height: 1px;
+    width: 48px;
+    background: #6E8779;
+}
+
+.sm-page--magazine .sm-hero-split__tagline {
+    margin: 0 0 2px;
+    font-family: 'Caveat', cursive;
+    font-size: clamp(18px, 1.85vw, 24px);
+    font-weight: 700;
+    color: #A85B6E;
+    line-height: 1.15;
+}
+
+.sm-page--magazine .sm-hero-split__swash {
+    display: block;
+    width: 220px;
+    height: 10px;
+    margin: 0 auto 10px;
+}
+
+.sm-page--magazine .sm-hero-split__welcome-pill {
+    display: inline-block;
+    padding: 3px 22px;
+    border-radius: 12px;
+    background: #F4DFE4;
+    color: #1F4A37;
+    font-family: 'Caveat', cursive;
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.sm-page--magazine .sm-hero-split__desc {
+    margin: 0 auto 16px;
+    max-width: 440px;
+    font-family: var(--sm-font-display);
+    font-size: 14px;
+    line-height: 1.52;
+    color: #2B3830;
+}
+
+.sm-page--magazine .sm-hero-split__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 26px;
+    border-radius: 12px;
+    background: #426354;
+    border: 1px solid #426354;
+    color: #FFFFFF !important;
+    font-family: var(--sm-font-body);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none !important;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.sm-page--magazine .sm-hero-split__cta:hover {
+    background: #304638;
+    border-color: #304638;
+    transform: translateY(-2px);
+}
+
+.sm-page--magazine .sm-hero-split__media {
+    display: none;
+}
+
+.sm-page--magazine .sm-hero-split__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 82% center;
+    display: block;
+}
+
+@media (max-width: 1240px) and (min-width: 992px) {
+    .sm-page--magazine .sm-hero-split__text {
+        padding: 10px 20px;
+    }
+
+    .sm-page--magazine .sm-hero-split__brand {
+        font-size: 34px;
+    }
+
+    .sm-page--magazine .sm-hero-split__monthly {
+        font-size: 28px;
+    }
+
+    .sm-page--magazine .sm-hero-split__family {
+        font-size: 14px;
+        margin: 2px 0;
+    }
+
+    .sm-page--magazine .sm-hero-split__tagline {
+        font-size: 18px;
+    }
+
+    .sm-page--magazine .sm-hero-split__swash {
+        width: 170px;
+        margin-bottom: 6px;
+    }
+
+    .sm-page--magazine .sm-hero-split__welcome-pill {
+        font-size: 16px;
+        padding: 2px 14px;
+        margin-bottom: 4px;
+    }
+
+    .sm-page--magazine .sm-hero-split__desc {
+        font-size: 11.5px;
+        line-height: 1.38;
+        margin-bottom: 8px;
+    }
+
+    .sm-page--magazine .sm-hero-split__cta {
+        padding: 7px 16px;
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 991px) {
+    .sm-page--magazine .sm-hero-split {
+        display: grid;
+        grid-template-columns: 1fr;
+        background: #F8F6EF;
+    }
+
+    .sm-page--magazine .sm-hero-split__bg {
+        display: none;
+    }
+
+    .sm-page--magazine .sm-hero-split__text {
+        position: static;
+        width: 100%;
+        padding: 28px 20px 24px;
+        background: #F8F6EF;
+    }
+
+    .sm-page--magazine .sm-hero-split__media {
+        display: block;
+        height: 280px;
+        overflow: hidden;
+    }
+
+    .sm-page--magazine .sm-hero-split__media img {
+        width: 185%;
+        max-width: none;
+        margin-left: -85%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center bottom;
+    }
+}
+
 .sm-page--magazine #previous-editions .sm-section__head h2 {
     color: #304638;
 }

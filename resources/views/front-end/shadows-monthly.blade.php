@@ -2,8 +2,15 @@
 @section('styles')
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ asset('assets/css/shadows-monthly.css') }}?v=50">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Lato:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ asset('assets/css/shadows-monthly.css') }}?v=60">
+<style>
+    header.v3-header,
+    .v3-header {
+        border-bottom: 0 !important;
+        box-shadow: none !important;
+    }
+</style>
 @endsection
 @section('content')
 @php
@@ -31,35 +38,47 @@
 @endphp
 
 <div class="sm-page sm-page--magazine">
-    <section class="sm-hero sm-hero--artwork" aria-label="Shadows Monthly">
+    <section class="sm-hero-split" aria-label="Shadows Monthly">
         <img
-            class="sm-hero__img"
-            src="{{ $heroImage }}"
+            class="sm-hero-split__bg"
+            src="{{ asset('assets/images/shadows-monthly/hero-banner-clean.jpg') }}?v=4"
             alt="Shadows Monthly — From Our Family to Yours"
         >
-        <h1 class="sm-visually-hidden">Shadows Monthly</h1>
-        @if ($latestEdition)
-            <a class="sm-hero__scroll" href="#latest-edition">
-                Explore {{ $latestEdition->edition_label }} edition
-                <span aria-hidden="true">↓</span>
-            </a>
-        @else
-            <a class="sm-hero__scroll" href="#library">
-                Explore our stories
-                <span aria-hidden="true">↓</span>
-            </a>
-        @endif
+        <div class="sm-hero-split__text">
+            <div class="sm-hero-split__content">
+                <h1 class="sm-hero-split__title">
+                    <span class="sm-hero-split__brand">SHADOWS</span>
+                    <span class="sm-hero-split__monthly">Monthly <i class="fa-regular fa-heart" aria-hidden="true"></i></span>
+                </h1>
+                <div class="sm-hero-split__family">
+                    <span>From Our Family to Yours</span>
+                </div>
+                <p class="sm-hero-split__tagline">Celebrating the Memories Australians Are Making</p>
+                <svg class="sm-hero-split__swash" viewBox="0 0 260 12" fill="none" aria-hidden="true">
+                    <path d="M4 9C75 2 185 2 256 8" stroke="#D99BA8" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <div class="sm-hero-split__welcome-pill">Welcome!</div>
+                <p class="sm-hero-split__desc">
+                    Pull up a chair, make yourself a cuppa, and spend a few quiet moments with us. Each month we share stories from our family, inspiring places around Australia, community events, photography ideas and the memories that make life so special.
+                </p>
+                @if ($latestEdition)
+                    <a class="sm-hero-split__cta" href="#latest-edition">
+                        Explore {{ $latestEdition->edition_label }} Edition <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i>
+                    </a>
+                @else
+                    <a class="sm-hero-split__cta" href="#library">
+                        Explore Our Stories <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i>
+                    </a>
+                @endif
+            </div>
+        </div>
+        <div class="sm-hero-split__media">
+            <img
+                src="{{ asset('assets/images/shadows-monthly/hero-banner-clean.jpg') }}?v=4"
+                alt="Shadows Monthly — From Our Family to Yours"
+            >
+        </div>
     </section>
-
-    <div class="sm-hero-bridge">
-        <blockquote class="sm-hero-quote">
-            <span class="sm-hero-quote__mark" aria-hidden="true">❝</span>
-            <p>Pull up a chair,<br>make yourself a cuppa,<br>and enjoy this month’s stories.</p>
-            <span class="sm-hero-quote__mark sm-hero-quote__mark--end" aria-hidden="true">❞</span>
-        </blockquote>
-    </div>
-
-    <div class="sm-divider" aria-hidden="true"><span>❦</span></div>
 
     <section class="sm-section sm-section--cream" id="latest-edition">
         <div class="sm-container">

@@ -3,7 +3,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ asset('assets/css/shadows-monthly.css') }}?v=51">
+<link rel="stylesheet" href="{{ asset('assets/css/shadows-monthly.css') }}?v=63">
+<style>
+    header.v3-header,
+    .v3-header {
+        border-bottom: 0 !important;
+        box-shadow: none !important;
+    }
+</style>
 @endsection
 @section('content')
 @php
@@ -26,30 +33,39 @@ $sectionsAfterFeatured = $sectionsAfterFeatured ?? collect();
 <div class="sm-page sm-page--magazine sm-page--edition">
     <div class="sm-progress" aria-hidden="true"><span class="sm-progress__bar" id="sm-read-progress"></span></div>
 
-    <section class="sm-mag-hero" style="background-image: url('{{ $heroImage }}');">
-        <div class="sm-mag-hero__veil"></div>
+    @php
+    $editionH1 = config("constant.monthly_editions_h1.{$edition->slug}")
+    ?? (str_starts_with($edition->title, 'Shadows Monthly') ? $edition->title : 'Shadows Monthly ' . $edition->title);
+    @endphp
+    <section class="sm-mag-hero">
+        <img
+            class="sm-mag-hero__bg"
+            src="{{ asset('assets/images/shadows-monthly/edition-hero-bg.jpg') }}?v=3"
+            alt="{{ $editionH1 }}">
         <div class="sm-mag-hero__inner">
-            @php
-            $editionH1 = config("constant.monthly_editions_h1.{$edition->slug}")
-            ?? (str_starts_with($edition->title, 'Shadows Monthly') ? $edition->title : 'Shadows Monthly ' . $edition->title);
-            @endphp
+            <span class="sm-mag-hero__eyebrow">Shadows Monthly · {{ $edition->edition_label }}</span>
             <h1>{{ $editionH1 }}</h1>
             <p class="sm-mag-hero__topics">{{ $topics->implode(' · ') }}</p>
             <a class="sm-mag-hero__scroll" href="#edition-content">
                 Continue Reading <span aria-hidden="true">↓</span>
             </a>
         </div>
+        <div class="sm-mag-hero__mobile-media">
+            <img
+                src="{{ asset('assets/images/shadows-monthly/edition-hero-bg.jpg') }}?v=3"
+                alt="{{ $editionH1 }}">
+        </div>
     </section>
 
     <section class="sm-edition-detail" id="edition-content">
         <div class="sm-container sm-edition-detail__wrap">
             <ul class="sm-meta-row">
-                <li><span aria-hidden="true">📅</span> {{ $edition->edition_label }}</li>
-                <li><span aria-hidden="true">👤</span> Editor: Terri Pangas</li>
+                <li><i class="fa-regular fa-calendar" aria-hidden="true"></i> {{ $edition->edition_label }}</li>
+                <li><i class="fa-regular fa-user" aria-hidden="true"></i> Editor: Terri Pangas</li>
                 @if ($editionNumber)
-                <li><span aria-hidden="true">📰</span> Edition #{{ str_pad((string) $editionNumber, 2, '0', STR_PAD_LEFT) }}</li>
+                <li><i class="fa-regular fa-newspaper" aria-hidden="true"></i> Edition #{{ str_pad((string) $editionNumber, 2, '0', STR_PAD_LEFT) }}</li>
                 @endif
-                <li><span aria-hidden="true">⏱</span> {{ $readMinutes }} min read</li>
+                <li><i class="fa-regular fa-clock" aria-hidden="true"></i> {{ $readMinutes }} min read</li>
             </ul>
 
             @if ($edition->cover_image)
