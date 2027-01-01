@@ -22,6 +22,18 @@
             ]
         },
         {
+            "title": "photo_printing_guide_banner",
+            "layout_type": "row",
+            "fields": [
+                {
+                    "title": "banner_image",
+                    "type": "image",
+                    "required": false,
+                    "name": "fun_facts_banner"
+                }
+            ]
+        },
+        {
             "title": "fun-facts",
             "layout_type": "",
             "fields": [

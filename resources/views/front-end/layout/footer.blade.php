@@ -154,27 +154,28 @@
     /* Floating Up/Down Scroller */
     .v3-scroll-controls {
         position: fixed;
-        right: 22px;
-        bottom: 22px;
+        right: 16px;
+        bottom: 16px;
         z-index: 1020;
         display: flex;
         flex-direction: column;
-        gap: 8px;
+        gap: 6px;
     }
 
     .v3-scroll-btn {
-        width: 42px;
-        height: 42px;
+        width: 36px;
+        height: 36px;
         border-radius: 50%;
-        border: 1px solid rgba(255, 255, 255, 0.25);
-        background-color: var(--eucalyptus, #506B5B);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        background-color: rgba(80, 107, 91, 0.88);
+        backdrop-filter: blur(4px);
         color: var(--white, #FFFFFF);
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 15px;
+        font-size: 13px;
         cursor: pointer;
-        box-shadow: 0 6px 16px rgba(48, 54, 50, 0.22);
+        box-shadow: 0 4px 12px rgba(48, 54, 50, 0.16);
         transition: background-color 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
     }
 
